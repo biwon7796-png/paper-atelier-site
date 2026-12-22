@@ -102,16 +102,19 @@ function showHome(){
 function hideHome(){if(homeEl)homeEl.hidden=true;document.body.classList.remove('ux-home-open')}
 
 /* new work = new project; the current binder is kept in 내 서재 (loadProject) */
-function newBinder({name,size='A5',orientation='portrait',pages,margin}){
+function newBinder({name,size='A5',orientation='portrait',pages,margin,decorate}){
  const q=defaults();q.name=name;q.size=size;[q.width,q.height]=sizes[size]||sizes.A5;if(orientation==='landscape'){q.orientation='landscape';if(q.width<q.height)[q.width,q.height]=[q.height,q.width]}
  if(margin!=null)q.mt=q.mb=q.ml=q.mr=margin;q.pages=pages||[makePage('blank')];q.active=q.pages[0].id;q.custom=clone(state.custom||[]);
+ if(decorate)decorate(q);
  return loadProject(q,{copy:true});
 }
-function createFrom(kind,id,name){
- let ok=false;
- if(kind==='page'){const n=Number(flowQty||1);const pages=[];for(let i=0;i<Math.max(1,Math.min(50,n));i++)pages.push(makePage(id));ok=newBinder({name,pages})}
- else{const DS=window.NBDesignSystem,legacy=!DS||DS.legacyVisible(studio);const base=defaults();base.pages=[makePage('blank')];base.active=base.pages[0].id;
-  const next=NBLetterCard.apply(base,id,uid,fmtDate,{legacy});next.pages=next.pages.slice(1);next.active=next.pages[0].id;next.name=name;next.custom=clone(state.custom||[]);ok=loadProject(next,{copy:true})}
+/* theme: a decoration set id from NBDecorThemes, 'none' for plain, undefined = the template's recommended set */
+function createFrom(kind,id,name,theme){
+ let ok=false;const TH=window.NBDecorThemes;if(theme===undefined)theme=TH?TH.recommend(null,kind==='page'?null:id):'none';
+ const deco=b=>{if(TH&&theme&&theme!=='none')TH.apply(b,theme,uid)};
+ if(kind==='page'){const n=Number(flowQty||1);const pages=[];for(let i=0;i<Math.max(1,Math.min(50,n));i++)pages.push(makePage(id));ok=newBinder({name,pages,decorate:deco})}
+ else{const DS=window.NBDesignSystem,sheet=NBLetterCard.layouts.find(l=>l.id===id)?.sheet,[lw,lh]=sheet?NBLetterCard.dims(sheet):[148,210],legacy=(!DS||DS.legacyVisible(studio))&&(!theme||theme==='none'||!!(TH&&TH.keepsFrame(theme,lw,lh)));const base=defaults();base.pages=[makePage('blank')];base.active=base.pages[0].id;
+  const next=NBLetterCard.apply(base,id,uid,fmtDate,{legacy});next.pages=next.pages.slice(1);next.active=next.pages[0].id;next.name=name;next.custom=clone(state.custom||[]);deco(next);ok=loadProject(next,{copy:true})}
  if(ok){hideHome();closeStudio();showFlow('design');toast('「'+name+'」을 만들었습니다. 이전 작업은 내 서재에 보존되어 있습니다.')}
 }
 let flowQty=1;
@@ -123,14 +126,20 @@ function openDesignFlow(){
  for(const c of cats){const sec=mk('section','ux-cat');sec.dataset.cat=c.id;if(c.title)sec.append(mk('h4','ux-cat-title',c.title));const grid=mk('div','ux-products');for(const p of c.products)grid.append(card(p.title,p.desc,()=>pickTemplate(p),'product-'+p.id));sec.append(grid);body.append(sec)}
  for(const f of designSections)try{f(body,{step:'products'})}catch(e){console.warn(e)}
 }
-function pickTemplate(p){
- const body=openStudio(p.title+' 템플릿','② 템플릿을 고르면 새 작업으로 만들고 편집 화면으로 갑니다. 지금 작업은 내 서재에 보존됩니다.');
+function pickTemplate(p,themeArg){
+ const body=openStudio(p.title+' 템플릿','② 꾸밈과 템플릿을 고르면 배경·장식까지 갖춘 새 작업으로 만들고 편집 화면으로 갑니다. 지금 작업은 내 서재에 보존됩니다.');
+ const TH=window.NBDecorThemes,theme=themeArg||(TH?TH.recommend(p.id):'none');
+ if(TH){const strip=mk('div','ux-themes');strip.setAttribute('role','radiogroup');strip.setAttribute('aria-label','꾸밈 선택');
+  const chip=(id,label,url)=>{const b=mk('button','ux-theme'+(id===theme?' on':''));b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(id===theme));const sw=mk('span','ux-theme-sw');if(url)sw.style.backgroundImage='url("'+url+'")';b.append(sw,mk('span','',label));b.onclick=()=>pickTemplate(p,id);return b};
+  strip.append(chip('none','꾸밈 없이',''));for(const t of TH.THEMES)strip.append(chip(t.id,t.name,TH.previewURL(t.id)));
+  body.append(mk('h3','ux-step','꾸밈 고르기'),strip)}
+ const dress=(mini,w,h)=>{if(!TH||theme==='none')return;const u=TH.previewURL(theme,w,h);if(u){mini.style.backgroundImage='url("'+u+'")';mini.classList.add('themed')}};
  const list=mk('div','ux-templates');
  if(p.kind==='page'){
   const q=mk('label','ux-qty');const inp=mk('input');inp.type='number';inp.min=1;inp.max=50;inp.value=p.id==='planner'?7:1;q.append(mk('span','','처음 만들 쪽 수'),inp);body.append(q);
-  for(const d of defs.filter(d=>d.group===p.group)){const c=card(d.name,'',()=>{flowQty=inp.value;createFrom('page',d.id,d.name)},'tpl');c.prepend(miniature(d.make()));list.append(c)}
+  for(const d of defs.filter(d=>d.group===p.group)){const c=card(d.name,'',()=>{flowQty=inp.value;createFrom('page',d.id,d.name,theme)},'tpl');const mini=miniature(d.make());dress(mini,148,210);c.prepend(mini);list.append(c)}
  }else{
-  for(const l of NBLetterCard.layouts.filter(l=>p.ids?p.ids.includes(l.id):l.group===p.group)){const c=card(l.name,l.desc||'',()=>createFrom('layout',l.id,l.name),'tpl');const pg=l.pages(()=>'p');const DS=window.NBDesignSystem;const blocks=DS&&!DS.legacyVisible(studio)?DS.stripLegacy(pg[0].blocks,()=>'p'):pg[0].blocks;const mini=miniature(blocks);const [w,h]=NBLetterCard.dims(l.sheet);mini.style.aspectRatio=w+'/'+h;c.prepend(mini);list.append(c)}
+  for(const l of NBLetterCard.layouts.filter(l=>p.ids?p.ids.includes(l.id):l.group===p.group)){const c=card(l.name,l.desc||'',()=>createFrom('layout',l.id,l.name,theme),'tpl');const pg=l.pages(()=>'p');const DS=window.NBDesignSystem;const [w,h]=NBLetterCard.dims(l.sheet);const strip=DS&&(!DS.legacyVisible(studio)||theme!=='none'&&!(TH&&TH.keepsFrame(theme,w,h)));const blocks=strip?DS.stripLegacy(pg[0].blocks,()=>'p'):pg[0].blocks;const mini=miniature(blocks);mini.style.aspectRatio=w+'/'+h;dress(mini,w,h);c.prepend(mini);list.append(c)}
  }
  for(const f of designSections)try{f(body,{step:'templates',product:p})}catch(e){console.warn(e)}
  body.append(mk('h3','ux-step ux-official','공식 템플릿'),list,button('← 제작물 다시 고르기',openDesignFlow,'ux-back'));
