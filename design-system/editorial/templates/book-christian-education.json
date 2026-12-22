@@ -1,0 +1,126 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-christian-education",
+ "name": "성경공부 교재",
+ "nameEn": "Christian Education",
+ "collection": "christian-education",
+ "purpose": "주제별·책별 성경공부 교재",
+ "page": {
+  "preset": "kb-b5",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "dodum",
+  "headFont": "sans",
+  "size": 10.5,
+  "leading": 1.7,
+  "headScale": 1.05,
+  "indent": 0,
+  "gap": 6,
+  "align": "left",
+  "colors": {
+   "title": "#1F4E5F",
+   "sub": "#3C7080",
+   "accent": "#C0663A",
+   "orn": "#8FB3BD",
+   "quote": "#EEF5F6"
+  }
+ },
+ "numbering": {
+  "footnotes": "document",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "imageRule": "도표와 그림은 질문 바로 위에 두고, 답을 쓸 여백을 함께 남깁니다.",
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "blocks": [
+  {
+   "type": "cover",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "researcher": "[지은이]",
+   "date": "[출간 연도]"
+  },
+  {
+   "type": "title-page",
+   "title": "[책 제목]",
+   "subtitle": "[부제]"
+  },
+  {
+   "type": "colophon",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "author": "[지은이]",
+   "publisher": "[펴낸이]",
+   "imprint": "[펴낸곳 · 출판사 등록번호]",
+   "edition": "[초판 1쇄 펴낸 날]",
+   "isbn": "[ISBN 979-11-0000-000-0]",
+   "contact": "[주소 · 전화 · 이메일]",
+   "note": "[판권 안내 — 이 책의 내용 일부 또는 전부를 재사용하려면 저작권자의 동의가 필요합니다.]",
+   "copyright": "© [연도] [저작권자]"
+  },
+  {
+   "type": "chapter",
+   "title": "교재 사용 안내"
+  },
+  {
+   "type": "para",
+   "text": "[머리말 본문]"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[1과 · 제목]",
+   "summary": "[학습 목표]"
+  },
+  {
+   "type": "scripture",
+   "text": "[본문 말씀]",
+   "reference": "[성경 장:절]"
+  },
+  {
+   "type": "h1",
+   "text": "말씀 이해"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "list",
+   "ordered": true,
+   "items": [
+    "[질문 1]",
+    "[질문 2]",
+    "[질문 3]"
+   ]
+  },
+  {
+   "type": "h1",
+   "text": "나눔과 적용"
+  },
+  {
+   "type": "application",
+   "text": "[적용 질문]"
+  },
+  {
+   "type": "insight",
+   "text": "[암송 구절]",
+   "label": "이번 주 암송"
+  }
+ ],
+ "footnotes": {}
+}

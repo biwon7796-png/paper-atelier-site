@@ -1,0 +1,115 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-literary-essay",
+ "name": "일반 에세이",
+ "nameEn": "Literary Essay",
+ "collection": "literary-essay",
+ "purpose": "산문·여행기·생활 에세이",
+ "page": {
+  "preset": "kb-46",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "serif",
+  "headFont": "serif",
+  "size": 10,
+  "leading": 1.78,
+  "headScale": 0.95,
+  "indent": 1,
+  "gap": 3,
+  "align": "justify",
+  "colors": {
+   "title": "#2B2B2B",
+   "sub": "#666666",
+   "accent": "#9A5B3C",
+   "orn": "#BBAA88"
+  }
+ },
+ "numbering": {
+  "footnotes": "document",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "center"
+ },
+ "imageRule": "사진은 글과 글 사이에 두고 캡션을 짧게 답니다.",
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "blocks": [
+  {
+   "type": "cover",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "researcher": "[지은이]",
+   "date": "[출간 연도]"
+  },
+  {
+   "type": "title-page",
+   "title": "[책 제목]",
+   "subtitle": "[부제]"
+  },
+  {
+   "type": "colophon",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "author": "[지은이]",
+   "publisher": "[펴낸이]",
+   "imprint": "[펴낸곳 · 출판사 등록번호]",
+   "edition": "[초판 1쇄 펴낸 날]",
+   "isbn": "[ISBN 979-11-0000-000-0]",
+   "contact": "[주소 · 전화 · 이메일]",
+   "note": "[판권 안내 — 이 책의 내용 일부 또는 전부를 재사용하려면 저작권자의 동의가 필요합니다.]",
+   "copyright": "© [연도] [저작권자]"
+  },
+  {
+   "type": "chapter",
+   "title": "작가의 말"
+  },
+  {
+   "type": "para",
+   "text": "[머리말 본문]"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[글 제목]",
+   "summary": "[장 요약]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "divider"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "title": "[글 제목]",
+   "summary": "[장 요약]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ],
+ "footnotes": {}
+}

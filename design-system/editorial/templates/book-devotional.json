@@ -1,0 +1,128 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-devotional",
+ "name": "묵상집",
+ "nameEn": "Devotional",
+ "collection": "devotional",
+ "purpose": "하루 한 쪽 묵상·큐티",
+ "page": {
+  "preset": "kb-46",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "batang",
+  "headFont": "batang",
+  "size": 10,
+  "leading": 1.85,
+  "headScale": 0.9,
+  "indent": 0,
+  "gap": 8,
+  "align": "left",
+  "colors": {
+   "title": "#3E4A3A",
+   "sub": "#6E7C64",
+   "accent": "#8A6A3A",
+   "orn": "#A9B49A",
+   "quote": "#F2F4EE"
+  }
+ },
+ "numbering": {
+  "footnotes": "document",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": false,
+  "showPage": true,
+  "folio": "center"
+ },
+ "imageRule": "사진은 하루 묵상 단위 위쪽에 두고, 여백을 넉넉하게 남깁니다.",
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "blocks": [
+  {
+   "type": "cover",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "researcher": "[지은이]",
+   "date": "[출간 연도]"
+  },
+  {
+   "type": "title-page",
+   "title": "[책 제목]",
+   "subtitle": "[부제]"
+  },
+  {
+   "type": "colophon",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "author": "[지은이]",
+   "publisher": "[펴낸이]",
+   "imprint": "[펴낸곳 · 출판사 등록번호]",
+   "edition": "[초판 1쇄 펴낸 날]",
+   "isbn": "[ISBN 979-11-0000-000-0]",
+   "contact": "[주소 · 전화 · 이메일]",
+   "note": "[판권 안내 — 이 책의 내용 일부 또는 전부를 재사용하려면 저작권자의 동의가 필요합니다.]",
+   "copyright": "© [연도] [저작권자]"
+  },
+  {
+   "type": "chapter",
+   "title": "이 책을 펼치는 분께"
+  },
+  {
+   "type": "para",
+   "text": "[머리말 본문]"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[1일 · 묵상 제목]",
+   "summary": "[장 요약]"
+  },
+  {
+   "type": "scripture",
+   "text": "[오늘의 말씀]",
+   "reference": "[성경 장:절]"
+  },
+  {
+   "type": "para",
+   "text": "[묵상 글]"
+  },
+  {
+   "type": "insight",
+   "text": "[한 줄 묵상]",
+   "label": "마음에 새길 말씀"
+  },
+  {
+   "type": "application",
+   "text": "[오늘의 기도]",
+   "label": "기도"
+  },
+  {
+   "type": "pagebreak"
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "title": "[2일 · 묵상 제목]",
+   "summary": "[장 요약]"
+  },
+  {
+   "type": "scripture",
+   "text": "[오늘의 말씀]",
+   "reference": "[성경 장:절]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ],
+ "footnotes": {}
+}

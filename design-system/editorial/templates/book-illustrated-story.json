@@ -1,0 +1,95 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-illustrated-story",
+ "name": "삽화 중심 이야기책",
+ "nameEn": "Illustrated Story",
+ "collection": "illustrated-story",
+ "purpose": "그림책·성경 이야기책",
+ "page": {
+  "preset": "kb-square",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "batang",
+  "headFont": "batang",
+  "size": 12,
+  "leading": 1.8,
+  "headScale": 1.1,
+  "indent": 0,
+  "gap": 8,
+  "align": "left",
+  "colors": {
+   "title": "#3B2F5C",
+   "sub": "#6C5D8F",
+   "accent": "#D07A3A",
+   "orn": "#E3C27A"
+  }
+ },
+ "numbering": {
+  "footnotes": "document",
+  "notes": "footnote",
+  "chapterRecto": false,
+  "pageStart": 1,
+  "showHead": false,
+  "showPage": true,
+  "folio": "center"
+ },
+ "imageRule": "삽화가 한 쪽의 주인공입니다. 그림은 본문 폭 전체, 글은 그림 아래 두세 줄로 둡니다.",
+ "toc": {
+  "levels": []
+ },
+ "blocks": [
+  {
+   "type": "cover",
+   "title": "[이야기 제목]",
+   "subtitle": "[글 · 그림]"
+  },
+  {
+   "type": "title-page",
+   "title": "[이야기 제목]",
+   "subtitle": "[글 · 그림]"
+  },
+  {
+   "type": "figure",
+   "caption": "[장면 1]",
+   "alt": "[삽화 설명]"
+  },
+  {
+   "type": "para",
+   "text": "[장면 1 글]"
+  },
+  {
+   "type": "pagebreak"
+  },
+  {
+   "type": "figure",
+   "caption": "[장면 2]",
+   "alt": "[삽화 설명]"
+  },
+  {
+   "type": "para",
+   "text": "[장면 2 글]"
+  },
+  {
+   "type": "pagebreak"
+  },
+  {
+   "type": "figure",
+   "caption": "[장면 3]",
+   "alt": "[삽화 설명]"
+  },
+  {
+   "type": "para",
+   "text": "[장면 3 글]"
+  },
+  {
+   "type": "colophon",
+   "title": "[이야기 제목]",
+   "author": "[글 · 그림]",
+   "publisher": "[펴낸이]",
+   "isbn": "[ISBN]",
+   "copyright": "© [연도] [저작권자]"
+  }
+ ],
+ "footnotes": {}
+}

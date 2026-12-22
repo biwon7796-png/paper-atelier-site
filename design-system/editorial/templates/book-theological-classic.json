@@ -1,0 +1,136 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-theological-classic",
+ "name": "전문 신학 서적",
+ "nameEn": "Theological Classic",
+ "collection": "theological-classic",
+ "purpose": "교리·조직신학·역사신학 단행본",
+ "page": {
+  "preset": "kb-sinkuk",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "serif",
+  "headFont": "serif",
+  "size": 10,
+  "leading": 1.7,
+  "headScale": 1,
+  "indent": 1,
+  "gap": 4,
+  "align": "justify",
+  "colors": {
+   "title": "#23364D",
+   "sub": "#45617C",
+   "accent": "#793E46",
+   "orn": "#A38B62"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "imageRule": "그림은 본문 폭 안에 두고, 그림 번호와 출처 캡션을 붙입니다.",
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "blocks": [
+  {
+   "type": "cover",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "researcher": "[지은이]",
+   "date": "[출간 연도]"
+  },
+  {
+   "type": "title-page",
+   "title": "[책 제목]",
+   "subtitle": "[부제]"
+  },
+  {
+   "type": "colophon",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "author": "[지은이]",
+   "publisher": "[펴낸이]",
+   "imprint": "[펴낸곳 · 출판사 등록번호]",
+   "edition": "[초판 1쇄 펴낸 날]",
+   "isbn": "[ISBN 979-11-0000-000-0]",
+   "contact": "[주소 · 전화 · 이메일]",
+   "note": "[판권 안내 — 이 책의 내용 일부 또는 전부를 재사용하려면 저작권자의 동의가 필요합니다.]",
+   "copyright": "© [연도] [저작권자]"
+  },
+  {
+   "type": "chapter",
+   "title": "머리말"
+  },
+  {
+   "type": "para",
+   "text": "[머리말 본문]"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[제1장 제목]",
+   "summary": "[장 요약]"
+  },
+  {
+   "type": "h1",
+   "text": "[절 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문 — 각주 표시는 이렇게 씁니다.[^n1]]"
+  },
+  {
+   "type": "h2",
+   "text": "[소제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "quote",
+   "text": "[인용문]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "title": "[제2장 제목]",
+   "summary": "[장 요약]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "endnotes",
+   "title": "미주"
+  },
+  {
+   "type": "bibliography",
+   "title": "참고문헌"
+  }
+ ],
+ "footnotes": {
+  "n1": {
+   "text": "[각주 내용 — 저자, 『서명』, 출판사, 연도, 쪽.]"
+  }
+ }
+}

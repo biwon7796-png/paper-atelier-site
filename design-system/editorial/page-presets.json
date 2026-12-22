@@ -51,6 +51,188 @@
    }
   },
   {
+   "id": "kb-a4",
+   "name": "교보 · A4 국배판 (210×297)",
+   "group": "교보문고 바로출판 POD",
+   "width": 210,
+   "height": 297,
+   "margins": {
+    "inner": 30,
+    "outer": 22,
+    "top": 25,
+    "bottom": 28
+   }
+  },
+  {
+   "id": "kb-b5",
+   "name": "교보 · B5 46배판 (188×254)",
+   "group": "교보문고 바로출판 POD",
+   "width": 188,
+   "height": 254,
+   "margins": {
+    "inner": 27,
+    "outer": 20,
+    "top": 22,
+    "bottom": 24
+   }
+  },
+  {
+   "id": "kb-crown",
+   "name": "교보 · 크라운판 (176×248)",
+   "group": "교보문고 바로출판 POD",
+   "width": 176,
+   "height": 248,
+   "margins": {
+    "inner": 25,
+    "outer": 18,
+    "top": 21,
+    "bottom": 23
+   }
+  },
+  {
+   "id": "kb-square",
+   "name": "교보 · 정사각판 (210×210)",
+   "group": "교보문고 바로출판 POD",
+   "width": 210,
+   "height": 210,
+   "margins": {
+    "inner": 30,
+    "outer": 22,
+    "top": 18,
+    "bottom": 20
+   }
+  },
+  {
+   "id": "kb-landscape",
+   "name": "교보 · 가로판 (254×188)",
+   "group": "교보문고 바로출판 POD",
+   "width": 254,
+   "height": 188,
+   "margins": {
+    "inner": 36,
+    "outer": 27,
+    "top": 16,
+    "bottom": 18
+   }
+  },
+  {
+   "id": "kb-sinkuk",
+   "name": "교보 · 신국판 (152×225)",
+   "group": "교보문고 바로출판 POD",
+   "width": 152,
+   "height": 225,
+   "margins": {
+    "inner": 22,
+    "outer": 16,
+    "top": 19,
+    "bottom": 21
+   }
+  },
+  {
+   "id": "kb-sinkuk-v",
+   "name": "교보 · 변형신국판 (152×210)",
+   "group": "교보문고 바로출판 POD",
+   "width": 152,
+   "height": 210,
+   "margins": {
+    "inner": 22,
+    "outer": 16,
+    "top": 18,
+    "bottom": 20
+   }
+  },
+  {
+   "id": "kb-kuk",
+   "name": "교보 · 국판 (148×210)",
+   "group": "교보문고 바로출판 POD",
+   "width": 148,
+   "height": 210,
+   "margins": {
+    "inner": 21,
+    "outer": 15,
+    "top": 18,
+    "bottom": 20
+   }
+  },
+  {
+   "id": "kb-46",
+   "name": "교보 · 46판 (128×188)",
+   "group": "교보문고 바로출판 POD",
+   "width": 128,
+   "height": 188,
+   "margins": {
+    "inner": 18,
+    "outer": 13,
+    "top": 16,
+    "bottom": 18
+   }
+  },
+  {
+   "id": "kb-kukban",
+   "name": "교보 · 국반판(포켓북) (105×148)",
+   "group": "교보문고 바로출판 POD",
+   "width": 105,
+   "height": 148,
+   "margins": {
+    "inner": 15,
+    "outer": 11,
+    "top": 13,
+    "bottom": 14
+   }
+  },
+  {
+   "id": "bk-46",
+   "name": "부크크 · 46판 (128×188)",
+   "group": "부크크 POD",
+   "width": 128,
+   "height": 188,
+   "margins": {
+    "inner": 18,
+    "outer": 13,
+    "top": 16,
+    "bottom": 18
+   }
+  },
+  {
+   "id": "bk-a5",
+   "name": "부크크 · A5 (148×210)",
+   "group": "부크크 POD",
+   "width": 148,
+   "height": 210,
+   "margins": {
+    "inner": 21,
+    "outer": 15,
+    "top": 18,
+    "bottom": 20
+   }
+  },
+  {
+   "id": "bk-b5",
+   "name": "부크크 · B5 (182×257)",
+   "group": "부크크 POD",
+   "width": 182,
+   "height": 257,
+   "margins": {
+    "inner": 26,
+    "outer": 19,
+    "top": 22,
+    "bottom": 24
+   }
+  },
+  {
+   "id": "bk-a4",
+   "name": "부크크 · A4 (210×297)",
+   "group": "부크크 POD",
+   "width": 210,
+   "height": 297,
+   "margins": {
+    "inner": 30,
+    "outer": 22,
+    "top": 25,
+    "bottom": 28
+   }
+  },
+  {
    "id": "custom",
    "name": "사용자 지정"
   }
@@ -117,5 +299,6 @@
    "ornament": false
   }
  },
- "note": "A4·ISO B5·A5 여백은 JIS B5 기준값을 판형 비율로 환산한 초기값 (지시서에는 B5 값만 제시)"
+ "note": "A4·ISO B5·A5 여백은 JIS B5 기준값을 판형 비율로 환산한 초기값 (지시서에는 B5 값만 제시)",
+ "podNote": "교보문고 바로출판 POD 판형 10종(store.kyobobook.co.kr/pod/notice/1002349, 2026-12-22 확인)·부크크 판형 4종(46판/A5/B5/A4, 부크크 출판 안내서). 여백은 JIS B5 기준값을 비례 축소한 시작값이며, 재단 여분·최소 여백 같은 접수 규정은 업로드 전에 플랫폼 안내로 다시 확인."
 }

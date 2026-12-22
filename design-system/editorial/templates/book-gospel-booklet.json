@@ -1,0 +1,94 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-gospel-booklet",
+ "name": "복음전도 소책자",
+ "nameEn": "Gospel Booklet",
+ "collection": "gospel-booklet",
+ "purpose": "전도용 포켓 소책자",
+ "page": {
+  "preset": "kb-kukban",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "dodum",
+  "headFont": "sans",
+  "size": 9.5,
+  "leading": 1.7,
+  "headScale": 0.85,
+  "indent": 0,
+  "gap": 6,
+  "align": "left",
+  "colors": {
+   "title": "#1E3A5F",
+   "sub": "#46648A",
+   "accent": "#C2462E",
+   "orn": "#E2B65A",
+   "quote": "#F1F5FA"
+  }
+ },
+ "numbering": {
+  "footnotes": "document",
+  "notes": "footnote",
+  "chapterRecto": false,
+  "pageStart": 1,
+  "showHead": false,
+  "showPage": true,
+  "folio": "center"
+ },
+ "imageRule": "그림은 장 시작 쪽에 한 장씩 크게 두고, 글은 짧게 끊습니다.",
+ "toc": {
+  "levels": []
+ },
+ "blocks": [
+  {
+   "type": "cover",
+   "title": "[소책자 제목]",
+   "subtitle": "[한 줄 초대]"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[첫째 이야기]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "scripture",
+   "text": "[말씀]",
+   "reference": "[성경 장:절]"
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "title": "[둘째 이야기]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "scripture",
+   "text": "[말씀]",
+   "reference": "[성경 장:절]"
+  },
+  {
+   "type": "chapter",
+   "title": "[초대의 기도]"
+  },
+  {
+   "type": "quote",
+   "text": "[영접 기도문]"
+  },
+  {
+   "type": "colophon",
+   "title": "[소책자 제목]",
+   "imprint": "[교회 이름]",
+   "contact": "[주소 · 연락처]",
+   "note": "[함께 예배드리는 시간 안내]",
+   "copyright": "© [연도] [교회 이름]"
+  }
+ ],
+ "footnotes": {}
+}

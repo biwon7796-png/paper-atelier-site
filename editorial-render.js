@@ -17,7 +17,7 @@ const FIXED_LABELS='차례 미주 참고문헌 약어표 성구 색인 원어 �
 function docText(doc){const parts=[FIXED_LABELS,doc.title||'',doc.subtitle||'',doc.researcher||'',doc.range||''];const walk=v=>{if(typeof v==='string')parts.push(v);else if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')for(const [k,x] of Object.entries(v))if(k!=='src'&&k!=='originalSource')walk(x)};
  walk(doc.blocks||[]);walk(doc.footnotes||{});walk(doc.bibliography||[]);walk(doc.abbreviations||[]);return [...new Set([...parts.join('')])].join('')}
 async function fontsReadyFor(doc,D=root.document){await fontsReady(D);const text=docText(doc);if(!D.fonts||!text)return;
- const fams=['"Noto Serif KR"','"Noto Sans KR"','"EB Garamond"','"Noto Serif Hebrew"'],faces=['400','italic 400','500','600','700','italic 700'];
+ const bs=M.bookStyleOf?M.bookStyleOf(doc):null;const fams=[...new Set(['"Noto Serif KR"','"Noto Sans KR"','"EB Garamond"','"Noto Serif Hebrew"',...(bs?[M.BOOK_FONTS[bs.bodyFont].fam,M.BOOK_FONTS[bs.headFont].fam]:[])])],faces=['400','italic 400','500','600','700','italic 700'];
  try{await Promise.all(fams.flatMap(f=>faces.map(w=>D.fonts.load(w+' 16px '+f,text))));await D.fonts.ready}catch(e){}}
 const el=(tag,cls,text)=>{const e=root.document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 /* ---------- inline tokens → DOM ---------- */
@@ -59,10 +59,11 @@ function breakPoints(tokens){const s=tokens.map(t=>t.t==='fn'?'':t.s).join(''),b
 const refsOfTokens=tokens=>tokens.filter(t=>t.t==='fn').map(t=>t.id);
 /* ---------- main renderer ---------- */
 function createRenderer(doc,opts={}){
- const D=root.document,page=doc.page,k=SCALE[page.preset]||Math.max(.85,Math.min(1.12,page.width/182));
+ const D=root.document,page=doc.page,k=(M.bookStyleOf&&M.bookStyleOf(doc))?1:SCALE[page.preset]||Math.max(.85,Math.min(1.12,page.width/182));/* 전역 스타일이 있으면 pt 값을 그대로 쓴다 */
  const notesCfg=doc.numbering?.notes||'footnote',num=M.numberNotes(doc),warnings=[];
  const cw=page.width-page.margins.inner-page.margins.outer,ch=page.height-page.margins.top-page.margins.bottom;
- const meas=el('div','ed-measure ed-flow '+(opts.outClass||''));meas.style.setProperty('--ed-k',k);meas.style.width=cw+'mm';(opts.host||D.body).appendChild(meas);
+ const BSV=M.bookStyleVars?M.bookStyleVars(doc,!/ed-out-/.test(opts.outClass||'')):null,applyBS=e=>{if(BSV){e.classList.add('ed-bs');for(const [a,v] of Object.entries(BSV))e.style.setProperty(a,v)}};
+ const meas=el('div','ed-measure ed-flow '+(opts.outClass||''));meas.style.setProperty('--ed-k',k);applyBS(meas);meas.style.width=cw+'mm';(opts.host||D.body).appendChild(meas);
  const probe=el('div');probe.style.cssText='width:100mm;height:0;position:absolute';meas.appendChild(probe);
  const PXMM=probe.getBoundingClientRect().width/100||96/25.4;probe.remove();
  const hOf=node=>{meas.appendChild(node);const cs=root.getComputedStyle(node);const r=(node.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0))/PXMM;node.remove();return r};
@@ -161,6 +162,11 @@ function createRenderer(doc,opts={}){
     if(T==='cover'){const add=(c,v)=>{if(v){const x=el('div',c);renderTokens(P(v),ctxBase(),x);n.appendChild(x)}};add('ed-crange',b.range);add('ed-ctitle',b.title||doc.title);add('ed-csub',b.subtitle);const meta=[b.researcher,b.date].filter(Boolean);if(meta.length)add('ed-cmeta',meta.join('\n'));n.lastChild&&(n.lastChild.style.whiteSpace='pre-line')}
     else{const x=el('div','ed-ttitle');renderTokens(P(b.title||doc.title),ctxBase(),x);n.appendChild(x);if(b.subtitle){const y=el('div','ed-csub');renderTokens(P(b.subtitle),ctxBase(),y);n.appendChild(y)}}
     n.style.height=ch+'mm';const u=boxUnit(b,n,{breakBefore:'page',master:T==='cover'?'cover':'title',h:ch-0.02});u.fullPage=true;return [u]}
+   case 'colophon':{const n=el('div','ed-colophon');const line=(c,v)=>{if(v){const x=el('div',c);renderTokens(P(String(v)),ctxBase(),x);n.appendChild(x)}};
+    line('ed-coltitle',b.title||doc.title);line('ed-colsub',b.subtitle);const rows=[['지은이',b.author],['펴낸이',b.publisher],['펴낸곳',b.imprint],['초판',b.edition],['ISBN',b.isbn],['연락처',b.contact]].filter(r=>r[1]);
+    if(rows.length){const t=el('div','ed-colrows');for(const [a,v] of rows){const r=el('div','ed-colrow');r.appendChild(el('span','ed-colkey',a));const vv=el('span','ed-colval');renderTokens(P(String(v)),ctxBase(),vv);r.appendChild(vv);t.appendChild(r)}n.appendChild(t)}
+    line('ed-colnote',b.note);line('ed-colcopy',b.copyright);
+    n.style.height=ch+'mm';const u=boxUnit(b,n,{breakBefore:'page',master:'title',h:ch-0.02});u.fullPage=true;return [u]}
    case 'chapter':{curChapter=b.id;titles[b.id]=M.plain(P(b.title));const n=el('div','ed-chapter');if(b.number)n.appendChild(el('div','ed-chno',b.numberLabel||('Chapter '+b.number)));const t=el('div','ed-chtitle');renderTokens(P(b.title),ctxBase(),t);n.appendChild(t);n.appendChild(el('div','ed-chrule'));if(b.summary){const s=el('div','ed-chsum');renderTokens(P(b.summary),ctxBase(),s);n.appendChild(s)}
     return [boxUnit(b,n,{breakBefore:b.breakBefore===false?null:'chapter',master:'chapter',keepWithNext:true,chapterId:b.id})]}
    case 'toc':{const ents=M.tocEntries(doc),pageOf=env.prev||{};const disp=p=>p==null?'—':String(p+(doc.numbering?.pageStart||1)-1);
@@ -237,7 +243,7 @@ function createRenderer(doc,opts={}){
   res.pages.forEach((pg,i)=>{const no=i+1,disp=no+start-1,recto=no%2===1,mg=L.marginsFor(no,page);if(creep>0&&page.margins.outer-creep>=12){if(recto){mg.left+=creep;mg.right-=creep}else{mg.left-=creep;mg.right+=creep}}
    if(pg.chapterId)running=pg.chapterId;const units=pg.units;const firstMaster=pg.blank?'blank':units[0]?.master||pg.master||'body';
    const master=pg.blank?'blank':units.some(u=>u.fullPage)?(units[0].master||'cover'):pg.master==='chapter'||units[0]?.kind==='chapter'?'chapter':units.some(u=>u.master==='references')?'references':units.some(u=>u.master==='language')?'language':units[0]?.master==='toc'?'toc':'body';
-   const p=el('section','ed-page ed-m-'+master+' '+(opts.outClass||''));p.style.setProperty('--ed-k',k);p.style.width=page.width+'mm';p.style.height=page.height+'mm';p.dataset.page=no;p.dataset.master=master;
+   const p=el('section','ed-page ed-m-'+master+' '+(opts.outClass||''));p.style.setProperty('--ed-k',k);applyBS(p);p.style.width=page.width+'mm';p.style.height=page.height+'mm';p.dataset.page=no;p.dataset.master=master;
    if(master==='cover'&&doc.output?.gold!==false)p.appendChild(el('div','ed-frame'));
    const c=el('div','ed-content');c.style.left=mg.left+'mm';c.style.top=mg.top+'mm';c.style.width=cw+'mm';c.style.height=ch+'mm';
    const flow=el('div','ed-flow');const nodes=units.map(u=>u.render(u));
@@ -255,7 +261,7 @@ function createRenderer(doc,opts={}){
    const showHead=master==='body'||master==='language'||master==='references',showNo=!['cover','blank','title'].includes(master);
    if(showHead&&doc.numbering?.showHead!==false){const hd=el('div','ed-head');hd.style.top=(mg.top-10)+'mm';hd.style.left=mg.left+'mm';hd.style.width=cw+'mm';hd.style.textAlign=recto?'right':'left';
     hd.textContent=master==='references'?'참고문헌':master==='language'?(recto?'원어 연구':doc.title):recto?(titles[running]||doc.title):doc.title;p.appendChild(hd)}
-   if(showNo&&doc.numbering?.showPage!==false){const ft=el('div','ed-foot ed-pageno');ft.style.bottom=Math.max(1,mg.bottom-12)+'mm';ft.style.left=mg.left+'mm';ft.style.width=cw+'mm';ft.style.textAlign=master==='chapter'?'center':recto?'right':'left';ft.textContent=String(disp);p.appendChild(ft)}
+   if(showNo&&doc.numbering?.showPage!==false){const ft=el('div','ed-foot ed-pageno');ft.style.bottom=Math.max(1,mg.bottom-12)+'mm';ft.style.left=mg.left+'mm';ft.style.width=cw+'mm';ft.style.textAlign=master==='chapter'||doc.numbering?.folio==='center'?'center':recto?'right':'left';ft.textContent=String(disp);p.appendChild(ft)}
    out.push(p)});return out}
  function destroy(){meas.remove()}
  return {paginate,pageEls,destroy,contentH:ch,contentW:cw,scale:k,numbering:num,PXMM}}

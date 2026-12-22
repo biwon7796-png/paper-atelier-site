@@ -1,0 +1,133 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-sermon-collection",
+ "name": "설교집",
+ "nameEn": "Sermon Collection",
+ "collection": "sermon-collection",
+ "purpose": "주일 설교·연속 강해 설교 모음",
+ "page": {
+  "preset": "kb-sinkuk",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "batang",
+  "headFont": "serif",
+  "size": 10.5,
+  "leading": 1.75,
+  "headScale": 1,
+  "indent": 1,
+  "gap": 5,
+  "align": "justify",
+  "colors": {
+   "title": "#3A2E26",
+   "sub": "#6B5847",
+   "accent": "#8C3B3B",
+   "orn": "#B08D57"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "center"
+ },
+ "imageRule": "삽화는 설교 첫머리에만 작게 둡니다.",
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "blocks": [
+  {
+   "type": "cover",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "researcher": "[지은이]",
+   "date": "[출간 연도]"
+  },
+  {
+   "type": "title-page",
+   "title": "[책 제목]",
+   "subtitle": "[부제]"
+  },
+  {
+   "type": "colophon",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "author": "[지은이]",
+   "publisher": "[펴낸이]",
+   "imprint": "[펴낸곳 · 출판사 등록번호]",
+   "edition": "[초판 1쇄 펴낸 날]",
+   "isbn": "[ISBN 979-11-0000-000-0]",
+   "contact": "[주소 · 전화 · 이메일]",
+   "note": "[판권 안내 — 이 책의 내용 일부 또는 전부를 재사용하려면 저작권자의 동의가 필요합니다.]",
+   "copyright": "© [연도] [저작권자]"
+  },
+  {
+   "type": "chapter",
+   "title": "설교집을 펴내며"
+  },
+  {
+   "type": "para",
+   "text": "[머리말 본문]"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[설교 제목]",
+   "summary": "[설교 날짜 · 장소]"
+  },
+  {
+   "type": "scripture",
+   "text": "[설교 본문]",
+   "reference": "[성경 장:절]"
+  },
+  {
+   "type": "para",
+   "text": "[서론]"
+  },
+  {
+   "type": "h1",
+   "text": "[대지 1]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "h1",
+   "text": "[대지 2]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "application",
+   "text": "[적용과 결단]",
+   "label": "말씀 앞에서"
+  },
+  {
+   "type": "divider"
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "title": "[설교 제목]",
+   "summary": "[설교 날짜 · 장소]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ],
+ "footnotes": {}
+}

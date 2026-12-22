@@ -1,0 +1,129 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-small-group",
+ "name": "속회·소그룹 공과",
+ "nameEn": "Small Group",
+ "collection": "small-group",
+ "purpose": "속회·구역·셀 모임 공과",
+ "page": {
+  "preset": "kb-kuk",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "dodum",
+  "headFont": "sans",
+  "size": 10,
+  "leading": 1.7,
+  "headScale": 1,
+  "indent": 0,
+  "gap": 6,
+  "align": "left",
+  "colors": {
+   "title": "#5A3E2B",
+   "sub": "#8A6A4E",
+   "accent": "#3E6B5A",
+   "orn": "#C9B28E",
+   "quote": "#F7F2EA"
+  }
+ },
+ "numbering": {
+  "footnotes": "document",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": false,
+  "showPage": true,
+  "folio": "center"
+ },
+ "imageRule": "그림은 쓰지 않거나 과 제목 옆에 작게 둡니다.",
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "blocks": [
+  {
+   "type": "cover",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "researcher": "[지은이]",
+   "date": "[출간 연도]"
+  },
+  {
+   "type": "title-page",
+   "title": "[책 제목]",
+   "subtitle": "[부제]"
+  },
+  {
+   "type": "colophon",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "author": "[지은이]",
+   "publisher": "[펴낸이]",
+   "imprint": "[펴낸곳 · 출판사 등록번호]",
+   "edition": "[초판 1쇄 펴낸 날]",
+   "isbn": "[ISBN 979-11-0000-000-0]",
+   "contact": "[주소 · 전화 · 이메일]",
+   "note": "[판권 안내 — 이 책의 내용 일부 또는 전부를 재사용하려면 저작권자의 동의가 필요합니다.]",
+   "copyright": "© [연도] [저작권자]"
+  },
+  {
+   "type": "chapter",
+   "title": "공과를 인도하는 분께"
+  },
+  {
+   "type": "para",
+   "text": "[머리말 본문]"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[1과 · 제목]",
+   "summary": "[장 요약]"
+  },
+  {
+   "type": "h2",
+   "text": "마음 열기"
+  },
+  {
+   "type": "para",
+   "text": "[여는 질문]"
+  },
+  {
+   "type": "scripture",
+   "text": "[함께 읽을 말씀]",
+   "reference": "[성경 장:절]"
+  },
+  {
+   "type": "h2",
+   "text": "말씀 나누기"
+  },
+  {
+   "type": "list",
+   "ordered": true,
+   "items": [
+    "[나눔 질문 1]",
+    "[나눔 질문 2]"
+   ]
+  },
+  {
+   "type": "h2",
+   "text": "삶으로"
+  },
+  {
+   "type": "application",
+   "text": "[한 주 실천]"
+  },
+  {
+   "type": "insight",
+   "text": "[함께 드리는 기도]",
+   "label": "기도"
+  }
+ ],
+ "footnotes": {}
+}

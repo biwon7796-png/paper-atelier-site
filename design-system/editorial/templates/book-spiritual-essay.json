@@ -1,0 +1,135 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-spiritual-essay",
+ "name": "신앙 에세이",
+ "nameEn": "Spiritual Essay",
+ "collection": "spiritual-essay",
+ "purpose": "신앙 고백·영성 산문",
+ "page": {
+  "preset": "kb-sinkuk-v",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "batang",
+  "headFont": "serif",
+  "size": 10.5,
+  "leading": 1.8,
+  "headScale": 1,
+  "indent": 1,
+  "gap": 4,
+  "align": "justify",
+  "colors": {
+   "title": "#33303B",
+   "sub": "#6A6475",
+   "accent": "#7A4E6A",
+   "orn": "#B6A27A"
+  }
+ },
+ "numbering": {
+  "footnotes": "document",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "center"
+ },
+ "imageRule": "사진은 부(部) 시작 쪽에 한 장씩, 본문 폭 전체로 둡니다.",
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "blocks": [
+  {
+   "type": "cover",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "researcher": "[지은이]",
+   "date": "[출간 연도]"
+  },
+  {
+   "type": "title-page",
+   "title": "[책 제목]",
+   "subtitle": "[부제]"
+  },
+  {
+   "type": "colophon",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "author": "[지은이]",
+   "publisher": "[펴낸이]",
+   "imprint": "[펴낸곳 · 출판사 등록번호]",
+   "edition": "[초판 1쇄 펴낸 날]",
+   "isbn": "[ISBN 979-11-0000-000-0]",
+   "contact": "[주소 · 전화 · 이메일]",
+   "note": "[판권 안내 — 이 책의 내용 일부 또는 전부를 재사용하려면 저작권자의 동의가 필요합니다.]",
+   "copyright": "© [연도] [저작권자]"
+  },
+  {
+   "type": "chapter",
+   "title": "프롤로그"
+  },
+  {
+   "type": "para",
+   "text": "[머리말 본문]"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[1부 제목]",
+   "summary": "[장 요약]"
+  },
+  {
+   "type": "h1",
+   "text": "[글 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "quote",
+   "text": "[인용 구절]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "divider"
+  },
+  {
+   "type": "h1",
+   "text": "[글 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "title": "[2부 제목]",
+   "summary": "[장 요약]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  },
+  {
+   "type": "chapter",
+   "title": "에필로그"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ],
+ "footnotes": {}
+}

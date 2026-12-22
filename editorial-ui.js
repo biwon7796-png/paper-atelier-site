@@ -67,7 +67,13 @@ function showStart(){const s=loadStore(),list=$('div','edu-doclist');
  const worbs=btn('WORBS 연구 원고 가져오기',()=>{x();importFlow(true)},'primary');
  const convert=state?btn('현재 문서를 WORBS 스타일로 복제',()=>{x();const d=M.applyWorbs(state,{copy:true});newDoc(d);toast('원본은 보존하고 별도 WORBS 문서를 만들었습니다.')},'ghost'):null;
  const restore=btn('이전 저장본 복구',()=>{const b=localStorage.getItem(BACKUP);if(!b)return toast('복구할 이전 저장본이 없습니다.');try{const old=JSON.parse(b);x();const cur=localStorage.getItem(KEY);localStorage.setItem(KEY,b);if(cur)localStorage.setItem(BACKUP,cur);state=old.docs[old.current]||Object.values(old.docs)[0];if(state){sel=state.blocks[0]?.id;drawAll();preview()}toast('이전 저장본으로 되돌렸습니다. (되돌리기 전 상태는 다시 이전 저장본으로 남아 있습니다)')}catch{toast('이전 저장본을 읽지 못했습니다.')}},'ghost');
- const x=dialog('전문 편집 문서',[$('p','edu-muted','전문 편집 모드는 자유 배치 편집기와 따로 저장됩니다. 기존 작업에는 영향을 주지 않습니다.'),list],[worbs,tpl,blank,imp,convert,restore,state?btn('닫기',()=>x(),'ghost'):btn('나가기',()=>{x();close()},'ghost')].filter(Boolean))}
+ const x=dialog('전문 편집 문서',[$('p','edu-muted','전문 편집 모드는 자유 배치 편집기와 따로 저장됩니다. 기존 작업에는 영향을 주지 않습니다.'),list],[T&&T.BOOKS?btn('책 템플릿 라이브러리 (12종)',()=>{x();bookLibrary()},'primary'):null,worbs,tpl,blank,imp,convert,restore,state?btn('닫기',()=>x(),'ghost'):btn('나가기',()=>{x();close()},'ghost')].filter(Boolean))}
+/* PA-BOOK-TEMPLATE-LIBRARY-01: 책 한 권의 편집 디자인(판형·여백·글꼴·행간·제목 위계·각주·머리말·쪽번호·이미지 규칙)을 한 번에 */
+function bookCard(t,onPick){const pg=M.pageFor(t.page.preset);const c=$('button','edu-bookcard');c.type='button';const sw=$('span','edu-bookswatch');const bs=t.bookStyle||{};
+ sw.style.aspectRatio=pg.width+'/'+pg.height;sw.style.borderColor=(bs.colors&&bs.colors.orn)||'#b08d57';const ti=$('b',null,t.name);ti.style.color=(bs.colors&&bs.colors.title)||'';sw.append(ti);
+ const f=M.BOOK_FONTS[bs.bodyFont]||M.BOOK_FONTS.serif;c.append(sw,$('span','edu-bookname',t.name),$('span','edu-muted',t.nameEn+' · '+pg.width+'×'+pg.height),$('span','edu-muted',t.purpose),$('span','edu-muted',f.label.split(' (')[0]+' '+bs.size+'pt · 행간 '+bs.leading));c.onclick=()=>onPick(t);return c}
+function bookLibrary(){const grid=$('div','edu-bookgrid');for(const id of T.BOOKS){const t=T.TEMPLATES[id];grid.append(bookCard(t,t=>{x();newDoc(T.instantiate(M,t.id,{title:'[책 제목]'}));toast(t.name+' 템플릿으로 새 책을 만들었습니다. 자리표시자 [ ]를 원고로 바꾸세요.')}))}
+ const x=dialog('책 템플릿 라이브러리',[$('p','edu-muted','책 전체의 편집 규칙(판형·여백·글꼴·행간·제목 위계·각주·머리말·판권·쪽번호·이미지 배치)이 들어 있는 템플릿입니다. 이미 쓰는 원고에는 문서 설정의 "책 디자인 적용"으로 디자인만 입힐 수 있습니다.'),grid],[btn('닫기',()=>x(),'ghost')])}
 function newDoc(d){flushPending();state=d;sel=d.blocks[0]?.id||null;undo=[];redo=[];persist();drawAll();preview()}
 /* ---------- import (safe: parsed as data, never executed; original file untouched) ---------- */
 function importFlow(preferWorbs=false){const inp=$('input');inp.type='file';inp.accept='.txt,.md,.markdown,.json,text/plain,text/markdown,application/json';
@@ -143,7 +149,7 @@ function bibEdit(e,after){const cur=e?JSON.parse(JSON.stringify(e)):{id:'bib-'+M
  const x=dialog(e?'서지 수정':'서지 추가',[form],[btn('저장',()=>{for(const inp of form.querySelectorAll('[data-k]')){const k=inp.dataset.k,v=inp.value.trim();if(inp.dataset.kind==='people'){const a=v.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const [l,f]=s.split(',').map(t=>t.trim());return f?{last:l,first:f}:{name:l}});if(a.length)cur[k]=a;else delete cur[k]}else if(v)cur[k]=v;else delete cur[k]}
    commit(()=>{const i=state.bibliography.findIndex(b=>b.id===cur.id);if(i>=0)state.bibliography[i]=cur;else state.bibliography.push(cur)});x();after()},'primary'),btn('취소',()=>x(),'ghost')])}
 function docSettings(){const form=$('div','edu-form');const sel2=(label,opts,val,fn)=>{const r=$('label','edu-field');r.append($('span',null,label));const s=$('select');for(const [v,l] of opts){const o=$('option',null,l);o.value=v;s.append(o)}s.value=val;s.onchange=()=>fn(s.value);r.append(s);form.append(r);return s};
- sel2('판형',[['jis-b5','B5 (JIS 182×257)'],['iso-b5','B5 (ISO 176×250)'],['A4','A4 (210×297)'],['A5','A5 (148×210)'],['custom','직접 입력']],state.page.preset,v=>{commit(()=>{state.page=M.pageFor(v,state.page.binding,state.page)});x();docSettings()});
+ sel2('판형',[['jis-b5','B5 (JIS 182×257)'],['iso-b5','B5 (ISO 176×250)'],['A4','A4 (210×297)'],['A5','A5 (148×210)'],...(M.PRESET_GROUPS||[]).flatMap(g=>g[1]),['custom','직접 입력']],state.page.preset,v=>{commit(()=>{state.page=M.pageFor(v,state.page.binding,state.page)});x();docSettings()});
  sel2('제본',[['duplex','양면 (좌우 대칭 여백)'],['simplex','단면'],['ring','링 제본'],['perfect','무선 제본']],state.page.binding,v=>commit(()=>{const p=M.pageFor(state.page.preset,v,state.page);state.page=p}));
  if(state.page.preset==='custom'){for(const k of ['width','height']){const r=$('label','edu-field');r.append($('span',null,k==='width'?'너비(mm)':'높이(mm)'));const i=$('input');i.type='number';i.min=90;i.max=420;i.value=state.page[k];i.onchange=()=>commit(()=>{state.page[k]=Math.max(90,Math.min(420,+i.value||state.page[k]))});r.append(i);form.append(r)}}
  for(const k of ['inner','outer','top','bottom']){const r=$('label','edu-field');r.append($('span',null,{inner:'안쪽 여백',outer:'바깥 여백',top:'위 여백',bottom:'아래 여백'}[k]+' (mm)'));const i=$('input');i.type='number';i.min=5;i.max=60;i.value=state.page.margins[k];i.onchange=()=>commit(()=>{state.page.margins[k]=Math.max(5,Math.min(60,+i.value||state.page.margins[k]))});r.append(i);form.append(r)}
@@ -151,6 +157,20 @@ function docSettings(){const form=$('div','edu-form');const sel2=(label,opts,val
  sel2('장 시작',[['1','홀수(오른쪽) 페이지에서 시작'],['0','바로 다음 페이지']],state.numbering.chapterRecto!==false?'1':'0',v=>commit(()=>{state.numbering.chapterRecto=v==='1'}));
  sel2('금색 장식선',[['1','표시'],['0','숨김']],state.output.gold!==false?'1':'0',v=>commit(()=>{state.output.gold=v==='1'}));
  const r=$('label','edu-field');r.append($('span',null,'시작 쪽 번호'));const i=$('input');i.type='number';i.min=1;i.value=state.numbering.pageStart||1;i.onchange=()=>commit(()=>{state.numbering.pageStart=Math.max(1,+i.value||1)});r.append(i);form.append(r);
+
+ /* 전역 스타일: 제목·본문·인용문을 문서 전체에서 한 번에 */
+ form.append($('h3','edu-formhead','책 디자인 · 전역 스타일'));
+ if(T&&T.BOOKS)sel2('책 디자인 적용',[['','선택 (원고 내용은 그대로)'],...T.BOOKS.map(id=>[id,T.TEMPLATES[id].name+' · '+T.TEMPLATES[id].nameEn])],'',v=>{if(!v)return;commit(()=>{T.applyDesign(M,state,v)});toast(T.TEMPLATES[v].name+' 디자인을 적용했습니다. 원고 내용은 바뀌지 않았습니다.');x();docSettings()});
+ const cur=M.bookStyleOf(state);
+ if(!cur){const b=btn('전역 스타일 켜기',()=>{commit(()=>{state.bookStyle={...M.BOOK_DEFAULT}});x();docSettings()},'ghost');form.append(b)}
+ else{const setBS=(k,v)=>commit(()=>{state.bookStyle={...(state.bookStyle||{}),[k]:v}});const fonts=Object.entries(M.BOOK_FONTS).map(([k,f])=>[k,f.label]);
+  sel2('본문 글꼴',fonts,cur.bodyFont,v=>setBS('bodyFont',v));sel2('제목 글꼴',fonts,cur.headFont,v=>setBS('headFont',v));
+  const num=(label,k,min,max,step)=>{const r=$('label','edu-field');r.append($('span',null,label));const i=$('input');i.type='number';i.min=min;i.max=max;i.step=step;i.value=cur[k];i.onchange=()=>setBS(k,Math.max(min,Math.min(max,+i.value||cur[k])));r.append(i);form.append(r)};
+  num('본문 크기 (pt)','size',8,14,.5);num('행간 (배수)','leading',1.3,2.2,.05);num('제목 크기 비율','headScale',.8,1.4,.05);num('첫 줄 들여쓰기 (글자)','indent',0,3,.5);num('문단 간격 (pt)','gap',0,14,1);
+  sel2('정렬',[['justify','양쪽 맞춤'],['left','왼쪽 맞춤']],cur.align,v=>setBS('align',v));
+  sel2('머리글 (책 제목·장 제목)',[['1','표시'],['0','숨김']],state.numbering.showHead!==false?'1':'0',v=>commit(()=>{state.numbering.showHead=v==='1'}));
+  sel2('쪽번호 위치',[['outer','바깥쪽'],['center','가운데']],state.numbering.folio==='center'?'center':'outer',v=>commit(()=>{state.numbering.folio=v}));
+  form.append(btn('전역 스타일 끄기 (기본 디자인으로)',()=>{commit(()=>{delete state.bookStyle});x();docSettings()},'ghost'))}
  const x=dialog('문서 설정',[form],[btn('닫기',()=>x(),'ghost')])}
 /* ---------- preview ---------- */
 let rendering=false,again=false;

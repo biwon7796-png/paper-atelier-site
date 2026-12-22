@@ -1,0 +1,135 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-biblical-commentary",
+ "name": "성경 주석",
+ "nameEn": "Biblical Commentary",
+ "collection": "biblical-commentary",
+ "purpose": "절별 주석·강해 주석",
+ "page": {
+  "preset": "kb-b5",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "serif",
+  "headFont": "sans",
+  "size": 10,
+  "leading": 1.62,
+  "headScale": 1,
+  "indent": 1,
+  "gap": 4,
+  "align": "justify",
+  "colors": {
+   "title": "#23364D",
+   "sub": "#45617C",
+   "accent": "#793E46"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "imageRule": "지도·도판은 본문 폭에 맞추고, 원어 표는 쪽을 넘기지 않게 묶습니다.",
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "blocks": [
+  {
+   "type": "cover",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "researcher": "[지은이]",
+   "date": "[출간 연도]"
+  },
+  {
+   "type": "title-page",
+   "title": "[책 제목]",
+   "subtitle": "[부제]"
+  },
+  {
+   "type": "colophon",
+   "title": "[책 제목]",
+   "subtitle": "[부제]",
+   "author": "[지은이]",
+   "publisher": "[펴낸이]",
+   "imprint": "[펴낸곳 · 출판사 등록번호]",
+   "edition": "[초판 1쇄 펴낸 날]",
+   "isbn": "[ISBN 979-11-0000-000-0]",
+   "contact": "[주소 · 전화 · 이메일]",
+   "note": "[판권 안내 — 이 책의 내용 일부 또는 전부를 재사용하려면 저작권자의 동의가 필요합니다.]",
+   "copyright": "© [연도] [저작권자]"
+  },
+  {
+   "type": "chapter",
+   "title": "머리말"
+  },
+  {
+   "type": "para",
+   "text": "[머리말 본문]"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[권 이름] 1장",
+   "summary": "[단락 개요]"
+  },
+  {
+   "type": "scripture",
+   "text": "[본문 인용]",
+   "reference": "[1:1-5]"
+  },
+  {
+   "type": "h1",
+   "text": "[1:1 주석]"
+  },
+  {
+   "type": "para",
+   "text": "[주석 본문][^n1]"
+  },
+  {
+   "type": "word-study",
+   "lang": "heb",
+   "lemma": "[원어 표제어]",
+   "translit": "[음역]",
+   "pos": "[품사]",
+   "gloss": "[기본 뜻]",
+   "senses": [
+    "[의미]"
+   ],
+   "related": [],
+   "notes": "[해설]"
+  },
+  {
+   "type": "insight",
+   "text": "[신학적 의미]"
+  },
+  {
+   "type": "application",
+   "text": "[적용]"
+  },
+  {
+   "type": "abbreviations",
+   "title": "약어표"
+  },
+  {
+   "type": "bibliography",
+   "title": "참고문헌"
+  }
+ ],
+ "footnotes": {
+  "n1": {
+   "text": "[각주 내용 — 저자, 『서명』, 출판사, 연도, 쪽.]"
+  }
+ }
+}
