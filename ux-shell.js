@@ -82,7 +82,7 @@ function showHome(){
  brand.append(mark,word,mk('p','ux-hero-ko','나만의 종이 공방'),mk('span','ux-hero-rule'),mk('p','ux-hero-tag','기록과 마음에 아름다움을 더하다'));
  const fig=mk('figure','ux-hero-art');const art=mk('img');art.src='assets/paper-atelier-hero.jpg?v=paper-atelier-1';art.alt='코튼 노트와 금빛 펜, 밀랍 인장 봉투';art.width=632;art.height=630;art.decoding='async';fig.append(art);
  hero.append(brand,fig);
- const head=mk('div','ux-home-head');head.append(mk('h2','ux-home-q','무엇을 만들까요?'),mk('p','ux-lead','목적을 고르면 필요한 것만 보여 드립니다. 모든 도구는 편집 화면의 「고급 설정 보기」에 그대로 있습니다.'));
+ const head=mk('div','ux-home-head');head.append(mk('p','ux-pillars','기록 · 디자인 · 인쇄'),mk('h2','ux-home-q','당신의 기록이 작품이 되는 곳'));
  const grid=mk('div','ux-purposes');
  const act={design:openDesignFlow,manuscript:openManuscriptFlow,library:()=>{hideHome();if(typeof libraryView==='function')libraryView()}};
  for(const p of [...M.PURPOSES,...purposes].filter(p=>p.available&&!['quick','editorial'].includes(p.id)))grid.append(card(p.title,p.desc,p.open||act[p.id],'purpose-'+p.id));
