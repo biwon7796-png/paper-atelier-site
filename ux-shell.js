@@ -43,6 +43,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 const item=(m,title,desc,fn,{adv=false,id=''}={})=>{const b=mk('button','ux-item');b.type='button';b.setAttribute('role','menuitem');if(id)b.id=id;if(adv)b.dataset.uxAdv='1';b.append(mk('strong','',title),mk('small','',desc));b.onclick=()=>{closeMenu();fn()};m.append(b)};
 function outputMenu(m){
  item(m,'PDF 저장','인쇄소·보관용 PDF 파일 (300·450·600 DPI)',proxy('commercialPrint'),{id:'uxOutPdf'});
+ item(m,'이미지 저장','PNG·JPG 그림 파일 (현재 쪽 또는 모든 쪽 ZIP)',()=>window.NBImageExport?.open(),{id:'uxOutImage'});
  item(m,'바로 인쇄','연결된 프린터로 인쇄 (Ctrl+P)',proxy('print'),{id:'uxOutPrint'});
  item(m,'인쇄 전 검사','넘침·해상도·여백 확인',proxy('preflight'),{adv:true});
  item(m,'상품 스튜디오','판매용 제작물 패키지',proxy('commerce'),{adv:true});

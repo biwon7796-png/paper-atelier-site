@@ -119,3 +119,10 @@ button.ux-flowstep{border-color:var(--ux-line);background:#fff;color:var(--ux-na
 .ux-theme span:last-child{text-align:center}
 .mini.themed{background-size:cover;background-position:center}
 .mini.themed i{background-color:transparent!important;border-color:#8f99a666}
+/* PA-IMAGE-EXPORT-01 */
+.imgx-group h3{font-size:14px;margin:14px 0 8px;color:var(--ux-navy)}
+.imgx-row{display:flex;flex-wrap:wrap;gap:8px}
+.imgx-opt{border:1px solid var(--ux-line);background:#fff;border-radius:8px;padding:9px 14px;min-height:42px}
+.imgx-opt.on{border-color:var(--ux-navy);background:#1f3550;color:#fff}
+.imgx-go{margin-top:18px;min-height:46px;font-size:15px}
+.imgx-status{font-size:13px;color:var(--ux-soft);margin:8px 0 0}
