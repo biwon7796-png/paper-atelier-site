@@ -13,7 +13,7 @@ function family(hex){
 const lower=s=>String(s||'').toLowerCase();
 /* one entry per asset; built once per library change (not per keystroke) */
 function buildIndex(assets){
- const J=P();return assets.map(a=>{const j=a.jdal||null,cat=J?J.browseCategory(a):'',cols=j?j.collections:[];
+ const J=P();return assets.map(a=>{const j=a.jdal||null,cat=J?J.browseCategory(a):'',cols=j?j.collections:(J&&a.collection&&!String(a.id).startsWith('usr-')?J.COLLECTIONS.filter(([id,l])=>l===a.collection||id.replace(/_/g,' ')===a.collection).map(c=>c[0]):[]);
   const fam=j?[...new Set(j.colors.filter(c=>c.ratio>=.08).map(c=>family(c.hex)))]:[];
   const hay=lower([a.id,a.name,a.collection,(a.tags||[]).join(' '),j&&[j.assetId,j.tags.join(' '),j.mood.join(' '),j.seasonal.join(' '),j.liturgical.join(' '),j.uses.join(' '),j.description,cols.map(c=>J.colLabel(c)).join(' ')].join(' '),J?J.catLabel(cat):''].join(' ')).normalize('NFC');
   return {a,id:a.id,source:String(a.id).startsWith('usr-')?'user':String(a.id).startsWith('jda-')?'official':'builtin',cat,cols,fam,hay,
