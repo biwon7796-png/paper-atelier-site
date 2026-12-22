@@ -1,0 +1,121 @@
+{
+ "version": "1.0.0",
+ "presets": [
+  {
+   "id": "A4",
+   "name": "A4",
+   "width": 210,
+   "height": 297,
+   "margins": {
+    "inner": 28,
+    "outer": 21,
+    "top": 24,
+    "bottom": 26
+   }
+  },
+  {
+   "id": "jis-b5",
+   "name": "JIS B5",
+   "width": 182,
+   "height": 257,
+   "margins": {
+    "inner": 26,
+    "outer": 19,
+    "top": 22,
+    "bottom": 24
+   },
+   "default": true
+  },
+  {
+   "id": "iso-b5",
+   "name": "ISO B5",
+   "width": 176,
+   "height": 250,
+   "margins": {
+    "inner": 25,
+    "outer": 18,
+    "top": 21,
+    "bottom": 23
+   }
+  },
+  {
+   "id": "A5",
+   "name": "A5",
+   "width": 148,
+   "height": 210,
+   "margins": {
+    "inner": 22,
+    "outer": 16,
+    "top": 19,
+    "bottom": 21
+   }
+  },
+  {
+   "id": "custom",
+   "name": "사용자 지정"
+  }
+ ],
+ "binding": [
+  {
+   "id": "duplex",
+   "name": "양면 인쇄",
+   "mirror": true
+  },
+  {
+   "id": "simplex",
+   "name": "단면 인쇄",
+   "mirror": false
+  },
+  {
+   "id": "ring",
+   "name": "링 바인더",
+   "mirror": true,
+   "innerExtra": 4
+  },
+  {
+   "id": "perfect",
+   "name": "무선 제본",
+   "mirror": true,
+   "innerExtra": 3
+  }
+ ],
+ "masters": {
+  "cover": {
+   "header": false,
+   "footer": false,
+   "pageno": false,
+   "ornament": true
+  },
+  "title": {
+   "header": false,
+   "footer": false,
+   "pageno": false,
+   "ornament": false
+  },
+  "chapter": {
+   "header": false,
+   "footer": true,
+   "pageno": true,
+   "ornament": true
+  },
+  "body": {
+   "header": true,
+   "footer": true,
+   "pageno": true,
+   "ornament": false
+  },
+  "language": {
+   "header": true,
+   "footer": true,
+   "pageno": true,
+   "ornament": false
+  },
+  "references": {
+   "header": true,
+   "footer": true,
+   "pageno": true,
+   "ornament": false
+  }
+ },
+ "note": "A4·ISO B5·A5 여백은 JIS B5 기준값을 판형 비율로 환산한 초기값 (지시서에는 B5 값만 제시)"
+}

@@ -1,0 +1,161 @@
+{
+ "version": "1.0.0",
+ "basis": "B5",
+ "unit": "pt",
+ "families": {
+  "serif": [
+   "Noto Serif KR",
+   "EB Garamond",
+   "serif"
+  ],
+  "sans": [
+   "Noto Sans KR",
+   "sans-serif"
+  ],
+  "latin": [
+   "EB Garamond",
+   "serif"
+  ],
+  "hebrew": [
+   "Noto Serif Hebrew",
+   "serif"
+  ],
+  "greek": [
+   "EB Garamond",
+   "Noto Serif KR",
+   "serif"
+  ]
+ },
+ "candidatesNotBundled": {
+  "SBL Hebrew": "비상업 무료, 상업 이용은 별도 라이선스 → 미포함",
+  "SBL Greek": "같은 조건 → 미포함"
+ },
+ "styles": {
+  "cover-title": {
+   "size": 32,
+   "leading": 42,
+   "family": "serif",
+   "weight": 600,
+   "color": "title"
+  },
+  "chapter-title": {
+   "size": 24,
+   "leading": 34,
+   "family": "serif",
+   "weight": 600,
+   "color": "title"
+  },
+  "h1": {
+   "size": 17,
+   "leading": 25,
+   "family": "sans",
+   "weight": 500,
+   "color": "title"
+  },
+  "h2": {
+   "size": 13,
+   "leading": 20,
+   "family": "sans",
+   "weight": 500,
+   "color": "subtitle"
+  },
+  "h3": {
+   "size": 11,
+   "leading": 17,
+   "family": "sans",
+   "weight": 500,
+   "color": "subtitle"
+  },
+  "body": {
+   "size": 10.5,
+   "leading": 17,
+   "family": "serif",
+   "weight": 400,
+   "color": "body"
+  },
+  "scripture": {
+   "size": 11,
+   "leading": 18,
+   "family": "serif",
+   "weight": 400,
+   "color": "body"
+  },
+  "hebrew": {
+   "size": 13,
+   "leading": 23,
+   "family": "hebrew",
+   "weight": 400,
+   "color": "body"
+  },
+  "greek": {
+   "size": 12,
+   "leading": 19,
+   "family": "greek",
+   "weight": 400,
+   "color": "body"
+  },
+  "lemma": {
+   "size": 28,
+   "leading": 42,
+   "family": "lang",
+   "weight": 400,
+   "color": "accent"
+  },
+  "footnote": {
+   "size": 8.5,
+   "leading": 12.5,
+   "family": "serif",
+   "weight": 400,
+   "color": "body"
+  },
+  "endnote": {
+   "size": 9,
+   "leading": 14,
+   "family": "serif",
+   "weight": 400,
+   "color": "body"
+  },
+  "bibliography": {
+   "size": 9.5,
+   "leading": 15,
+   "family": "serif",
+   "weight": 400,
+   "color": "body"
+  },
+  "table": {
+   "size": 9,
+   "leading": 14,
+   "family": "serif",
+   "weight": 400,
+   "color": "body"
+  },
+  "caption": {
+   "size": 8.5,
+   "leading": 12,
+   "family": "sans",
+   "weight": 500,
+   "color": "subtitle"
+  },
+  "header": {
+   "size": 8.5,
+   "leading": 12,
+   "family": "sans",
+   "weight": 500,
+   "color": "subtitle"
+  },
+  "pageno": {
+   "size": 9,
+   "leading": 12,
+   "family": "serif",
+   "weight": 400,
+   "color": "subtitle"
+  }
+ },
+ "scaleWithPage": {
+  "A4": 1.08,
+  "jis-b5": 1.0,
+  "iso-b5": 0.98,
+  "A5": 0.92,
+  "custom": 1.0
+ }
+}

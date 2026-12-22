@@ -1,0 +1,207 @@
+{
+ "format": "notebinder-editorial-template/1",
+ "id": "sacred-scripture-study",
+ "name": "Sacred Scripture 성경 연구",
+ "collection": "sacred-scripture",
+ "tokenVersion": "1.0.0",
+ "style": {
+  "id": "sacred-scripture",
+  "version": "1.0.0"
+ },
+ "page": {
+  "preset": "jis-b5",
+  "binding": "duplex",
+  "mirror": true
+ },
+ "masters": [
+  "cover",
+  "title",
+  "chapter",
+  "body",
+  "language",
+  "references"
+ ],
+ "fonts": {
+  "korean": "Noto Serif KR",
+  "heading": "Noto Sans KR",
+  "latin": "EB Garamond",
+  "greek": "EB Garamond",
+  "hebrew": "Noto Serif Hebrew"
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1
+ },
+ "bibliographyStyle": "sbl-like (SBL Handbook 2판 규칙 대조 전 — 근사 형식)",
+ "assets": [],
+ "visualReference": {
+  "note": "승인 시안 7종은 SOURCE HOLD. 이 템플릿은 주문서의 수치 명세로 만든 구조 데이터이며 시안 이미지를 포함하지 않음."
+ },
+ "pageTypes": {
+  "ED-SC-01": [
+   {
+    "type": "cover",
+    "title": "[연구 제목]",
+    "subtitle": "[부제]",
+    "range": "[본문 범위]",
+    "researcher": "[연구자]",
+    "date": "[날짜]"
+   }
+  ],
+  "ED-SC-02": [
+   {
+    "type": "chapter",
+    "number": 1,
+    "title": "[장 제목]",
+    "summary": "[장 요약]"
+   }
+  ],
+  "ED-SC-03": [
+   {
+    "type": "scripture",
+    "text": "[본문 인용]",
+    "reference": "[장:절]"
+   },
+   {
+    "type": "h1",
+    "text": "[주석 소제목]"
+   },
+   {
+    "type": "para",
+    "text": "[주석 본문]"
+   },
+   {
+    "type": "insight",
+    "text": "[신학적 통찰]"
+   }
+  ],
+  "ED-SC-04": [
+   {
+    "type": "word-study",
+    "lang": "heb",
+    "lemma": "[히브리어 표제어]",
+    "translit": "[음역]",
+    "pos": "[품사]",
+    "gloss": "[기본 뜻]",
+    "senses": [
+     "[의미]"
+    ],
+    "related": [],
+    "notes": "[해설]"
+   },
+   {
+    "type": "morph",
+    "caption": "[형태 분석]",
+    "rows": [
+     [
+      "[형태]",
+      "[분석]",
+      "[의미]"
+     ]
+    ]
+   },
+   {
+    "type": "para",
+    "text": "[내용 입력]"
+   }
+  ],
+  "ED-SC-05": [
+   {
+    "type": "word-study",
+    "lang": "grc",
+    "lemma": "[헬라어 표제어]",
+    "translit": "[음역]",
+    "pos": "[품사]",
+    "gloss": "[기본 뜻]",
+    "senses": [
+     "[의미]"
+    ],
+    "related": [],
+    "notes": "[해설]"
+   },
+   {
+    "type": "morph",
+    "caption": "[형태 분석]",
+    "rows": [
+     [
+      "[형태]",
+      "[분석]",
+      "[의미]"
+     ]
+    ]
+   },
+   {
+    "type": "para",
+    "text": "[내용 입력]"
+   }
+  ],
+  "ED-SC-06": [
+   {
+    "type": "h1",
+    "text": "[정경적·구속사적 연결]"
+   },
+   {
+    "type": "relation",
+    "title": "[관계도 제목]",
+    "nodes": [
+     {
+      "label": "[중심 본문]",
+      "text": ""
+     },
+     {
+      "label": "[연결 본문]",
+      "text": ""
+     },
+     {
+      "label": "[연결 본문]",
+      "text": ""
+     }
+    ]
+   },
+   {
+    "type": "history-flow",
+    "title": "[흐름 제목]",
+    "nodes": [
+     {
+      "label": "[단계]",
+      "text": ""
+     },
+     {
+      "label": "[단계]",
+      "text": ""
+     },
+     {
+      "label": "[단계]",
+      "text": ""
+     }
+    ]
+   },
+   {
+    "type": "insight",
+    "text": "[내용 입력]"
+   }
+  ],
+  "ED-SC-07": [
+   {
+    "type": "bibliography",
+    "title": "참고문헌"
+   },
+   {
+    "type": "abbreviations",
+    "title": "약어표"
+   }
+  ]
+ },
+ "order": [
+  "ED-SC-01",
+  "toc",
+  "ED-SC-02",
+  "ED-SC-03",
+  "ED-SC-04",
+  "ED-SC-05",
+  "ED-SC-06",
+  "ED-SC-07"
+ ]
+}

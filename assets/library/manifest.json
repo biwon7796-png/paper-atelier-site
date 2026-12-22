@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "note": "Approved built-in design assets. Register files only with tools/register-library-asset.cjs after the user approves the design and the licence. Empty on purpose until approved assets arrive.",
+  "assets": []
+}

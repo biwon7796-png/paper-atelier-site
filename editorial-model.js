@@ -1,0 +1,190 @@
+/* NB-PROFESSIONAL-LAYOUT-ENGINE-01 (Track B) — structured editorial document model.
+   Independent module: does not touch the free-layout binder model. Pure functions, runs in Node for tests.
+   Source document (blocks + footnotes + bibliography) is kept separate from rendered pages. */
+(function(root){
+'use strict';
+const FORMAT='notebinder-editorial/1',STYLE={id:'sacred-scripture',version:'1.0.0'};
+let seq=0;const uid=(p='b')=>p+'-'+Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,6);
+const clone=x=>JSON.parse(JSON.stringify(x));
+/* block types the engine understands (components.json ids + word-study + pagebreak + endnotes placement) */
+const TYPES=Object.freeze(['cover','title-page','chapter','toc','h1','h2','h3','numbered-heading','para','emphasis','list','scripture','hebrew','greek','translit','morph','quote','endnotes','bibliography','research-question','thesis','insight','application','table','relation','history-flow','timeline','figure','abbreviations','scripture-index','divider','pagebreak','word-study']);
+const BIB_TYPES=Object.freeze(['book','translation','commentary','article','dictionary','edition','web']);
+const PRESETS={A4:[210,297,{inner:28,outer:21,top:24,bottom:26}],'jis-b5':[182,257,{inner:26,outer:19,top:22,bottom:24}],'iso-b5':[176,250,{inner:25,outer:18,top:21,bottom:23}],A5:[148,210,{inner:22,outer:16,top:19,bottom:21}]};
+function pageFor(preset,binding='duplex',custom){preset=Object.keys(PRESETS).find(k=>k.toLowerCase()===String(preset||'').toLowerCase())||preset;const p=PRESETS[preset];const base=p?{preset,width:p[0],height:p[1],margins:{...p[2]}}:{preset:'custom',width:custom?.width||182,height:custom?.height||257,margins:{...(custom?.margins||PRESETS['jis-b5'][2])}};
+ const extra={ring:4,perfect:3}[binding]||0;base.margins.inner+=extra;base.binding=binding;base.mirror=binding!=='simplex';return base}
+function newDoc({title='새 성경 연구',subtitle='',researcher='',range='',preset='jis-b5',binding='duplex'}={}){const now=new Date().toISOString();
+ return {format:FORMAT,id:uid('doc'),title,subtitle,researcher,range,created:now,modified:now,version:1,style:clone(STYLE),page:pageFor(preset,binding),
+  output:{color:'original',gold:true,illustration:false},numbering:{footnotes:'document',notes:'footnote',chapterRecto:true,pageStart:1},toc:{levels:['chapter','h1']},
+  blocks:[],footnotes:{},bibliography:[],abbreviations:[],assets:[],sources:[]}}
+/* ---------------- inline markup ----------------
+   **굵게**  *기울임*  [^각주id]  {heb|히브리어}  {grc|헬라어}  {tr|음역}   (\ escapes the next character)
+   Text is never reversed or normalised: RTL is handled by the renderer (dir/bidi isolation). */
+function parseInline(src){
+ const out=[];let buf='',b=false,i=false;const s=String(src??'');
+ const push=()=>{if(buf){out.push({t:'text',s:buf,b,i});buf=''}};
+ for(let k=0;k<s.length;k++){const c=s[k];
+  if(c==='\\'&&k+1<s.length){buf+=s[++k];continue}
+  if(c==='*'&&s[k+1]==='*'){push();b=!b;k++;continue}
+  if(c==='*'){push();i=!i;continue}
+  if(c==='['&&s[k+1]==='^'){const e=s.indexOf(']',k+2);if(e>k+2&&/^[\w.-]{1,64}$/.test(s.slice(k+2,e))){push();out.push({t:'fn',id:s.slice(k+2,e)});k=e;continue}}
+  if(c==='{'){const m=/^\{(heb|grc|tr)\|/.exec(s.slice(k,k+5));if(m){const e=s.indexOf('}',k+5);if(e>0){push();out.push({t:m[1],s:s.slice(k+5,e),b,i});k=e;continue}}}
+  buf+=c}
+ push();return out}
+const plain=tokens=>tokens.map(t=>t.t==='fn'?'':t.s).join('');
+const refsIn=src=>parseInline(src).filter(t=>t.t==='fn').map(t=>t.id);
+/* fields of a block that carry inline text, in reading order (footnote refs are collected from these) */
+function textsOf(b){switch(b.type){
+ case 'cover':return [b.title,b.subtitle,b.range,b.researcher,b.date];case 'chapter':return [b.title,b.summary];
+ case 'list':return b.items||[];case 'table':case 'morph':return [b.caption,...(b.header||[]),...(b.rows||[]).flat()];
+ case 'word-study':return [b.gloss,...(b.senses||[]),...(b.related||[]),b.notes];
+ case 'relation':case 'history-flow':case 'timeline':return [b.title,...(b.nodes||[]).flatMap(n=>[n.label,n.text])];
+ case 'figure':return [b.caption];default:return [b.title,b.text,b.reference]}}
+function refsOfBlock(b){const r=[];for(const t of textsOf(b))if(t)r.push(...refsIn(t));return r}
+/* footnote numbering: document-continuous or per chapter; first reference decides the number */
+function numberNotes(doc){const mode=doc.numbering?.footnotes||'document',map={},order=[];let n=0,chapter=null;
+ for(const b of doc.blocks){if(b.type==='chapter'){chapter=b.id;if(mode==='chapter')n=0}
+  for(const id of refsOfBlock(b)){if(map[id])continue;if(!doc.footnotes[id]){map[id]={n:null,missing:true,chapter};continue}map[id]={n:++n,chapter};order.push(id)}}
+ const unused=Object.keys(doc.footnotes).filter(id=>!map[id]);return {map,order,unused,missing:Object.keys(map).filter(k=>map[k].missing)}}
+/* ---------------- bibliography (SBL 계열 근사 — 규칙 일치 미검증, 없는 정보는 만들지 않음) ---------------- */
+const nm=p=>p&&(p.last?p.last+(p.first?', '+p.first:''):p.name||'');
+const nmF=p=>p&&(p.last?(p.first?p.first+' ':'')+p.last:p.name||'');
+const people=(list,first)=>{const a=(list||[]).filter(Boolean);if(!a.length)return '';const f=first?[nm(a[0]),...a.slice(1).map(nmF)]:a.map(nmF);return f.length>2?f.slice(0,-1).join(', ')+', and '+f.at(-1):f.join(' and ')};
+function formatBib(e){const R=[],t=(s,i=false)=>{if(s)R.push({s,i})},pub=()=>{const pl=[e.place&&e.publisher?e.place+': '+e.publisher:e.place||e.publisher,e.year].filter(Boolean).join(', ');if(pl)t(pl+'. ')};
+ const au=people(e.authors,true);
+ switch(e.type){
+  case 'article':if(au)t(au+'. ');if(e.title)t('“'+e.title+'.” ');if(e.journal)t(e.journal,true);{const v=[e.volume,e.issue&&'.'+e.issue].filter(Boolean).join('');t((v?' '+v:'')+(e.year?' ('+e.year+')':'')+(e.pages?': '+e.pages:'')+'. ')}if(e.doi)t('https://doi.org/'+e.doi+'. ');break;
+  case 'dictionary':if(au)t(au+'. ');if(e.title)t('“'+e.title+'.” ');if(e.container)t(e.container,true);if(e.editors?.length)t(', edited by '+people(e.editors)+'');t(e.pages?' '+e.pages+'. ':'. ');pub();break;
+  case 'web':if(au)t(au+'. ');if(e.title)t('“'+e.title+'.” ');if(e.site)t(e.site+'. ');if(e.url)t(e.url+'. ');if(e.accessed)t('Accessed '+e.accessed+'. ');break;
+  default:if(au)t(au+'. ');else if(e.editors?.length)t(people(e.editors,true)+', ed'+(e.editors.length>1?'s':'')+'. ');if(e.title)t(e.title,true);t('. ');
+   if(e.series)t(e.series+'. ');if(e.edition)t(e.edition+' ed. ');if(au&&e.editors?.length)t('Edited by '+people(e.editors)+'. ');if(e.translators?.length)t('Translated by '+people(e.translators)+'. ');if(e.volume)t('Vol. '+e.volume+'. ');pub();if(e.doi)t('https://doi.org/'+e.doi+'. ')}
+ return R.map(r=>({...r,s:r.s.replace(/\.\s*\.\s/g,'. ')}))}
+const bibKey=e=>((e.authors?.[0]?.last||e.editors?.[0]?.last||e.title||'')+' '+(e.year||'')).toLocaleLowerCase();
+const sortBib=list=>[...list].sort((a,b)=>bibKey(a).localeCompare(bibKey(b),'en'));
+const bibVerified=e=>e.status==='VERIFIED';
+/* ---------------- table of contents data (page numbers filled after pagination) ---------------- */
+function tocEntries(doc){const lv=new Set(doc.toc?.levels||['chapter','h1']);return doc.blocks.filter(b=>lv.has(b.type)||b.inToc===true).filter(b=>b.inToc!==false).map(b=>({id:b.id,level:b.type==='chapter'?0:b.type==='h1'?1:b.type==='h2'?2:3,text:plain(parseInline(b.type==='chapter'?(b.number?b.number+'. ':'')+(b.title||''):b.text||'')),}))}
+/* ---------------- validation ---------------- */
+function validate(doc){const e=[];if(!doc||doc.format!==FORMAT)return ['형식이 '+FORMAT+'이 아닙니다.'];
+ if(!Array.isArray(doc.blocks))e.push('blocks가 없습니다.');const ids=new Set();
+ for(const b of doc.blocks||[]){if(!b||typeof b.id!=='string'||!b.id)e.push('id 없는 블록');else if(ids.has(b.id))e.push('중복 블록 id: '+b.id);else ids.add(b.id);if(!TYPES.includes(b.type))e.push('알 수 없는 블록 유형: '+b.type)}
+ if(!doc.footnotes||typeof doc.footnotes!=='object')e.push('footnotes 객체가 없습니다.');
+ for(const x of doc.bibliography||[]){if(!x.id||!BIB_TYPES.includes(x.type))e.push('참고문헌 형식 오류: '+(x.id||'?'))}
+ if(!doc.page||!(doc.page.width>50&&doc.page.height>50))e.push('판형이 올바르지 않습니다.');return e}
+/* ---------------- import: text / Markdown / JSON (no HTML is ever interpreted) ---------------- */
+const HEB=/[\u0590-\u05FF]/g,GRK=/[\u0370-\u03FF\u1F00-\u1FFF]/g;
+const share=(s,re)=>{const t=s.replace(/\s/g,'');return t?((s.match(re)||[]).length/t.length):0};
+function classify(text){if(share(text,HEB)>.6)return 'hebrew';if(share(text,GRK)>.6)return 'greek';return 'para'}
+const stripTags=s=>s.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<\/?[a-z][^>]*>/gi,'');
+function fromText(text){const doc=newDoc();for(const p of String(text).replace(/\r\n?/g,'\n').split(/\n\s*\n/)){const s=p.trim();if(s)doc.blocks.push({id:uid(),type:classify(s),text:s.replace(/\n/g,' ')})}return doc}
+/* table row cells: a pipe inside {heb|…}/{grc|…}/{tr|…} or escaped as \| belongs to the cell text */
+function splitRow(src){const out=[];let cur='',depth=0;for(let k=0;k<src.length;k++){const c=src[k];
+ if(c==='\\'&&src[k+1]==='|'){cur+='|';k++;continue}
+ if(c==='{'&&/^\{(heb|grc|tr)\|/.test(src.slice(k,k+5))){depth++;cur+=src.slice(k,k+5);k+=4;continue}
+ if(c==='}'&&depth>0){depth--;cur+=c;continue}
+ if(c==='|'&&depth===0){out.push(cur.trim());cur='';continue}cur+=c}
+ out.push(cur.trim());return out}
+function fromMarkdown(md){
+ const doc=newDoc(),lines=stripTags(String(md).replace(/\r\n?/g,'\n')).split('\n'),add=(b)=>doc.blocks.push({id:uid(),...b});let para=[],list=null,quote=[],table=null,fence=false;
+ const flush=()=>{if(para.length){const s=para.join(' ').trim();add({type:classify(s),text:s});para=[]}if(list){add({type:'list',ordered:list.ordered,items:list.items});list=null}if(quote.length){add({type:'quote',text:quote.join(' ').trim()});quote=[]}if(table){add({type:'table',header:table.header,rows:table.rows,repeatHeader:true});table=null}};
+ let firstH1=true;
+ for(const raw of lines){const l=raw.replace(/\s+$/,'');
+  if(/^```/.test(l)){flush();fence=!fence;continue}if(fence){para.push(l);continue}
+  let m;
+  if((m=/^\[\^([\w.-]{1,64})\]:\s*(.*)$/.exec(l))){flush();doc.footnotes[m[1]]={text:m[2]};continue}
+  if(!l.trim()){flush();continue}
+  if((m=/^(#{1,6})\s+(.*)$/.exec(l))){flush();const lv=m[1].length,t=m[2].trim();if(lv===1&&firstH1&&!doc.blocks.length){doc.title=t;firstH1=false;continue}add(lv===1?{type:'chapter',title:t}:{type:'h'+Math.min(3,lv-1),text:t});continue}
+  if(/^(-{3,}|\*{3,})$/.test(l)){flush();add({type:'divider'});continue}
+  if((m=/^\s*([-*+]|\d+[.)])\s+(.*)$/.exec(l))){if(para.length||quote.length||table){const keep=list;list=null;flush();list=keep}const ord=/\d/.test(m[1]);if(!list||list.ordered!==ord){if(list){const k=list;list=null;add({type:'list',ordered:k.ordered,items:k.items})}list={ordered:ord,items:[]}}list.items.push(m[2]);continue}
+  if((m=/^>\s?(.*)$/.exec(l))){if(para.length||list||table){flush()}quote.push(m[1]);continue}
+  if(/^\|.*\|$/.test(l.trim())){const cells=splitRow(l.trim().slice(1,-1));if(cells.every(c=>/^:?-{2,}:?$/.test(c)))continue;if(!table){flush();table={header:cells,rows:[]}}else table.rows.push(cells);continue}
+  if(list){const k=list;list=null;add({type:'list',ordered:k.ordered,items:k.items})}
+   if(table||quote.length)flush();
+  para.push(l.trim())}
+ flush();return doc}
+function fromJSON(obj){if(obj&&obj.format===FORMAT){const d=clone(obj);const e=validate(d);if(e.length)throw Error(e.slice(0,5).join(' / '));return d}
+ if(obj&&Array.isArray(obj.blocks)){const d=newDoc({title:obj.title||'가져온 원고'});for(const b of obj.blocks){if(!TYPES.includes(b.type))throw Error('알 수 없는 블록 유형: '+b.type);d.blocks.push({...clone(b),id:b.id&&typeof b.id==='string'?b.id:uid()})}d.footnotes=clone(obj.footnotes||{});d.bibliography=clone(obj.bibliography||[]);const e=validate(d);if(e.length)throw Error(e.slice(0,5).join(' / '));return d}
+ throw Error('지원하지 않는 JSON 구조입니다 ('+FORMAT+' 또는 {blocks:[...]}).')}
+
+/* PA-WORBS-EDITORIAL-TEMPLATE-01: presentation-only annotations. Existing
+   imported block text, order, footnotes, citations and verification state are kept.
+   Detection is advisory; unknown sections remain ordinary blocks. */
+const WORBS_ROLES=Object.freeze({title:'연구 제목',question:'핵심 질문',thesis:'핵심 명제',language:'원어 분석',canonical:'정경·구속사적 연결',caution:'오독 경계',summary:'WORBS 요약',sources:'확인 범위·출처',body:'본문'});
+function worbsSection(s){
+ const t=String(s||'').replace(/^\s*\d+[.)]\s*/,'').replace(/[*_]/g,'').trim();
+ if(/^(본문 범위와 핵심 명제|핵심 (?:신학 )?명제|핵심 논지)/.test(t))return 'thesis';
+ if(/^(?:핵심 )?(?:원어|형태|어휘)(?:[·ㆍ /-]|\s|$)/.test(t)||/^(?:히브리어|헬라어) (?:원어 |어휘 )?연구/.test(t))return 'language';
+ if(/^(정경|구속사)(?:[·ㆍ /-]|\s|적)/.test(t))return 'canonical';
+ if(/^(오독 경계|해석상의 주의|해석상 주의|해석의 주의)/.test(t))return 'caution';
+ if(/^(WORBS 요약|연구 요약|핵심 요약)/i.test(t))return 'summary';
+ if(/^(확인 범위|참고문헌|참고 자료|출처|연구 인계 상태|학술적 근거)/.test(t))return 'sources';
+ if(/^핵심 질문/.test(t))return 'question';
+ return 'body';
+}
+function detectWorbs(doc){
+ const roles=new Set(doc.blocks.filter(b=>/^h[123]$/.test(b.type)||b.type==='chapter'||b.type==='numbered-heading').map(b=>worbsSection(b.text||b.title)));
+ roles.delete('body');
+ return roles.size>=3||(roles.has('summary')&&roles.size>=2);
+}
+function applyWorbs(doc,{frontMatter=false,copy=false}={}){
+ const d=clone(doc);
+ if(copy){d.id=uid('doc');d.created=new Date().toISOString();d.modified=d.created}
+ // A previously styled document is already editable; copying it preserves even edited generated blocks.
+ if(d.template?.id==='worbs-research')return d;
+ // Existing manual front matter is respected.
+ d.blocks=d.blocks.filter(b=>!b.worbsGenerated);
+ let role='body';
+ for(const b of d.blocks){
+  if(/^h[123]$/.test(b.type)||b.type==='chapter'||b.type==='numbered-heading'){
+   role=worbsSection(b.text||b.title);b.worbsRole=role;continue
+  }
+  if(['para','list','table','morph','quote','emphasis','research-question','thesis','insight','application','word-study'].includes(b.type)){
+   const lead=b.type==='list'?(b.items||[])[0]:b.text;
+   b.worbsRole=role==='body'&&/^\s*(?:\*\*)?(?:핵심 질문|복음 주제)\s*[:：]/.test(lead||'')?'question':role;
+   if(b.type==='table'&&(role==='canonical'||/^(범위|본문|성구|구절)$/.test(b.header?.[0]||'')))b.worbsRefWidth=b.worbsRefWidth||28;
+  }
+ }
+ const hasCover=d.blocks.some(b=>b.type==='cover'||b.type==='title-page');
+ if(!hasCover&&frontMatter)d.blocks.unshift({id:uid(),type:'cover',title:d.title,subtitle:d.subtitle||'',range:d.range||'',worbsGenerated:true});
+ if(frontMatter&&!d.blocks.some(b=>b.type==='toc')){const i=d.blocks.findIndex(b=>!['cover','title-page'].includes(b.type));d.blocks.splice(i<0?d.blocks.length:i,0,{id:uid(),type:'toc',title:'차례',worbsGenerated:true})}
+ const first=d.blocks.findIndex(b=>!['cover','title-page','toc','pagebreak'].includes(b.type));
+ if(d.title&&first>=0&&!(d.blocks[first].type==='chapter'&&d.blocks[first].title===d.title)){
+  d.blocks.splice(first,0,{id:uid(),type:'h1',text:d.title,worbsRole:'title',worbsGenerated:true,inToc:false});
+ }
+ d.template={...(d.template||{}),id:'worbs-research',tokenVersion:'1.0.0'};
+ return d;
+}
+
+/* Shared entry adapter: plain note paths remain independent. */
+function hasMarkdown(text){
+ return /^(?: {0,3}#{1,6}\s+|\s*\|[^\n]+\|\s*$|\s*>\s|\s*[-*+]\s+|\s*\[\^[\w.-]+\]:)/m.test(String(text||''))||/\*\*[^*\n]+\*\*|(?:^|\s)\*[^*\n]+\*(?=\s|[.,!?]|$)/m.test(String(text||''));
+}
+function fromManuscript(text,{title='',book=false,cover=book,toc=book,width=148,height=210,margin=12,numbering=true,worbs='auto'}={}){
+ const raw=String(text||'');if(!raw.trim())throw Error('원고를 입력하세요.');
+ if(raw.length>2000000)throw Error('원고가 너무 깁니다. 나누어 가져오세요.');
+ width=Number(width);height=Number(height);margin=Number(margin);
+ if(!Number.isFinite(width)||!Number.isFinite(height)||!Number.isFinite(margin)||margin<5||width-2*margin<40||height-2*margin<40)throw Error('판형에 비해 여백이 너무 넓습니다.');
+ const d=fromMarkdown(raw);d.originalSource={format:'markdown',text:raw};const first=/^\s*#\s+(.+)$/m.exec(raw);
+ // fromMarkdown consumes the first H1 only when it is the opening block.
+ const consumed=first&&d.title===first[1].trim();
+ const originalTitle=consumed?d.title:'';
+ d.title=String(title||'').trim()||originalTitle||'나의 원고';
+ d.page=pageFor('custom','simplex',{width,height,margins:{inner:margin,outer:margin,top:margin,bottom:margin}});
+ d.numbering.chapterRecto=false;d.numbering.showPage=!!numbering;d.numbering.showHead=margin>=12;
+ if(!book)for(const b of d.blocks)if(b.type==='chapter'){b.type='h1';b.text=b.title;b.entryTitle=true;delete b.title;}
+ if(cover)d.blocks.unshift({id:uid(),type:'cover',title:d.title});
+ if(toc)d.blocks.splice(cover?1:0,0,{id:uid(),type:'toc',title:'차례'});
+ const at=(cover?1:0)+(toc?1:0);
+ // Do not lose a source heading when the user supplies a different book name.
+ if(!cover||originalTitle&&originalTitle!==d.title)d.blocks.splice(at,0,{id:uid(),type:'h1',text:originalTitle||d.title,entryTitle:true,inToc:false});
+ if(!d.blocks.length)throw Error('조판할 본문이 없습니다.');
+ if(worbs===true||worbs==='auto'&&detectWorbs(d)){const styled=applyWorbs(d);styled.blocks=styled.blocks.filter(b=>!b.worbsGenerated);return styled;}
+ return d;
+}
+
+/* ---------------- editing helpers ---------------- */
+function addFootnote(doc,blockId,text){const id='fn-'+Math.random().toString(36).slice(2,8);doc.footnotes[id]={text};const b=doc.blocks.find(x=>x.id===blockId);if(b){b.text=(b.text||'')+'[^'+id+']'}return id}
+function removeFootnote(doc,id){delete doc.footnotes[id];const re=new RegExp('\\[\\^'+id.replace(/[.-]/g,'\\$&')+'\\]','g');for(const b of doc.blocks)for(const k of ['text','title','summary','gloss','notes'])if(typeof b[k]==='string')b[k]=b[k].replace(re,'')}
+function moveBlock(doc,id,delta){const i=doc.blocks.findIndex(b=>b.id===id),j=i+delta;if(i<0||j<0||j>=doc.blocks.length)return false;const [b]=doc.blocks.splice(i,1);doc.blocks.splice(j,0,b);return true}
+const api={FORMAT,STYLE,TYPES,BIB_TYPES,PRESETS,uid,clone,pageFor,newDoc,parseInline,plain,refsIn,textsOf,refsOfBlock,numberNotes,formatBib,sortBib,bibVerified,tocEntries,validate,classify,fromText,fromMarkdown,fromJSON,hasMarkdown,fromManuscript,WORBS_ROLES,worbsSection,detectWorbs,applyWorbs,addFootnote,removeFootnote,moveBlock};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NBEdModel=api;
+})(typeof globalThis!=='undefined'?globalThis:this);

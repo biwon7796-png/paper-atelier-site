@@ -1,0 +1,68 @@
+/* NB-PHASE03: design library dock */
+.asset-dock{position:fixed;top:74px;left:0;bottom:0;width:min(400px,42vw);z-index:40;background:#fbfaf8;border-right:1px solid var(--line,#e2e6ec);box-shadow:8px 0 30px #1a2b3d18;display:flex;flex-direction:column;font-size:13px}
+.asset-dock[hidden]{display:none}
+.dock-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;padding:12px 14px 8px}
+.dock-head strong{font-size:16px;letter-spacing:-.3px;white-space:nowrap}
+.dock-tools{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.dock-tools button{padding:4px 8px;font-size:12px}
+.dock-sources,.dock-filters,.dock-bgs,.dock-presets{display:flex;gap:5px;flex-wrap:wrap;padding:0 14px 8px}
+.dock-search{margin:0 14px 8px;padding:8px 10px;border:1px solid #dcdfe4;border-radius:8px;font-size:14px;background:#fff}
+.dock-cols{display:flex;gap:5px;overflow-x:auto;padding:0 14px 8px;scrollbar-width:thin;flex-shrink:0}
+.dock-col,.dock-chip{white-space:nowrap;padding:4px 9px;border:1px solid #d9dde3;border-radius:999px;background:#fff;font-size:12px;color:#3c4652}
+.dock-col.empty{color:#9aa3ad;border-style:dashed}
+.dock-col[aria-pressed=true],.dock-chip[aria-pressed=true]{background:#2f3a48;color:#fff;border-color:#2f3a48}
+.dock-filters select{max-width:46%;padding:4px 6px;border:1px solid #d9dde3;border-radius:7px;font-size:12px;background:#fff}
+.dock-body{flex:1;min-height:0;overflow:auto;padding:4px 14px 14px}
+.dock-grid[hidden],.dock-detail[hidden]{display:none}
+.dock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.dock-card{position:relative;display:flex;flex-direction:column;gap:4px;cursor:pointer;min-width:0}
+.dock-thumb{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:8px;background:repeating-conic-gradient(#efece6 0 25%,#fff 0 50%) 0 0/14px 14px;overflow:hidden;border:1px solid #ebe8e2}
+.dock-thumb img{max-width:100%;max-height:100%;object-fit:contain}
+.dock-card:hover .dock-thumb,.dock-card:focus-within .dock-thumb{border-color:#8b96a3}
+.dock-name{font-size:12px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#2d3540}
+.dock-add{position:absolute;top:6px;right:6px;padding:2px 8px;font-size:11px;border-radius:999px;opacity:0;background:#fff;border:1px solid #cfd5dc}
+.dock-card:hover .dock-add,.dock-card:focus-within .dock-add{opacity:1}
+@media (hover:none){.dock-add{opacity:1}}
+.dock-more{grid-column:1/-1;text-align:center;padding:10px;color:#6b7580;cursor:pointer}
+.dock-empty{grid-column:1/-1;color:#6b7580;line-height:1.6;padding:24px 4px;text-align:center}
+.dock-detail h3{font-size:16px;margin:10px 0 6px}
+.dock-detail-head{display:flex;justify-content:space-between;margin-bottom:8px}
+.dock-preview{display:flex;align-items:center;justify-content:center;height:260px;border-radius:10px;border:1px solid #e6e3dd;margin-bottom:8px;overflow:hidden}
+.dock-preview img{max-width:100%;max-height:100%;object-fit:contain}
+.dock-preview.bg-white{background:#fff}.dock-preview.bg-dark{background:#24272c}
+.dock-preview.bg-checker{background:repeating-conic-gradient(#e9e6e0 0 25%,#fff 0 50%) 0 0/18px 18px}
+.dock-bgs,.dock-presets{padding:0 0 8px}
+.dock-presets button{padding:4px 8px;font-size:12px}
+.dock-label{margin:6px 0 4px;color:#6b7580;font-size:12px}
+.dock-edit label{display:block;margin:6px 0;font-size:12px;color:#52606e}
+.dock-edit input{display:block;width:100%;padding:6px;border:1px solid #d9dde3;border-radius:6px;margin-top:3px}
+.dock-bg{border-top:1px solid #e6e3dd;padding:8px 14px;display:grid;gap:4px}
+.dock-bg:empty{display:none}
+.dock-bg label{font-size:12px;color:#52606e}
+.import-steps{columns:2;font-size:12px;color:#5f6b78;margin:0 0 10px}
+.import-status{margin:8px 0;font-weight:600}
+.import-errors li{color:#9d2b2b}.import-warn li{color:#8c5620}
+.import-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:10px 0}
+.import-item{display:flex;flex-direction:column;gap:3px;font-size:12px}
+.import-item img{width:100%;aspect-ratio:1;object-fit:contain;background:repeating-conic-gradient(#efece6 0 25%,#fff 0 50%) 0 0/14px 14px;border-radius:6px}
+.import-item.dup{opacity:.55}
+@media (max-width:720px){
+ .asset-dock{top:auto;left:0;right:0;width:auto;height:52dvh;border-right:0;border-top:1px solid #dcdfe4;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px #1a2b3d26}
+ body.assets-open main{padding-bottom:52dvh}
+ .dock-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+ .dock-preview{height:200px}
+ .dock-tools button{padding:3px 6px}
+ .dock-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .dock-filters select{max-width:none;flex-shrink:0}
+ .dock-chip{flex-shrink:0}
+ .dock-head{padding:10px 12px 6px}
+ .dock-search{margin:0 12px 6px;padding:7px 9px}
+}
+/* NB-CLOUD-DESIGN-LIBRARY-INTEGRATION-01 */
+.cloud-form{display:grid;gap:8px;max-width:560px}.cloud-toggle{display:flex;align-items:center;gap:6px;font-weight:600}
+.cloud-info{margin-top:12px}.dock-tools .cloud-open{font-weight:600}
+/* NB-AGENT-ASSET-AUTO-INTAKE-01 admin panel */
+.agent-sync-status{display:grid;gap:4px;margin:6px 0}.agent-row{display:flex;gap:10px;font-size:13px}.agent-row b{min-width:96px;color:#23364D}
+.agent-acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.agent-acts button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #c9c3b8;background:#fff;font:inherit}.agent-acts .primary{background:#23364D;color:#fff;border-color:#23364D}
+.agent-recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.agent-item{font-size:12px;display:flex;flex-direction:column;gap:4px}.agent-item img{width:100%;aspect-ratio:1;object-fit:contain;background:#f4f1eb;border-radius:6px}
+.agent-warn,.agent-bad{color:#8b2b33;font-size:13px}.agent-note,.agent-msg{font-size:13px;color:#5f6b78}

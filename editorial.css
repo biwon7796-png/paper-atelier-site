@@ -1,0 +1,220 @@
+/* NB-PROFESSIONAL-LAYOUT-ENGINE-01 (Track B) — editorial page styles. Scoped to .ed-* only; no global rules. */
+.ed-page,.ed-measure{--ed-body:#252B32;--ed-title:#23364D;--ed-sub:#45617C;--ed-accent:#793E46;--ed-orn:#A38B62;--ed-paper:#FFFFFF;--ed-quote:#F4F1EB;--ed-rule:#D6D1C8;--ed-k:1;
+ font-family:'Noto Serif KR','EB Garamond',serif;color:var(--ed-body);font-size:calc(10.5pt*var(--ed-k));line-height:calc(17pt*var(--ed-k));font-kerning:normal;text-rendering:optimizeLegibility}
+.ed-page{position:relative;background:var(--ed-paper);overflow:hidden;box-sizing:border-box;flex:none}
+.ed-content{position:absolute;box-sizing:border-box}
+.ed-flow>*{box-sizing:border-box;margin:0}
+.ed-measure{position:absolute;left:-20000px;top:0;visibility:hidden;contain:layout}
+.ed-notes{position:absolute;left:0;right:0;bottom:0}
+.ed-notes::before{content:'';display:block;width:28%;border-top:.25mm solid var(--ed-rule);margin-bottom:1.2mm}
+.ed-head,.ed-foot{position:absolute;font-family:'Noto Sans KR',sans-serif;font-size:calc(8.5pt*var(--ed-k));line-height:calc(12pt*var(--ed-k));color:var(--ed-sub);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-pageno{font-family:'EB Garamond','Noto Serif KR',serif;font-size:calc(9pt*var(--ed-k));letter-spacing:.06em;color:var(--ed-sub)}
+/* blocks: vertical rhythm with padding (no margin collapse → exact measurement) */
+.ed-para,.ed-emphasis{text-align:justify;text-indent:1em;padding-bottom:5pt;hyphens:manual;word-break:keep-all;overflow-wrap:anywhere}
+.ed-cont{text-indent:0!important}
+.ed-emphasis{color:var(--ed-title);font-weight:600}
+.ed-h1{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:calc(17pt*var(--ed-k));line-height:calc(25pt*var(--ed-k));color:var(--ed-title);padding:8pt 0 5pt;word-break:keep-all}
+.ed-h2{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:calc(13pt*var(--ed-k));line-height:calc(20pt*var(--ed-k));color:var(--ed-sub);padding:6pt 0 3pt;word-break:keep-all}
+.ed-h3{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:calc(11pt*var(--ed-k));line-height:calc(17pt*var(--ed-k));color:var(--ed-sub);padding:4pt 0 2pt;word-break:keep-all}
+.ed-numno{color:var(--ed-accent);margin-right:.4em}
+.ed-scripture{font-size:calc(11pt*var(--ed-k));line-height:calc(18pt*var(--ed-k));background:var(--ed-quote);border-left:.8mm solid var(--ed-orn);padding:3mm 4mm 3mm 4.5mm;margin-bottom:5pt!important;word-break:keep-all}
+.ed-scripture .ed-ref{display:block;text-align:right;font-family:'Noto Sans KR',sans-serif;font-size:calc(8.5pt*var(--ed-k));color:var(--ed-sub);margin-top:1mm}
+.ed-quote{font-size:calc(10pt*var(--ed-k));line-height:calc(16pt*var(--ed-k));padding:1mm 0 6pt 7mm;color:var(--ed-body);border-left:.3mm solid var(--ed-rule);word-break:keep-all}
+.ed-li{display:flex;gap:2mm;padding-bottom:2.5pt;word-break:keep-all}.ed-li .ed-mark{flex:none;min-width:5mm;color:var(--ed-accent);font-family:'EB Garamond',serif}
+/* original languages: direction via dir/bidi isolation, never by reversing text */
+.ed-heb{font-family:'Noto Serif Hebrew',serif;font-size:1.24em;line-height:1;unicode-bidi:isolate;direction:rtl}
+.ed-grc{font-family:'EB Garamond',serif;font-size:1.14em;unicode-bidi:isolate}
+.ed-tr{font-family:'EB Garamond',serif;font-style:italic}
+.ed-hebrew{font-family:'Noto Serif Hebrew',serif;font-size:calc(13pt*var(--ed-k));line-height:calc(23pt*var(--ed-k));direction:rtl;text-align:right;padding:1mm 0 5pt;unicode-bidi:isolate}
+.ed-greek{font-family:'EB Garamond',serif;font-size:calc(12pt*var(--ed-k));line-height:calc(19pt*var(--ed-k));padding:1mm 0 5pt}
+.ed-translit{font-family:'EB Garamond',serif;font-style:italic;color:var(--ed-sub);padding-bottom:5pt}
+.ed-fnref{font-size:.68em;line-height:0;vertical-align:.55em;color:var(--ed-accent);font-family:'EB Garamond',serif;font-weight:600;padding-left:.08em}
+.ed-fnref a,.ed-note a{color:inherit;text-decoration:none}
+.ed-note{font-size:calc(8.5pt*var(--ed-k));line-height:calc(12.5pt*var(--ed-k));padding-bottom:1mm;display:flex;gap:1.6mm;word-break:keep-all}
+.ed-note .ed-noteno{flex:none;min-width:4mm;color:var(--ed-accent);font-family:'EB Garamond',serif;font-weight:600}
+.ed-endnote{font-size:calc(9pt*var(--ed-k));line-height:calc(14pt*var(--ed-k));display:flex;gap:2mm;padding-bottom:2pt}
+.ed-endnote .ed-noteno{flex:none;min-width:5mm;color:var(--ed-accent);font-family:'EB Garamond',serif}
+.ed-bib{font-size:calc(9.5pt*var(--ed-k));line-height:calc(15pt*var(--ed-k));padding-left:7mm;text-indent:-7mm;padding-bottom:2pt;word-break:keep-all;overflow-wrap:anywhere}
+.ed-sectitle{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:calc(13pt*var(--ed-k));line-height:calc(20pt*var(--ed-k));color:var(--ed-title);padding:2pt 0 4pt;border-bottom:.25mm solid var(--ed-rule);margin-bottom:3pt!important}
+/* research callouts */
+.ed-callout{padding:2.5mm 3.5mm;margin-bottom:5pt!important;border:.25mm solid var(--ed-rule);border-left:1mm solid var(--ed-accent);word-break:keep-all}
+.ed-callout .ed-label{display:block;font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:calc(8.5pt*var(--ed-k));letter-spacing:.08em;color:var(--ed-accent);margin-bottom:.6mm}
+.ed-thesis{border-left-color:var(--ed-title)}.ed-thesis .ed-label{color:var(--ed-title)}
+.ed-insight{border-left-color:var(--ed-orn)}.ed-insight .ed-label{color:#8a7042}
+.ed-application{border-left-color:var(--ed-sub)}.ed-application .ed-label{color:var(--ed-sub)}
+/* tables */
+.ed-table{width:100%;border-collapse:collapse;font-size:calc(9pt*var(--ed-k));line-height:calc(14pt*var(--ed-k));margin-bottom:5pt!important}
+.ed-table th{font-family:'Noto Sans KR',sans-serif;font-weight:500;color:var(--ed-title);text-align:left;border-bottom:.35mm solid var(--ed-title);padding:1.2mm 1.6mm}
+.ed-table td{border-bottom:.2mm solid var(--ed-rule);padding:1.2mm 1.6mm;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+.ed-tcap{font-family:'Noto Sans KR',sans-serif;font-size:calc(8.5pt*var(--ed-k));line-height:calc(12pt*var(--ed-k));color:var(--ed-sub);padding-bottom:1.2mm}
+.ed-tcont{font-size:calc(8pt*var(--ed-k));color:var(--ed-sub);text-align:right;padding-bottom:.8mm;font-family:'Noto Sans KR',sans-serif}
+/* word study (ED-SC-04 / 05) */
+.ed-ws-head{display:grid;grid-template-columns:1fr auto;gap:2mm 6mm;align-items:end;padding:2mm 0 2.5mm;border-bottom:.3mm solid var(--ed-orn);margin-bottom:3pt!important}
+.ed-ws-lemma{font-size:calc(28pt*var(--ed-k));line-height:calc(42pt*var(--ed-k));color:var(--ed-accent)}
+.ed-ws-lemma.heb{font-family:'Noto Serif Hebrew',serif;direction:rtl;text-align:right;grid-column:2;grid-row:1/3}
+.ed-ws-lemma.grc{font-family:'EB Garamond',serif;grid-column:2;grid-row:1/3}
+.ed-ws-meta{font-size:calc(9pt*var(--ed-k));line-height:calc(14pt*var(--ed-k));color:var(--ed-sub)}
+.ed-ws-meta b{font-family:'Noto Sans KR',sans-serif;font-weight:500;color:var(--ed-title);margin-right:1.5mm}
+.ed-ws-sec{padding-bottom:4pt}.ed-ws-sec .ed-label{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:calc(9pt*var(--ed-k));color:var(--ed-title);display:block;margin-bottom:.5mm}
+/* diagrams (structured, drawn with boxes) */
+.ed-diagram{margin-bottom:5pt!important;padding:2mm 0}
+.ed-diagram .ed-dtitle{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:calc(9.5pt*var(--ed-k));color:var(--ed-title);padding-bottom:1.5mm}
+.ed-flowrow{display:flex;flex-wrap:wrap;align-items:stretch;gap:1.5mm}
+.ed-node{flex:1 1 0;min-width:22mm;border:.25mm solid var(--ed-rule);background:var(--ed-quote);padding:1.6mm 2mm;font-size:calc(8.5pt*var(--ed-k));line-height:calc(12.5pt*var(--ed-k));word-break:keep-all}
+.ed-node b{display:block;font-family:'Noto Sans KR',sans-serif;font-weight:500;color:var(--ed-title)}
+.ed-arrow{align-self:center;color:var(--ed-orn);font-family:'Noto Sans KR',sans-serif}
+.ed-relation .ed-center{border-color:var(--ed-accent);background:#fff}
+.ed-timeline .ed-tl{display:grid;grid-template-columns:24mm 1fr;gap:1mm 3mm;font-size:calc(9pt*var(--ed-k));line-height:calc(13.5pt*var(--ed-k))}
+.ed-timeline .ed-tl b{font-family:'EB Garamond',serif;color:var(--ed-accent);text-align:right}
+.ed-figure{text-align:center;margin-bottom:5pt!important}.ed-figure img{max-width:100%;display:block;margin:0 auto}
+.ed-caption{font-family:'Noto Sans KR',sans-serif;font-size:calc(8.5pt*var(--ed-k));line-height:calc(12pt*var(--ed-k));color:var(--ed-sub);padding-top:1.5mm}
+.ed-divider{height:9mm;display:flex;align-items:center;justify-content:center;color:var(--ed-orn);letter-spacing:.6em;font-family:'EB Garamond',serif}
+.ed-toc-row{display:flex;align-items:baseline;gap:2mm;font-size:calc(10pt*var(--ed-k));line-height:calc(16pt*var(--ed-k));word-break:keep-all}
+.ed-toc-row .ed-dots{flex:1;border-bottom:.2mm dotted var(--ed-rule);transform:translateY(-1mm)}
+.ed-toc-row.l0{font-weight:600;color:var(--ed-title);padding-top:2mm}.ed-toc-row.l2{padding-left:6mm;font-size:calc(9.5pt*var(--ed-k))}
+.ed-toc-row .ed-tocno{font-family:'EB Garamond',serif}
+/* ED-SC-01 cover / ED-SC-02 chapter */
+.ed-cover{display:flex;flex-direction:column;justify-content:center;text-align:center;height:100%;gap:5mm;padding:0 6mm;box-sizing:border-box}
+.ed-cover .ed-ctitle{font-size:calc(32pt*var(--ed-k));line-height:calc(42pt*var(--ed-k));font-weight:600;color:var(--ed-title);word-break:keep-all}
+.ed-cover .ed-csub{font-family:'Noto Sans KR',sans-serif;font-size:calc(12pt*var(--ed-k));line-height:1.5;color:var(--ed-sub);word-break:keep-all}
+.ed-cover .ed-crange{font-size:calc(11pt*var(--ed-k));color:var(--ed-accent);letter-spacing:.06em}
+.ed-cover .ed-cmeta{margin-top:12mm;font-family:'Noto Sans KR',sans-serif;font-size:calc(9.5pt*var(--ed-k));line-height:1.7;color:var(--ed-sub)}
+.ed-frame{position:absolute;inset:11mm;border:.35mm solid var(--ed-orn);pointer-events:none}
+.ed-frame::after{content:'';position:absolute;inset:1.6mm;border:.15mm solid var(--ed-orn)}
+.ed-chapter{padding-top:28mm;padding-bottom:10mm}
+.ed-chapter .ed-chno{font-family:'EB Garamond',serif;font-size:calc(12pt*var(--ed-k));letter-spacing:.3em;color:var(--ed-accent);text-transform:uppercase}
+.ed-chapter .ed-chtitle{font-size:calc(24pt*var(--ed-k));line-height:calc(34pt*var(--ed-k));font-weight:600;color:var(--ed-title);padding:2mm 0 4mm;word-break:keep-all}
+.ed-chapter .ed-chrule{width:22mm;border-top:.45mm solid var(--ed-orn);margin-bottom:4mm}
+.ed-chapter .ed-chsum{font-size:calc(10pt*var(--ed-k));line-height:calc(17pt*var(--ed-k));color:var(--ed-sub);word-break:keep-all}
+.ed-titlepage{padding-top:60mm;text-align:center}
+.ed-titlepage .ed-ttitle{font-size:calc(20pt*var(--ed-k));line-height:1.5;font-weight:600;color:var(--ed-title)}
+/* output styles */
+.ed-out-grayscale{--ed-body:#1E1E1E;--ed-title:#111;--ed-sub:#3C3C3C;--ed-accent:#2B2B2B;--ed-orn:#7A7A7A;--ed-quote:#EFEFEF;--ed-rule:#BDBDBD}
+.ed-out-grayscale img{filter:grayscale(1)}
+.ed-out-ink{--ed-body:#222;--ed-title:#111;--ed-sub:#333;--ed-accent:#222;--ed-orn:#9A9A9A;--ed-quote:#fff;--ed-rule:#C8C8C8}
+.ed-out-ink .ed-scripture{border-left-width:.5mm}.ed-out-ink .ed-node{background:#fff}.ed-out-ink img{filter:grayscale(1)}
+.ed-no-gold .ed-frame,.ed-no-gold .ed-chrule{display:none}
+/* print: only the editorial pages */
+@media print{
+ body.ed-printing>*:not(#edPrint){display:none!important}
+ body.ed-printing #edPrint{display:block!important}
+ #edPrint .ed-page{break-after:page;page-break-after:always;box-shadow:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #edPrint .ed-page:last-child{break-after:auto;page-break-after:auto}
+}
+#edPrint{display:none}
+.ed-li .ed-libody{flex:1;min-width:0}
+.ed-note .ed-notebody{flex:1;min-width:0}
+.ed-endnote .ed-label,.ed-endnote-p .ed-noteno{flex:none}
+.ed-endnote-p{display:flex;gap:2mm;font-size:calc(9pt*var(--ed-k));line-height:calc(14pt*var(--ed-k));padding-bottom:2pt;word-break:keep-all}
+.ed-tablewrap{padding-bottom:5pt}.ed-tablewrap .ed-table{margin-bottom:0!important}
+.ed-unv{color:var(--ed-accent);font-family:'EB Garamond',serif}
+.ed-split-head{padding-bottom:0!important;border-bottom-width:0!important}
+.ed-cont.ed-scripture,.ed-cont.ed-callout{border-top-style:dashed}
+.ed-flow>.ed-figure{margin:0 0 5pt!important}
+.ed-ws-sec.ed-para{text-indent:0}
+/* ===== 전문 편집 모드 작업 화면 (.edu-*) ===== */
+body.edu-open{overflow:hidden}
+.edu{position:fixed;inset:0;z-index:900;background:#F3F1EC;display:flex;flex-direction:column;color:#252B32;font-family:'Noto Sans KR',system-ui,sans-serif;font-size:15px}
+.edu[hidden]{display:none}
+.edu-top{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid #D6D1C8;flex-wrap:wrap}
+.edu-title{flex:1 1 180px;min-width:0;font:inherit;font-size:16px;font-weight:500;border:1px solid transparent;border-radius:6px;padding:8px;background:transparent;color:#23364D}
+.edu-title:focus{border-color:#45617C;outline:none;background:#fff}
+.edu-status{font-size:13px;color:#5f6b78;min-width:5em}
+.edu-btn{font:inherit;font-size:14px;min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid #C9C3B8;background:#fff;color:#23364D;cursor:pointer}
+.edu-btn:hover{background:#F4F1EB}.edu-btn:disabled{opacity:.4;cursor:default}
+.edu-btn.primary{background:#23364D;color:#fff;border-color:#23364D}.edu-btn.primary:hover{background:#1b2a3c}
+.edu-btn.ghost{background:transparent}.edu-btn.danger{color:#8b2b33;border-color:#d9b9bc;background:#fff}
+.edu-btn.icon{padding:0;font-size:18px}.edu-btn.wide{width:100%;text-align:left}
+.edu-btn:focus-visible,.edu-node:focus-visible{outline:3px solid #793E46;outline-offset:2px}
+.edu-tabs{display:none;background:#fff;border-bottom:1px solid #D6D1C8}
+.edu-tabs .tab{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent}.edu-tabs .tab[aria-pressed=true]{border-bottom-color:#793E46;font-weight:600}
+.edu-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,260px) minmax(320px,1fr) minmax(360px,1.25fr)}
+.edu-nav,.edu-edit,.edu-preview{min-height:0;overflow:auto;padding:12px}
+.edu-nav{background:#FAF8F3;border-right:1px solid #D6D1C8;display:flex;flex-direction:column;gap:10px}
+.edu-edit{background:#fff;border-right:1px solid #D6D1C8}
+.edu-preview{background:#E9E6DF}
+.edu-tree{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.edu-node{display:flex;flex-direction:column;gap:1px;padding:7px 9px;border-radius:7px;cursor:pointer;border-left:3px solid transparent;min-height:44px;justify-content:center;box-sizing:border-box}
+.edu-node:hover{background:#efebe3}.edu-node.on{background:#fff;border-left-color:#793E46;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.edu-node.t-chapter{margin-top:6px}.edu-node.t-chapter .edu-name{font-weight:600}.edu-node.t-h2,.edu-node.t-h3{padding-left:20px}
+.edu-type{font-size:11px;color:#793E46;letter-spacing:.02em}.edu-name{font-size:13px;color:#252B32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.edu-navtools{display:flex;flex-direction:column;gap:4px;margin-top:auto;padding-top:8px;border-top:1px solid #D6D1C8}
+.edu-edhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}.edu-edhead h2{margin:0;font-size:17px;color:#23364D;font-weight:600}
+.edu-edtools{display:flex;gap:4px;flex-wrap:wrap}
+.edu-form{display:flex;flex-direction:column;gap:12px}
+.edu-field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#45617C}
+.edu-field input:not([type=checkbox]),.edu-field textarea,.edu-field select,.edu-dlgbox>select{font:inherit;font-size:15px;color:#252B32;border:1px solid #C9C3B8;border-radius:7px;padding:9px 10px;min-height:44px;box-sizing:border-box;width:100%;background:#fff}
+.edu-field textarea{font-family:'Noto Serif KR','EB Garamond',serif;line-height:1.7;resize:vertical}
+.edu-field textarea.rtl,.edu-field input[dir=rtl]{font-family:'Noto Serif Hebrew',serif;font-size:19px;line-height:1.9;text-align:right}
+.edu-field input[type=checkbox]{width:24px;height:24px}
+.edu-fnbar{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.edu-help{margin-top:14px;font-size:13px;color:#5f6b78}.edu-help p{line-height:1.7;word-break:keep-all}
+.edu-muted{color:#5f6b78;font-size:13px}.edu-warn{color:#8b2b33;font-size:13px;background:#fbf3f3;border-radius:6px;padding:6px 10px;margin:6px 0}
+.edu-pvbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;color:#45617C}
+.edu-pvbar select{font:inherit;min-height:40px;border-radius:7px;border:1px solid #C9C3B8;background:#fff;padding:0 8px}
+.edu-pages{display:flex;flex-direction:column;align-items:center;gap:10mm;padding-bottom:20px}.edu-pages .ed-page{box-shadow:0 1px 5px rgba(0,0,0,.18)}
+.edu-dlg{position:absolute;inset:0;background:rgba(20,26,34,.42);display:flex;align-items:center;justify-content:center;z-index:5;padding:12px}
+.edu-dlgbox{background:#fff;border-radius:12px;max-width:640px;width:100%;max-height:calc(100% - 24px);overflow:auto;padding:18px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px}
+.edu-dlgbox h2{margin:0;font-size:18px;color:#23364D}.edu-dlgbox h3{margin:8px 0 2px;font-size:13px;color:#793E46}
+.edu-dlgact{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
+.edu-addrow{display:flex;flex-wrap:wrap;gap:6px}
+.edu-doclist,.edu-list{display:flex;flex-direction:column;gap:6px}
+.edu-docrow,.edu-fnrow,.edu-bibrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.edu-fnrow textarea{flex:1 1 200px;min-height:44px;font:inherit;border:1px solid #C9C3B8;border-radius:7px;padding:6px}
+.edu-bibtext{flex:1 1 260px;font-family:'Noto Serif KR','EB Garamond',serif;font-size:14px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.edu-badge{font-size:12px;border-radius:99px;padding:2px 8px}.edu-badge.ok{background:#e6efe6;color:#2c5a2c}.edu-badge.warn{background:#f6ecdc;color:#7a5418}
+.edu-sample{font-size:13px;background:#FAF8F3;border-radius:7px;padding:8px;max-height:160px;overflow:auto;word-break:break-all}
+@media (max-width:899px){
+ .edu-tabs{display:flex}.edu-body{display:block;position:relative}
+ .edu-nav,.edu-edit,.edu-preview{position:absolute;inset:0;display:none;border:0}
+ .edu[data-tab=nav] .edu-nav{display:flex}.edu[data-tab=edit] .edu-edit{display:block}.edu[data-tab=preview] .edu-preview{display:block}
+ .edu-top{gap:4px;padding:6px}.edu-title{order:-1;flex-basis:100%}.edu-status{flex:1}
+}
+@media print{body.ed-printing .edu{display:none!important}}
+.ed-rowtext{text-indent:0;border-bottom:.2mm solid var(--ed-rule);font-size:calc(9pt*var(--ed-k));line-height:calc(14pt*var(--ed-k))}
+
+/* PA-WORBS-EDITORIAL-TEMPLATE-01 — only explicitly selected WORBS documents */
+.ed-h1.ed-worbs-title,.ed-h1.ed-entry-title{font-family:'Noto Serif KR','EB Garamond',serif;font-size:calc(23pt*var(--ed-k));line-height:1.46;font-weight:600;padding:3mm 0 3mm;margin-bottom:3mm!important;border-bottom:.35mm solid var(--ed-orn);color:var(--ed-title);overflow-wrap:anywhere}
+.ed-para.ed-worbs-thesis,.ed-para.ed-worbs-summary,.ed-para.ed-worbs-caution,.ed-li.ed-worbs-question,.ed-li.ed-worbs-caution,.ed-li.ed-worbs-summary{padding:2.8mm 3mm;margin-bottom:2mm!important;border-left:.65mm solid var(--ed-title);background:var(--ed-quote);text-indent:0;text-align:left;overflow-wrap:anywhere}
+.ed-para.ed-worbs-summary,.ed-li.ed-worbs-summary{border-left-color:var(--ed-sub)}
+.ed-para.ed-worbs-caution,.ed-li.ed-worbs-caution{border-left-color:var(--ed-accent)}
+.ed-li.ed-worbs-question{border-left-color:var(--ed-orn)}
+.ed-li.ed-worbs-language{border-top:.2mm solid var(--ed-rule);padding:2.5mm 0 3mm;overflow-wrap:anywhere}
+.ed-li.ed-worbs-language .ed-libody{min-width:0}
+.ed-li.ed-worbs-language .ed-grc,.ed-li.ed-worbs-language .ed-heb{color:var(--ed-accent);font-size:1.25em}
+.ed-table.ed-worbs-canonical th{background:var(--ed-quote)}
+.ed-table.ed-worbs-canonical th:first-child,.ed-table.ed-worbs-canonical td:first-child{color:var(--ed-title);font-weight:500}
+.ed-li.ed-worbs-sources,.ed-para.ed-worbs-sources{font-size:calc(9.5pt*var(--ed-k));line-height:calc(15pt*var(--ed-k));text-align:left;overflow-wrap:anywhere}
+.ed-li.ed-worbs-sources .ed-libody{min-width:0;overflow-wrap:anywhere}
+.ed-source-link{color:var(--ed-sub);text-decoration:underline;text-decoration-thickness:.5pt;overflow-wrap:anywhere}
+
+.edu-field[hidden]{display:none!important}
+
+/* ===== PA-PROFESSIONAL-TYPESETTING-MAXQUALITY-01 — Classic Editorial refinements (look unchanged, precision raised) ===== */
+/* Line breaking. Justified text keeps inter-word justification (no letter-spacing). Pretty wrapping is used only on
+   ragged text, because combined with justification it stretches the shortened lines. */
+.ed-para,.ed-emphasis,.ed-quote,.ed-scripture,.ed-li .ed-libody,.ed-note .ed-notebody,.ed-endnote-p,.ed-callout,.ed-ws-sec,.ed-chsum{line-break:strict}
+.ed-li .ed-libody,.ed-chsum,.ed-caption,.ed-tcap{text-wrap:pretty}
+/* 글자 단위 줄바꿈 (기본, 확정 2026-12-22): Hangul may break between syllables; Latin, Greek and Hebrew still break
+   only between words (word-break:normal keeps non-CJK words whole; combining marks never separate from their base).
+   The 어절(word) option keeps keep-all. */
+.ed-break-syllable .ed-para,.ed-break-syllable .ed-emphasis,.ed-break-syllable .ed-quote,.ed-break-syllable .ed-scripture,.ed-break-syllable .ed-libody,.ed-break-syllable .ed-notebody,.ed-break-syllable .ed-endnote-p,.ed-break-syllable .ed-callout,.ed-break-syllable .ed-ws-sec,.ed-break-syllable .ed-li{word-break:normal;overflow-wrap:break-word}
+/* inline Hebrew/Greek/transliteration never stretch the line pitch (baseline rhythm kept) */
+.ed-para .ed-heb,.ed-para .ed-grc,.ed-para .ed-tr,.ed-libody .ed-heb,.ed-libody .ed-grc,.ed-emphasis .ed-heb,.ed-emphasis .ed-grc,.ed-quote .ed-heb,.ed-quote .ed-grc,.ed-scripture .ed-heb,.ed-scripture .ed-grc,.ed-notebody .ed-heb,.ed-notebody .ed-grc,.ed-callout .ed-heb,.ed-callout .ed-grc,.ed-ws-sec .ed-heb,.ed-ws-sec .ed-grc{line-height:0;vertical-align:baseline}
+/* numerals: lining tabular where columns must align */
+.ed-pageno,.ed-tocno,.ed-noteno,.ed-fnref,.ed-table,.ed-tl b{font-variant-numeric:lining-nums tabular-nums}
+.ed-para,.ed-emphasis,.ed-quote{font-variant-numeric:lining-nums proportional-nums;font-kerning:normal}
+/* headings and titles: balanced lines */
+.ed-h1,.ed-h2,.ed-h3,.ed-sectitle,.ed-chapter .ed-chtitle,.ed-cover .ed-ctitle,.ed-cover .ed-csub,.ed-titlepage .ed-ttitle,.ed-dtitle,.ed-tcap,.ed-caption{text-wrap:balance}
+/* footnotes: hanging number column, numbers right-aligned */
+.ed-note .ed-noteno,.ed-endnote .ed-noteno,.ed-endnote-p .ed-noteno{min-width:5mm;text-align:right;padding-right:.4mm;box-sizing:border-box}
+.ed-notes::before{width:30mm}
+/* table of contents: long titles wrap under themselves, page numbers in a fixed right column */
+.ed-toc-row>a,.ed-toc-row>span:first-child{flex:0 1 auto;max-width:calc(100% - 16mm);text-wrap:pretty}
+.ed-toc-row .ed-tocno{flex:none;min-width:7mm;text-align:right}
+.ed-toc-row .ed-dots{min-width:6mm}
+/* cover: optical centre sits above the geometric centre */
+.ed-cover{padding-bottom:16%}
+/* vertical justification spacer (inserted by the renderer between blocks on non-final pages) */
+.ed-vj{display:block;margin:0!important;padding:0!important;border:0!important}
+.ed-nobr{white-space:nowrap}

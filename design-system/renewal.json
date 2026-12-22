@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "status": "awaiting-approval",
+  "note": "NB-DESIGN-SYSTEM-RENEWAL-01: new design system registry. Filled only with user-approved designs (concepts and assets by ChatGPT, approval by the user, registration by Claude Code). Intentionally empty.",
+  "palettes": [],
+  "typography": [],
+  "collections": [],
+  "templates": []
+}

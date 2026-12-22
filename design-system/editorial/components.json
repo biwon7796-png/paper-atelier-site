@@ -1,0 +1,235 @@
+{
+ "version": "1.0.0",
+ "count": 36,
+ "components": [
+  {
+   "id": "cover",
+   "group": "문서 구조",
+   "name": "표지",
+   "implemented": true
+  },
+  {
+   "id": "title-page",
+   "group": "문서 구조",
+   "name": "속표지",
+   "implemented": true
+  },
+  {
+   "id": "chapter",
+   "group": "문서 구조",
+   "name": "장 시작",
+   "implemented": true
+  },
+  {
+   "id": "toc",
+   "group": "문서 구조",
+   "name": "목차",
+   "implemented": true
+  },
+  {
+   "id": "h1",
+   "group": "제목",
+   "name": "대제목",
+   "implemented": true
+  },
+  {
+   "id": "h2",
+   "group": "제목",
+   "name": "중제목",
+   "implemented": true
+  },
+  {
+   "id": "h3",
+   "group": "제목",
+   "name": "소제목",
+   "implemented": true
+  },
+  {
+   "id": "numbered-heading",
+   "group": "제목",
+   "name": "번호 제목",
+   "implemented": true
+  },
+  {
+   "id": "para",
+   "group": "본문",
+   "name": "일반 문단",
+   "implemented": true
+  },
+  {
+   "id": "emphasis",
+   "group": "본문",
+   "name": "강조 문단",
+   "implemented": true
+  },
+  {
+   "id": "list",
+   "group": "본문",
+   "name": "목록",
+   "implemented": true
+  },
+  {
+   "id": "scripture",
+   "group": "본문",
+   "name": "성경 인용문",
+   "implemented": true
+  },
+  {
+   "id": "hebrew",
+   "group": "원어",
+   "name": "히브리어",
+   "implemented": true
+  },
+  {
+   "id": "greek",
+   "group": "원어",
+   "name": "헬라어",
+   "implemented": true
+  },
+  {
+   "id": "translit",
+   "group": "원어",
+   "name": "음역",
+   "implemented": true
+  },
+  {
+   "id": "morph",
+   "group": "원어",
+   "name": "원어 형태 분석",
+   "implemented": true
+  },
+  {
+   "id": "quote",
+   "group": "학술",
+   "name": "학술 인용문",
+   "implemented": true
+  },
+  {
+   "id": "footnote",
+   "group": "학술",
+   "name": "각주",
+   "implemented": true
+  },
+  {
+   "id": "endnote",
+   "group": "학술",
+   "name": "미주",
+   "implemented": true
+  },
+  {
+   "id": "bibliography",
+   "group": "학술",
+   "name": "참고문헌",
+   "implemented": true
+  },
+  {
+   "id": "research-question",
+   "group": "연구",
+   "name": "연구 질문",
+   "implemented": true
+  },
+  {
+   "id": "thesis",
+   "group": "연구",
+   "name": "핵심 명제",
+   "implemented": true
+  },
+  {
+   "id": "insight",
+   "group": "연구",
+   "name": "신학적 통찰",
+   "implemented": true
+  },
+  {
+   "id": "application",
+   "group": "연구",
+   "name": "목회적 적용",
+   "implemented": true
+  },
+  {
+   "id": "table",
+   "group": "시각화",
+   "name": "연구 표",
+   "implemented": true
+  },
+  {
+   "id": "relation",
+   "group": "시각화",
+   "name": "연결 관계도",
+   "implemented": true
+  },
+  {
+   "id": "history-flow",
+   "group": "시각화",
+   "name": "구속사 흐름도",
+   "implemented": true
+  },
+  {
+   "id": "timeline",
+   "group": "시각화",
+   "name": "연대표",
+   "implemented": true
+  },
+  {
+   "id": "figure",
+   "group": "보조",
+   "name": "그림",
+   "implemented": true
+  },
+  {
+   "id": "caption",
+   "group": "보조",
+   "name": "그림 설명",
+   "implemented": true
+  },
+  {
+   "id": "abbreviations",
+   "group": "보조",
+   "name": "약어표",
+   "implemented": true
+  },
+  {
+   "id": "scripture-index",
+   "group": "보조",
+   "name": "성경 색인",
+   "implemented": true
+  },
+  {
+   "id": "header",
+   "group": "페이지",
+   "name": "머리말",
+   "implemented": true
+  },
+  {
+   "id": "footer",
+   "group": "페이지",
+   "name": "꼬리말",
+   "implemented": true
+  },
+  {
+   "id": "pageno",
+   "group": "페이지",
+   "name": "쪽번호",
+   "implemented": true
+  },
+  {
+   "id": "divider",
+   "group": "페이지",
+   "name": "단원 구분선",
+   "implemented": true
+  }
+ ],
+ "extra": [
+  {
+   "id": "word-study",
+   "name": "원어 표제어 연구 (대표 원어·음역·원형·품사·형태·의미 범위·관련 본문·주해)",
+   "implemented": true
+  },
+  {
+   "id": "pagebreak",
+   "name": "페이지 나누기",
+   "implemented": true
+  }
+ ],
+ "note": "implemented 값은 시험(tests/editorial-*.test.cjs, 브라우저 QA)으로 확인된 상태만 true. relation·history-flow·timeline은 구조화 목록을 도형 없이 단순 도식(상자·화살표)으로 그리는 1단계 구현"
+}

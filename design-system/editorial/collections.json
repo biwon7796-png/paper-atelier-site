@@ -1,0 +1,123 @@
+{
+ "version": "1.0.0",
+ "collections": [
+  {
+   "id": "sacred-scripture",
+   "name": "Sacred Scripture",
+   "status": "구조 구현 · 시안 원본 SOURCE HOLD",
+   "visualSources": [
+    {
+     "id": "ED-SC-01",
+     "name": "성경연구 표지",
+     "source": "SOURCE HOLD — 원본 이미지·승인 근거 미확보",
+     "sha256": null
+    },
+    {
+     "id": "ED-SC-02",
+     "name": "장 시작 페이지",
+     "source": "SOURCE HOLD — 원본 이미지·승인 근거 미확보",
+     "sha256": null
+    },
+    {
+     "id": "ED-SC-03",
+     "name": "본문 주석",
+     "source": "SOURCE HOLD — 원본 이미지·승인 근거 미확보",
+     "sha256": null
+    },
+    {
+     "id": "ED-SC-04",
+     "name": "히브리어 원어 연구",
+     "source": "SOURCE HOLD — 원본 이미지·승인 근거 미확보",
+     "sha256": null
+    },
+    {
+     "id": "ED-SC-05",
+     "name": "헬라어 원어 연구",
+     "source": "SOURCE HOLD — 원본 이미지·승인 근거 미확보",
+     "sha256": null
+    },
+    {
+     "id": "ED-SC-06",
+     "name": "정경적·구속사적 연결",
+     "source": "SOURCE HOLD — 원본 이미지·승인 근거 미확보",
+     "sha256": null
+    },
+    {
+     "id": "ED-SC-07",
+     "name": "각주 및 참고문헌",
+     "source": "SOURCE HOLD — 원본 이미지·승인 근거 미확보",
+     "sha256": null
+    }
+   ],
+   "pageTypes": [
+    {
+     "id": "ED-SC-01",
+     "name": "성경연구 표지",
+     "master": "cover",
+     "blocks": [
+      "cover"
+     ]
+    },
+    {
+     "id": "ED-SC-02",
+     "name": "장 시작",
+     "master": "chapter",
+     "blocks": [
+      "chapter"
+     ]
+    },
+    {
+     "id": "ED-SC-03",
+     "name": "본문 주석",
+     "master": "body",
+     "blocks": [
+      "scripture",
+      "h1",
+      "para",
+      "insight"
+     ]
+    },
+    {
+     "id": "ED-SC-04",
+     "name": "히브리어 연구",
+     "master": "language",
+     "blocks": [
+      "word-study(lang=heb)",
+      "morph",
+      "para"
+     ]
+    },
+    {
+     "id": "ED-SC-05",
+     "name": "헬라어 연구",
+     "master": "language",
+     "blocks": [
+      "word-study(lang=grc)",
+      "morph",
+      "para"
+     ]
+    },
+    {
+     "id": "ED-SC-06",
+     "name": "정경적·구속사적 연결",
+     "master": "body",
+     "blocks": [
+      "relation",
+      "history-flow",
+      "insight"
+     ]
+    },
+    {
+     "id": "ED-SC-07",
+     "name": "각주 및 참고문헌",
+     "master": "references",
+     "blocks": [
+      "endnote",
+      "bibliography",
+      "abbreviations"
+     ]
+    }
+   ]
+  }
+ ]
+}
