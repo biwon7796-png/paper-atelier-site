@@ -3,8 +3,10 @@
 'use strict';
 const fonts={sans:'Arial, "Malgun Gothic", "Noto Sans KR", sans-serif',serif:'Georgia, "Batang", "Noto Serif KR", serif',mono:'"D2Coding", Consolas, monospace',
  /* Bundled OFL web fonts (dist/fonts). System fonts follow as fallbacks. */
- batang:'"Gowun Batang", Georgia, "Batang", "Noto Serif KR", serif',dodum:'"Gowun Dodum", Arial, "Malgun Gothic", "Noto Sans KR", sans-serif',pen:'"Nanum Pen Script", "Gowun Dodum", "Malgun Gothic", cursive'};
-const fontNames={sans:'단정한 고딕',serif:'클래식 명조',mono:'고정폭',batang:'고운 바탕 (감성 명조)',dodum:'고운 돋움 (부드러운 고딕)',pen:'나눔손글씨 펜 (손글씨)'};
+ batang:'"Gowun Batang", Georgia, "Batang", "Noto Serif KR", serif',dodum:'"Gowun Dodum", Arial, "Malgun Gothic", "Noto Sans KR", sans-serif',pen:'"Nanum Pen Script", "Gowun Dodum", "Malgun Gothic", cursive',
+ /* PA-COMPLETE-TEMPLATE-AND-SIMPLE-UX-01: bundled OFL faces already loaded by fonts/editorial-fonts.css and ux-shell.css */
+ myeongjo:'"Noto Serif KR", "Gowun Batang", Georgia, serif',gothic:'"Noto Sans KR", "Gowun Dodum", Arial, sans-serif',garamond:'"EB Garamond", "Noto Serif KR", Georgia, serif',script:'"Pinyon Script", "EB Garamond", cursive'};
+const fontNames={sans:'단정한 고딕',serif:'클래식 명조',mono:'고정폭',batang:'고운 바탕 (감성 명조)',dodum:'고운 돋움 (부드러운 고딕)',pen:'나눔손글씨 펜 (손글씨)',myeongjo:'본명조 (Noto Serif KR)',gothic:'본고딕 (Noto Sans KR)',garamond:'가라몬드 (영문 세리프)',script:'핀연 스크립트 (영문 필기체)'};
 const make=(id,name,paper,accent,ink,rule,panel,titleFont,bodyFont)=>({id,name,paper,accent,ink,rule,panel,titleFont,bodyFont});
 const presets=[
 make('research','차분한 연구','#f8fafb','#315f8c','#263648','#a9bbc9','#edf3f7','sans','sans'),

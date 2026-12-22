@@ -70,6 +70,7 @@ const FEATURES=Object.freeze([
 const PURPOSES=Object.freeze([
  {id:'design',title:'디자인 만들기',desc:'노트·플래너·편지지·카드·봉투·엽서',available:true},
  {id:'manuscript',title:'원고로 책 만들기',desc:'자동 조판·전문 편집·인쇄·PDF',available:true},
+ {id:'free',title:'자유 편집',desc:'빈 페이지에서 자유롭게 · 지금 작업 이어서',available:true},
  {id:'library',title:'내 서재',desc:'바인더·전문 조판 문서·내 템플릿',available:true},
  {id:'collect',title:'자료 모아 책 만들기',desc:'',available:false},
 ]);

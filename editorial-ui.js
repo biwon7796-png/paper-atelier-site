@@ -8,7 +8,7 @@ const M=window.NBEdModel,R=window.NBEdRender,T=window.NBEdTemplates,KEY='nb-edit
 if(!M||!R)return;
 const $=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const btn=(text,fn,cls='')=>{const b=$('button','edu-btn '+cls,text);b.type='button';b.onclick=fn;return b};
-const LABEL={cover:'표지','title-page':'속표지',chapter:'장 시작',toc:'차례',h1:'대단원',h2:'중단원',h3:'소단원','numbered-heading':'번호 제목',para:'본문',emphasis:'강조 문단',list:'목록',scripture:'성경 인용',hebrew:'히브리어 원문',greek:'헬라어 원문',translit:'음역',morph:'형태 분석표',quote:'긴 인용',endnotes:'미주',bibliography:'참고문헌','research-question':'연구 질문',thesis:'핵심 논지',insight:'신학적 통찰',application:'적용',table:'표',relation:'관계도','history-flow':'흐름도',timeline:'연대표',figure:'그림',abbreviations:'약어표','scripture-index':'색인',divider:'구분 장식',pagebreak:'쪽 나눔','word-study':'원어 연구 카드'};
+const LABEL={cover:'표지','title-page':'속표지','half-title':'반표제지',colophon:'판권면',dedication:'헌사',part:'부 시작','about-author':'지은이 소개',chapter:'장 시작',toc:'차례',h1:'대단원',h2:'중단원',h3:'소단원','numbered-heading':'번호 제목',para:'본문',emphasis:'강조 문단',list:'목록',scripture:'성경 인용',hebrew:'히브리어 원문',greek:'헬라어 원문',translit:'음역',morph:'형태 분석표',quote:'긴 인용',endnotes:'미주',bibliography:'참고문헌','research-question':'연구 질문',thesis:'핵심 논지',insight:'신학적 통찰',application:'적용',table:'표',relation:'관계도','history-flow':'흐름도',timeline:'연대표',figure:'그림',abbreviations:'약어표','scripture-index':'색인',divider:'구분 장식',pagebreak:'쪽 나눔','word-study':'원어 연구 카드'};
 const GROUPS=[['구조',['cover','title-page','chapter','toc','h1','h2','h3','numbered-heading','pagebreak','divider']],['본문',['para','emphasis','list','quote','scripture']],['원어',['hebrew','greek','translit','word-study','morph']],['학술',['research-question','thesis','insight','application','table','relation','history-flow','timeline','figure']],['참고',['endnotes','bibliography','abbreviations','scripture-index']]];
 /* field schema per block type */
 const F={cover:[['title','제목'],['subtitle','부제'],['range','본문 범위'],['researcher','연구자'],['date','날짜']],'title-page':[['title','제목'],['subtitle','부제']],
@@ -67,13 +67,48 @@ function showStart(){const s=loadStore(),list=$('div','edu-doclist');
  const worbs=btn('WORBS 연구 원고 가져오기',()=>{x();importFlow(true)},'primary');
  const convert=state?btn('현재 문서를 WORBS 스타일로 복제',()=>{x();const d=M.applyWorbs(state,{copy:true});newDoc(d);toast('원본은 보존하고 별도 WORBS 문서를 만들었습니다.')},'ghost'):null;
  const restore=btn('이전 저장본 복구',()=>{const b=localStorage.getItem(BACKUP);if(!b)return toast('복구할 이전 저장본이 없습니다.');try{const old=JSON.parse(b);x();const cur=localStorage.getItem(KEY);localStorage.setItem(KEY,b);if(cur)localStorage.setItem(BACKUP,cur);state=old.docs[old.current]||Object.values(old.docs)[0];if(state){sel=state.blocks[0]?.id;drawAll();preview()}toast('이전 저장본으로 되돌렸습니다. (되돌리기 전 상태는 다시 이전 저장본으로 남아 있습니다)')}catch{toast('이전 저장본을 읽지 못했습니다.')}},'ghost');
- const x=dialog('전문 편집 문서',[$('p','edu-muted','전문 편집 모드는 자유 배치 편집기와 따로 저장됩니다. 기존 작업에는 영향을 주지 않습니다.'),list],[T&&T.BOOKS?btn('책 템플릿 라이브러리 (12종)',()=>{x();bookLibrary()},'primary'):null,worbs,tpl,blank,imp,convert,restore,state?btn('닫기',()=>x(),'ghost'):btn('나가기',()=>{x();close()},'ghost')].filter(Boolean))}
+ const x=dialog('전문 편집 문서',[$('p','edu-muted','전문 편집 모드는 자유 배치 편집기와 따로 저장됩니다. 기존 작업에는 영향을 주지 않습니다.'),list],[T&&T.SAMPLES?btn('견본 도서로 시작하기',()=>{x();openSampleFlow()},'primary'):null,T&&T.BOOKS?btn('책 템플릿 라이브러리 (12종)',()=>{x();bookLibrary()},'ghost'):null,worbs,tpl,blank,imp,convert,restore,state?btn('닫기',()=>x(),'ghost'):btn('나가기',()=>{x();close()},'ghost')].filter(Boolean))}
 /* PA-BOOK-TEMPLATE-LIBRARY-01: 책 한 권의 편집 디자인(판형·여백·글꼴·행간·제목 위계·각주·머리말·쪽번호·이미지 규칙)을 한 번에 */
 function bookCard(t,onPick){const pg=M.pageFor(t.page.preset);const c=$('button','edu-bookcard');c.type='button';const sw=$('span','edu-bookswatch');const bs=t.bookStyle||{};
  sw.style.aspectRatio=pg.width+'/'+pg.height;sw.style.borderColor=(bs.colors&&bs.colors.orn)||'#b08d57';const ti=$('b',null,t.name);ti.style.color=(bs.colors&&bs.colors.title)||'';sw.append(ti);
  const f=M.BOOK_FONTS[bs.bodyFont]||M.BOOK_FONTS.serif;c.append(sw,$('span','edu-bookname',t.name),$('span','edu-muted',t.nameEn+' · '+pg.width+'×'+pg.height),$('span','edu-muted',t.purpose),$('span','edu-muted',f.label.split(' (')[0]+' '+bs.size+'pt · 행간 '+bs.leading));c.onclick=()=>onPick(t);return c}
 function bookLibrary(){const grid=$('div','edu-bookgrid');for(const id of T.BOOKS){const t=T.TEMPLATES[id];grid.append(bookCard(t,t=>{x();newDoc(T.instantiate(M,t.id,{title:'[책 제목]'}));toast(t.name+' 템플릿으로 새 책을 만들었습니다. 자리표시자 [ ]를 원고로 바꾸세요.')}))}
  const x=dialog('책 템플릿 라이브러리',[$('p','edu-muted','책 전체의 편집 규칙(판형·여백·글꼴·행간·제목 위계·각주·머리말·판권·쪽번호·이미지 배치)이 들어 있는 템플릿입니다. 이미 쓰는 원고에는 문서 설정의 "책 디자인 적용"으로 디자인만 입힐 수 있습니다.'),grid],[btn('닫기',()=>x(),'ghost')])}
+
+/* ---------- PA-COMPLETE-TEMPLATE-AND-SIMPLE-UX-01: 기본 설정 · 도서 정보 · 표지 · 견본 도서 ---------- */
+function docBasic(reopen){const box=$('div','edu-form edu-basic');const row=(label,node)=>{const r=$('label','edu-field');r.append($('span',null,label),node);box.append(r)};
+ if(T&&T.BOOKS){const s=$('select');const cur=state.template?.design||state.template?.id||'';for(const [v,l] of [['','지금 디자인 유지'],...T.BOOKS.map(id=>[id,T.TEMPLATES[id].name+' · '+T.TEMPLATES[id].nameEn])]){const o=$('option',null,l);o.value=v;s.append(o)}s.value=T.BOOKS.includes(cur)?cur:'';
+  s.onchange=()=>{if(!s.value)return;commit(()=>{T.applyDesign(M,state,s.value)});toast(T.TEMPLATES[s.value].name+' 디자인으로 바꿨습니다. 원고 내용은 그대로입니다.');reopen()};row('책 디자인',s)}
+ const tid=state.template?.design||state.template?.id,base=(T&&T.TEMPLATES[tid]?.bookStyle?.size)||10.5,cur=M.bookStyleOf(state)?.size||base;
+ const fs=$('select');for(const [v,l] of [[-0.5,'작게'],[0,'보통 (디자인 기본)'],[0.5,'조금 크게'],[1,'크게']]){const o=$('option',null,l+' · '+(base+Number(v))+'pt');o.value=v;fs.append(o)}fs.value=String([-0.5,0,0.5,1].reduce((a,v)=>Math.abs(base+v-cur)<Math.abs(base+a-cur)?v:a,0));
+ fs.onchange=()=>commit(()=>{state.bookStyle={...(state.bookStyle||M.BOOK_DEFAULT),size:base+Number(fs.value)}});row('글자 크기',fs);
+ box.append($('p','edu-muted','판형·글꼴·행간 같은 세부 값은 디자인에 이미 들어 있습니다. 필요할 때만 아래 「전문 설정」을 여세요.'));return box}
+function bookInfoDialog(){const I={...(state.bookInfo||{})};const form=$('div','edu-form');const inputs={};
+ for(const [k,l] of M.BOOK_INFO_FIELDS){const r=$('label','edu-field');r.append($('span',null,l+(k==='isbn'||k==='date'||k==='price'?' (미정이면 비워 두세요)':'')));const long=k==='blurb'||k==='authorBio'||k==='colophonNote';const i=$(long?'textarea':'input');if(long)i.rows=4;i.value=I[k]||(k==='title'?state.title:k==='subtitle'?state.subtitle||'':'');inputs[k]=i;r.append(i);form.append(r)}
+ const x=dialog('도서 정보',[$('p','edu-muted','한 번 입력하면 표지·반표제지·속표지·판권면·지은이 소개·머리글에 함께 반영됩니다. 비워 둔 칸은 지어내지 않고 비워 둡니다.'),form],[btn('저장하고 반영',()=>{const v={};for(const [k,i] of Object.entries(inputs))v[k]=i.value;commit(()=>{M.syncBookInfo(state,v)});x();drawAll();preview();toast('도서 정보를 반영했습니다.')},'primary'),btn('닫기',()=>x(),'ghost')])}
+function coverDialog(){const C=window.NBBookCover;if(!C)return toast('표지 기능을 불러오지 못했습니다.');const col=(T&&T.TEMPLATES[state.template?.design||state.template?.id]?.collection)||'';
+ const opts={design:state.coverSpec?.design||C.forCollection(col)[0].id,spineMm:state.coverSpec?.spineMm||'',platform:state.coverSpec?.platform||'kyobo',bleed:state.coverSpec?.bleed??3};
+ const body=$('div','edu-cover');const pick=$('div','edu-cover-picks');const pv=$('div','edu-cover-pv');const st=$('div','edu-cover-status');
+ const form=$('div','edu-form');const f=(label,node)=>{const r=$('label','edu-field');r.append($('span',null,label),node);form.append(r);return node};
+ const plat=f('인쇄처',$('select'));for(const [k,p] of Object.entries(C.PLATFORM)){const o=$('option',null,p.name);o.value=k;plat.append(o)}plat.value=opts.platform;
+ const spine=f('책등 두께 (mm)',$('input'));spine.type='number';spine.min=0;spine.max=80;spine.step=0.1;spine.value=opts.spineMm;spine.placeholder='인쇄처 계산값을 입력';
+ const pages=$('p','edu-muted','본문 쪽수 확인 중…');form.append(pages);R.render(M.clone(state),null,{measureHost:root}).then(r=>{opts.pages=r.pageCount;const e=C.spineEstimate&&C.spineEstimate(r.pageCount,'mojo80');pages.textContent='현재 본문 '+r.pageCount+'쪽 · 책등 두께는 이 쪽수와 종이·제본 방식으로 인쇄처가 계산합니다.'+(e?' (참고 추정: '+e.paper+' 기준 약 '+e.mm+'mm — 자동 입력하지 않습니다)':'');draw()}).catch(()=>{pages.textContent=''});
+ const draw=()=>{opts.platform=plat.value;opts.spineMm=spine.value;opts.bleed=C.PLATFORM[opts.platform].bleed;pick.replaceChildren();
+  for(const d of C.forCollection(col)){const b=btn(d.name,()=>{opts.design=d.id;draw()},d.id===opts.design?'primary':'ghost');pick.append(b)}
+  const out=C.build(state,opts.design,opts);pv.replaceChildren();const wrap=$('div','edu-cover-scale');wrap.append(out.el);pv.append(wrap);const avail=Math.max(240,(pv.getBoundingClientRect().width||540)-24),natural=out.el.getBoundingClientRect().width||out.geometry.width*3.7795;wrap.style.zoom=Math.min(1,avail/natural);
+  const s=C.status(state,opts);st.replaceChildren($('p',null,'전개도 '+out.geometry.width+'×'+out.geometry.height+'mm (재단 여분 '+out.geometry.bleed+'mm 포함) · '+s.platform.source));for(const i of s.issues)st.append($('p',i.level==='VERIFY'?'edu-warn':'edu-muted',(i.level==='VERIFY'?'확인 필요 · ':'')+i.text))};
+ plat.onchange=spine.oninput=draw;body.append(pick,pv,st,form);
+ const x=dialog('표지 (앞표지 · 책등 · 뒤표지)',[body],[btn('표지 PDF 저장 / 인쇄',()=>{commit(()=>{state.coverSpec={design:opts.design,spineMm:Number(opts.spineMm)||0,platform:opts.platform,bleed:opts.bleed}});const s=C.status(state,opts);if(!s.ok&&!confirm('책등 두께 등 확인할 항목이 남아 있습니다. 교정용으로 출력할까요?'))return;printCover(opts)},'primary'),btn('도서 정보',()=>{x();bookInfoDialog()},'ghost'),btn('닫기',()=>{commit(()=>{state.coverSpec={design:opts.design,spineMm:Number(opts.spineMm)||0,platform:opts.platform,bleed:opts.bleed}});x()},'ghost')]);
+ requestAnimationFrame(draw)}
+function printCover(opts){const C=window.NBBookCover,out=C.build(state,opts.design,opts);const D=document;let box=D.getElementById('edPrint');if(!box){box=$('div');box.id='edPrint';D.body.appendChild(box)}box.replaceChildren(out.el);
+ let stl=D.getElementById('edPageSize');if(!stl){stl=$('style');stl.id='edPageSize';D.head.appendChild(stl)}stl.textContent='@page{size:'+out.geometry.width+'mm '+out.geometry.height+'mm;margin:0}#edPrint .bc-guide{display:none!important}';
+ D.body.classList.add('ed-printing');const done=()=>{D.body.classList.remove('ed-printing');stl.remove();box.replaceChildren();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);try{window.print()}catch(e){done();throw e}}
+function openSampleFlow(pre){if(!T||!T.SAMPLES)return;if(!root)build();root.hidden=false;document.body.classList.add('edu-open');window.NBUX?.hideHome?.();
+ const ids=Object.keys(T.SAMPLES);let chosen=pre&&T.SAMPLES[pre]?pre:ids[0];const grid=$('div','edu-bookgrid');
+ const drawGrid=()=>{grid.replaceChildren();for(const id of ids){const s=T.SAMPLES[id],t=T.TEMPLATES[s.template];const c=bookCard(t,()=>{chosen=id;drawGrid()});c.classList.toggle('on',id===chosen);c.querySelector('.edu-bookname').textContent=s.info.title;c.querySelector('.edu-bookswatch b').textContent=s.info.title;grid.append(c)}};drawGrid();
+ const form=$('div','edu-form');const inputs={};for(const [k,l] of [['title','책 제목'],['subtitle','부제'],['author','지은이'],['publisher','출판사'],['date','발행일 (미정이면 비움)'],['isbn','ISBN (미발급이면 비움)'],['blurb','책 소개'],['authorBio','지은이 소개']]){const r=$('label','edu-field');r.append($('span',null,l));const long=k==='blurb'||k==='authorBio';const i=$(long?'textarea':'input');if(long)i.rows=3;inputs[k]=i;r.append(i);form.append(r)}
+ const mr=$('label','edu-field');mr.append($('span',null,'원고 (선택 · 비워 두면 견본 글로 미리 봅니다)'));const ta=$('textarea');ta.rows=8;ta.placeholder='원고를 붙여넣으세요. # 장 제목, ## 소제목, > 인용, [^1] 각주를 알아봅니다.';mr.append(ta);form.append(mr);
+ const x=dialog('견본 도서로 책 만들기',[$('p','edu-muted','① 견본 도서 고르기 → ② 도서 정보 → ③ 원고 붙여넣기 → 자동 조판. 원고를 넣으면 견본 글은 빠지고 표지·속표지·판권·차례 구성만 남습니다.'),grid,form],[btn('책 만들기',()=>{const info={};for(const [k,i] of Object.entries(inputs))if(i.value.trim())info[k]=i.value.trim();let d;try{d=T.instantiateSample(M,chosen,{info,manuscript:ta.value})}catch(e){return toast(e.message)}x();newDoc(d);toast(ta.value.trim()?'원고로 책을 조판했습니다. 표지는 상단 「표지」에서 만드세요.':'견본 도서를 열었습니다. 원고는 「구조」에서 바꾸거나 다시 이 화면에서 붙여넣으세요.')},'primary'),btn('취소',()=>{x();if(!state)close()},'ghost')])}
 function newDoc(d){flushPending();state=d;sel=d.blocks[0]?.id||null;undo=[];redo=[];persist();drawAll();preview()}
 /* ---------- import (safe: parsed as data, never executed; original file untouched) ---------- */
 function importFlow(preferWorbs=false){const inp=$('input');inp.type='file';inp.accept='.txt,.md,.markdown,.json,text/plain,text/markdown,application/json';
@@ -96,7 +131,7 @@ function drawNav(){navEl.textContent='';const add=btn('+ 블록 추가',()=>addM
   const name=M.plain(M.parseInline(b.title||b.text||b.lemma||b.caption||'')).slice(0,40);li.append($('span','edu-type',LABEL[b.type]||b.type),$('span','edu-name',name));
   li.onclick=()=>{sel=b.id;drawNav();drawEditor();if(matchMedia('(max-width:899px)').matches)setTab('edit');scrollPreviewTo(b.id)};li.onkeydown=e=>{if(e.key==='Enter')li.click()};ul.append(li)}
  navEl.append(ul);
- const tools=$('div','edu-navtools');tools.append(btn('각주 관리',footnoteManager,'ghost'),btn('참고문헌 관리',bibManager,'ghost'),btn('문서 설정',docSettings,'ghost'));navEl.append(tools)}
+ const tools=$('div','edu-navtools');tools.append(btn('도서 정보',bookInfoDialog,'ghost'),btn('표지',coverDialog,'ghost'),btn('각주 관리',footnoteManager,'ghost'),btn('참고문헌 관리',bibManager,'ghost'),btn('문서 설정',docSettings,'ghost'));navEl.append(tools)}
 function addMenu(){const wrap=$('div','edu-addgrid');for(const [g,types] of GROUPS){wrap.append($('h3',null,g));const row=$('div','edu-addrow');for(const t of types)row.append(btn(LABEL[t],()=>{x();insertBlock(t)},'ghost'));wrap.append(row)}
  const x=dialog('블록 추가',[wrap],[btn('닫기',()=>x(),'ghost')])}
 function blankBlock(t){const b={id:M.uid(),type:t};for(const [k,,kind] of F[t]||[]){if(kind==='lines'||kind==='csv')b[k]=[];else if(kind==='rows')b[k]=[];else if(kind==='nodes')b[k]=[];else if(kind==='bool')b[k]=k==='markUnverified';else if(kind==='lang')b[k]='heb';else if(kind==='kind')b[k]='scripture';else if(kind!=='num'&&kind!=='image'&&kind!=='pipe')b[k]=''}if(t==='h1'||t==='h2'||t==='h3'||t==='para')b.text='';return b}
@@ -154,13 +189,14 @@ function docSettings(){const form=$('div','edu-form');const sel2=(label,opts,val
  if(state.page.preset==='custom'){for(const k of ['width','height']){const r=$('label','edu-field');r.append($('span',null,k==='width'?'너비(mm)':'높이(mm)'));const i=$('input');i.type='number';i.min=90;i.max=420;i.value=state.page[k];i.onchange=()=>commit(()=>{state.page[k]=Math.max(90,Math.min(420,+i.value||state.page[k]))});r.append(i);form.append(r)}}
  for(const k of ['inner','outer','top','bottom']){const r=$('label','edu-field');r.append($('span',null,{inner:'안쪽 여백',outer:'바깥 여백',top:'위 여백',bottom:'아래 여백'}[k]+' (mm)'));const i=$('input');i.type='number';i.min=5;i.max=60;i.value=state.page.margins[k];i.onchange=()=>commit(()=>{state.page.margins[k]=Math.max(5,Math.min(60,+i.value||state.page.margins[k]))});r.append(i);form.append(r)}
  sel2('한글 줄바꿈',[['syllable','글자 단위 (기본 · 영어·원어는 단어 단위)'],['word','어절 단위']],state.typography?.lineBreak==='word'?'word':'syllable',v=>commit(()=>{state.typography={...(state.typography||{}),lineBreak:v}}));
+ sel2('첫 장 제목과 같은 첫 제목',[['auto','한 번만 표시 (기본 · 원고는 그대로)'],['show','둘 다 표시']],state.typography?.duplicateTitle==='show'?'show':'auto',v=>commit(()=>{state.typography={...(state.typography||{}),duplicateTitle:v}}));
  sel2('장 시작',[['1','홀수(오른쪽) 페이지에서 시작'],['0','바로 다음 페이지']],state.numbering.chapterRecto!==false?'1':'0',v=>commit(()=>{state.numbering.chapterRecto=v==='1'}));
  sel2('금색 장식선',[['1','표시'],['0','숨김']],state.output.gold!==false?'1':'0',v=>commit(()=>{state.output.gold=v==='1'}));
  const r=$('label','edu-field');r.append($('span',null,'시작 쪽 번호'));const i=$('input');i.type='number';i.min=1;i.value=state.numbering.pageStart||1;i.onchange=()=>commit(()=>{state.numbering.pageStart=Math.max(1,+i.value||1)});r.append(i);form.append(r);
 
  /* 전역 스타일: 제목·본문·인용문을 문서 전체에서 한 번에 */
  form.append($('h3','edu-formhead','책 디자인 · 전역 스타일'));
- if(T&&T.BOOKS)sel2('책 디자인 적용',[['','선택 (원고 내용은 그대로)'],...T.BOOKS.map(id=>[id,T.TEMPLATES[id].name+' · '+T.TEMPLATES[id].nameEn])],'',v=>{if(!v)return;commit(()=>{T.applyDesign(M,state,v)});toast(T.TEMPLATES[v].name+' 디자인을 적용했습니다. 원고 내용은 바뀌지 않았습니다.');x();docSettings()});
+ if(false)sel2('책 디자인 적용',[['','선택 (원고 내용은 그대로)'],...T.BOOKS.map(id=>[id,T.TEMPLATES[id].name+' · '+T.TEMPLATES[id].nameEn])],'',v=>{if(!v)return;commit(()=>{T.applyDesign(M,state,v)});toast(T.TEMPLATES[v].name+' 디자인을 적용했습니다. 원고 내용은 바뀌지 않았습니다.');x();docSettings()});
  const cur=M.bookStyleOf(state);
  if(!cur){const b=btn('전역 스타일 켜기',()=>{commit(()=>{state.bookStyle={...M.BOOK_DEFAULT}});x();docSettings()},'ghost');form.append(b)}
  else{const setBS=(k,v)=>commit(()=>{state.bookStyle={...(state.bookStyle||{}),[k]:v}});const fonts=Object.entries(M.BOOK_FONTS).map(([k,f])=>[k,f.label]);
@@ -171,7 +207,8 @@ function docSettings(){const form=$('div','edu-form');const sel2=(label,opts,val
   sel2('머리글 (책 제목·장 제목)',[['1','표시'],['0','숨김']],state.numbering.showHead!==false?'1':'0',v=>commit(()=>{state.numbering.showHead=v==='1'}));
   sel2('쪽번호 위치',[['outer','바깥쪽'],['center','가운데']],state.numbering.folio==='center'?'center':'outer',v=>commit(()=>{state.numbering.folio=v}));
   form.append(btn('전역 스타일 끄기 (기본 디자인으로)',()=>{commit(()=>{delete state.bookStyle});x();docSettings()},'ghost'))}
- const x=dialog('문서 설정',[form],[btn('닫기',()=>x(),'ghost')])}
+ const basic=docBasic(()=>{x();docSettings()});const det=$('details','edu-pro');det.append($('summary',null,'전문 설정 — 판형·여백·글꼴·행간·들여쓰기·머리글·쪽번호'),form);
+ const x=dialog('문서 설정',[basic,det],[btn('닫기',()=>x(),'ghost')])}
 /* ---------- preview ---------- */
 let rendering=false,again=false;
 async function preview(){if(!state||!pvEl)return;if(rendering){again=true;return}rendering=true;
@@ -214,7 +251,7 @@ function saveImported(doc){
  return saveStore(s)
 }
 function openImported(doc,view='preview',prefs=null){flushPending();outputPrefs=prefs;if(!root)build();pvEl.dataset.style=prefs?.style||'original';root.querySelectorAll('.edu-dlg').forEach(d=>d.remove());root.hidden=false;document.body.classList.add('edu-open');window.NBUX?.hideHome?.();newDoc(doc);setTab(view)}
-window.NBEdUI={open,openLibrary,openImported,saveImported,close,get state(){return state},preview,_store:loadStore};
+window.NBEdUI={open,openLibrary,openSampleFlow,bookInfoDialog,coverDialog,openImported,saveImported,close,get state(){return state},preview,_store:loadStore};
 /* ---------- registration (additive) ---------- */
 function register(){if(window.NBUX&&!register.done){register.done=true;
   try{window.NBUX.registerAdmin({id:'editorial',title:'전문 조판 문서 열기',run:()=>openLibrary()})}catch{}

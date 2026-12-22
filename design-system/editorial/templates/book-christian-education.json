@@ -29,7 +29,7 @@
  "numbering": {
   "footnotes": "document",
   "notes": "footnote",
-  "chapterRecto": true,
+  "chapterRecto": false,
   "pageStart": 1,
   "showHead": true,
   "showPage": true,

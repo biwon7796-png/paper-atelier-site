@@ -98,6 +98,7 @@ const structuredMode=()=>!!(window.NBEdModel&&window.NBEdRender&&window.NBEdUI&&
 /* PA-UNIFIED-MANUSCRIPT-STUDIO-01 — one source form, existing output engines. */
 function stepUnifiedForm(){
  const body=frame('원고와 조판 설정','원고를 입력하고 판형을 고르면 바로 미리보기로 이동합니다.');
+ if(window.NBEdTemplates?.SAMPLES&&window.NBEdUI?.openSampleFlow){const sb=el('div','qp-samples');sb.append(el('h3','ux-step','완성된 견본 도서로 시작하기'),el('p','muted','신학서·에세이·묵상집 견본을 고르고 도서 정보와 원고만 넣으면 표지부터 내지까지 구성됩니다.'));const row=el('div','qp-sample-row');for(const [id,s] of Object.entries(NBEdTemplates.SAMPLES))row.append(btn(s.info.title+' · '+(NBEdTemplates.TEMPLATES[s.template]?.name||''),()=>{closeStudio();NBEdUI.openSampleFlow(id)}));sb.append(row);body.append(sb)}
  const [tl,ti]=field('원고 제목 (선택)',S.title);ti.id='unifiedTitle';ti.oninput=()=>S.title=ti.value;
  const al=el('label','studio-field','원고');const ta=el('textarea');ta.id='uxManuscript';ta.rows=10;ta.value=S.text;ta.placeholder='원고를 붙여넣거나 Markdown 파일을 가져오세요.';al.append(ta);
  const count=el('p','muted qp-count');const update=()=>{S.text=ta.value;count.textContent=S.text.trim()?S.text.length.toLocaleString('ko-KR')+'자':'원고를 입력하세요.'};ta.oninput=update;update();

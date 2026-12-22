@@ -85,7 +85,7 @@ function showHome(){
  hero.append(brand,fig);
  const head=mk('div','ux-home-head');head.append(mk('p','ux-pillars','기록 · 디자인 · 인쇄'),mk('h2','ux-home-q','당신의 기록이 작품이 되는 곳'));
  const grid=mk('div','ux-purposes');
- const act={design:openDesignFlow,manuscript:openManuscriptFlow,library:()=>{hideHome();if(typeof libraryView==='function')libraryView()}};
+ const act={free:()=>openFreeFlow(),design:openDesignFlow,manuscript:openManuscriptFlow,library:()=>{hideHome();if(typeof libraryView==='function')libraryView()}};
  for(const p of [...M.PURPOSES,...purposes].filter(p=>p.available&&!['quick','editorial'].includes(p.id)))grid.append(card(p.title,p.desc,p.open||act[p.id],'purpose-'+p.id));
  const cur=mk('div','ux-row');
  const cont=card('이어서 작업하기',(state.name||'나의 노트 바인더')+' · '+state.pages.length+'쪽',()=>hideHome(),'ux-continue');cont.id='uxContinue';
@@ -121,6 +121,7 @@ function createFrom(kind,id,name,theme){
 let flowQty=1;
 function openDesignFlow(){
  const body=openStudio('디자인 만들기','① 제작물 → ② 템플릿 → ③ 간편 편집 → ④ 미리보기 → ⑤ 출력');
+ for(const f of designSections)try{f(body,{step:'top'})}catch(e){console.warn(e)}
  body.append(mk('h3','ux-step','① 무엇을 만들까요?'));
  /* PA-PRINT-PRODUCT-EXPANSION-01: products grouped by purpose (only implemented products are listed) */
  const cats=window.NBPrintProducts?window.NBPrintProducts.catalog(M.PRODUCTS):[{id:'all',title:'',products:M.PRODUCTS}];
@@ -140,11 +141,14 @@ function pickTemplate(p,themeArg){
   const q=mk('label','ux-qty');const inp=mk('input');inp.type='number';inp.min=1;inp.max=50;inp.value=p.id==='planner'?7:1;q.append(mk('span','','처음 만들 쪽 수'),inp);body.append(q);
   for(const d of defs.filter(d=>d.group===p.group)){const c=card(d.name,'',()=>{flowQty=inp.value;createFrom('page',d.id,d.name,theme)},'tpl');const mini=miniature(d.make());dress(mini,148,210);c.prepend(mini);list.append(c)}
  }else{
-  for(const l of NBLetterCard.layouts.filter(l=>p.ids?p.ids.includes(l.id):l.group===p.group)){const c=card(l.name,l.desc||'',()=>createFrom('layout',l.id,l.name,theme),'tpl');const pg=l.pages(()=>'p');const DS=window.NBDesignSystem;const [w,h]=NBLetterCard.dims(l.sheet);const strip=DS&&(!DS.legacyVisible(studio)||theme!=='none'&&!(TH&&TH.keepsFrame(theme,w,h)));const blocks=strip?DS.stripLegacy(pg[0].blocks,()=>'p'):pg[0].blocks;const mini=miniature(blocks);mini.style.aspectRatio=w+'/'+h;dress(mini,w,h);c.prepend(mini);list.append(c)}
+  for(const l of NBLetterCard.layouts.filter(l=>!l.signature&&(p.ids?p.ids.includes(l.id):l.group===p.group))){const c=card(l.name,l.desc||'',()=>createFrom('layout',l.id,l.name,theme),'tpl');const pg=l.pages(()=>'p');const DS=window.NBDesignSystem;const [w,h]=NBLetterCard.dims(l.sheet);const strip=DS&&(!DS.legacyVisible(studio)||theme!=='none'&&!(TH&&TH.keepsFrame(theme,w,h)));const blocks=strip?DS.stripLegacy(pg[0].blocks,()=>'p'):pg[0].blocks;const mini=miniature(blocks);mini.style.aspectRatio=w+'/'+h;dress(mini,w,h);c.prepend(mini);list.append(c)}
  }
  for(const f of designSections)try{f(body,{step:'templates',product:p})}catch(e){console.warn(e)}
  body.append(mk('h3','ux-step ux-official','공식 템플릿'),list,button('← 제작물 다시 고르기',openDesignFlow,'ux-back'));
 }
+/* PA-COMPLETE-TEMPLATE-AND-SIMPLE-UX-01: 자유 편집 — blank page or continue the current work (same editor) */
+function openFreeFlow(){const body=openStudio('자유 편집','빈 페이지에서 시작하거나 지금 작업을 이어서 엽니다. 어느 쪽이든 같은 편집 화면입니다.');const g=mk('div','ux-products');
+ g.append(card('빈 페이지 A5','세로 148×210',()=>{if(newBinder({name:'자유 편집 A5',size:'A5'})){hideHome();closeStudio();showFlow('design')}},'free-a5'),card('빈 페이지 A4','세로 210×297',()=>{if(newBinder({name:'자유 편집 A4',size:'A4'})){hideHome();closeStudio();showFlow('design')}},'free-a4'),card('지금 작업 이어서',(state.name||'나의 노트 바인더')+' · '+state.pages.length+'쪽',()=>{hideHome();closeStudio()},'free-continue'));body.append(g)}
 function openManuscriptFlow(){
  if(window.NBQuickPrintUI?.openUnified&&window.NBEdUI)return NBQuickPrintUI.openUnified();
  return openLegacyManuscriptFlow();

@@ -38,8 +38,19 @@ function paginate(units,env){
   const refs=newRefs(u),need=u.h+deltaFor(refs);
   /* keep heading with the start of the next unit */
   if(u.keepWithNext&&q.length&&page.units.length){const nx=q[0];let nxMin=nx.keepTogether?nx.h:nx.minH?nx.minH():nx.h;if(u.chainKeep&&nx.keepWithNext&&q[1]&&!q[1].breakBefore){const n2=q[1];nxMin=nx.h+(n2.keepTogether?n2.h:n2.minH?n2.minH():n2.h)}if(need+nxMin>avail()+EPS){newPage(u.master&&u.master!=='body'?u.master:undefined);q.unshift(u);continue}}
+  /* runt look-ahead: u fits, but what follows up to the next forced break (e.g. a closing ornament, a last short
+     paragraph) would not, and would be left as a runt page of a few lines. Split u so its last lines go with it,
+     or move u whole when it cannot be split. Nothing is shrunk; the 2-line rule is kept by split(). */
+  if(env.runtMinH&&need<=avail()+EPS&&page.units.length&&!u.fullPage&&!u.keepWithNext&&q.length&&!(q[0].breakBefore||q[0].kind==='pagebreak'||q[0].fullPage)){
+   let rest=0,k=0;for(;k<q.length&&!(q[k].breakBefore||q[k].kind==='pagebreak'||q[k].fullPage);k++)rest+=q[k].h;
+   if(rest>0&&rest<env.runtMinH&&need+rest>avail()+EPS){const want=Math.max(0,(env.runtTargetH||env.runtMinH*1.6)-rest);
+    const sp=u.split&&u.split(Math.max(0,Math.min(avail(),u.h-want)-deltaFor(refs)));
+    if(sp&&sp.head.h>0&&sp.head.h+deltaFor(newRefs(sp.head))<=avail()+EPS&&sp.tail.h+rest<=contentH*.9){place(sp.head);q.unshift(sp.tail);newPage();warnings.push({code:'RUNT_AVOIDED',id:u.blockId});continue}
+    if(!sp&&u.h+rest<=contentH*.5&&page.used>contentH*.5){newPage();q.unshift(u);warnings.push({code:'RUNT_AVOIDED',id:u.blockId,moved:true});continue}}}
   if(need<=avail()+EPS){place(u);continue}
   const empty=!page.units.length;
+  /* a figure that would leave its heading/chapter opener alone on the page is scaled into the remaining space (>=55%) */
+  if(u.scalable&&!empty&&page.units.every(x=>x.keepWithNext)&&avail()/u.h>=(env.minFigScale??0.55)){u.scale=avail()/u.h;u.h=avail();place(u);warnings.push({code:'SCALED_WITH_HEADING',id:u.blockId,scale:+u.scale.toFixed(3)});continue}
   /* keep-together is soft for splittable blocks: moving them would leave more than softKeep of the page empty */
   if(u.keepTogether&&u.h<=contentH&&!empty&&!(u.split&&avail()>contentH*(env.softKeep??0.3)&&u.h>contentH*0.25)){newPage();q.unshift(u);continue}
   if(u.split){
@@ -50,6 +61,13 @@ function paginate(units,env){
      if(sp&&sp.head.h>0&&sp.head.h+deltaFor(newRefs(sp.head))<=avail()+EPS){best=sp;lo=mid}else hi=mid}
     if(!best){const sp=u.split(avail(),o);if(sp&&sp.head.h>0&&sp.head.h+deltaFor(newRefs(sp.head))<=avail()+EPS)best=sp}return best};
    let sp=search();
+   /* runt control (PA-FINAL-RELEASE-AND-STABILIZATION-01): when the split would leave only a few lines as the last
+      page of a section (next unit starts a new page, or the document ends), give that page more lines by moving
+      lines from this page. Type size and spacing are never reduced; the 2-line widow/orphan rule still applies. */
+   if(sp&&env.runtMinH){let rest=sp.tail.h,k=0;for(;k<q.length&&!(q[k].breakBefore||q[k].kind==='pagebreak'||q[k].fullPage);k++)rest+=q[k].h;
+    if(rest<env.runtMinH){const want=(env.runtTargetH||env.runtMinH*1.6)-rest,sp2=u.split(Math.max(0,avail()-deltaFor(refs)-want));
+     if(fitsWithNotes(sp2)&&sp2.head.h>=contentH*.25&&sp2.tail.h+rest-sp.tail.h<=contentH*.9){sp=sp2;warnings.push({code:'RUNT_AVOIDED',id:u.blockId})}
+     else if(u.h+rest-sp.tail.h<=contentH*.5&&page.used>contentH*.5){newPage();q.unshift(u);warnings.push({code:'RUNT_AVOIDED',id:u.blockId,moved:true});continue}}}
    if(sp){place(sp.head);q.unshift(sp.tail);newPage();continue}
    if(empty){const f=search({force:true});if(f){place(f.head);q.unshift(f.tail);newPage();warnings.push({code:'FORCED_SPLIT',id:u.blockId});continue}}}
   if(!empty){newPage();q.unshift(u);continue}

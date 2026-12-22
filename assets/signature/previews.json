@@ -1,0 +1,492 @@
+{
+ "generated": "2026-12-22T12:34:58.284Z",
+ "renderer": "NBCommercial.paint 300dpi → WebP",
+ "report": [
+  {
+   "id": "sig-card-thanks-botanical",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-card-thanks-emboss",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-card-congrats-luxury",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-card-congrats-letterpress",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-card-birthday-pastel",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-card-comfort-nordic",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-card-cheer-watercolor",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-xmas-adoration",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-xmas-silent",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-card-easter-split",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-card-newyear-black",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-card-invite-monogram",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-card-welcome-romantic",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-card-dreamy-night",
+   "pages": 2,
+   "size": [
+    "900x634",
+    "900x634"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-letter-lace",
+   "pages": 1,
+   "size": [
+    "634x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-letter-emboss",
+   "pages": 1,
+   "size": [
+    "634x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-letter-botanical",
+   "pages": 1,
+   "size": [
+    "634x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-letter-monogram",
+   "pages": 1,
+   "size": [
+    "634x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-letter-quiet",
+   "pages": 1,
+   "size": [
+    "634x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-letter-watercolor",
+   "pages": 1,
+   "size": [
+    "634x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-env-quiet",
+   "pages": 1,
+   "size": [
+    "900x633"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-env-dl-luxury",
+   "pages": 1,
+   "size": [
+    "900x450"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-env-c5-letterpress",
+   "pages": 1,
+   "size": [
+    "900x636"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-env-square-botanical",
+   "pages": 1,
+   "size": [
+    "900x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-env-fold-a4",
+   "pages": 1,
+   "size": [
+    "636x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-poster-church-event",
+   "pages": 1,
+   "size": [
+    "636x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-poster-concert-black",
+   "pages": 1,
+   "size": [
+    "636x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-poster-xmas",
+   "pages": 1,
+   "size": [
+    "636x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-poster-easter",
+   "pages": 1,
+   "size": [
+    "636x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-poster-harvest",
+   "pages": 1,
+   "size": [
+    "636x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-poster-seminar",
+   "pages": 1,
+   "size": [
+    "636x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-poster-exhibition",
+   "pages": 1,
+   "size": [
+    "636x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-poster-festival-pastel",
+   "pages": 1,
+   "size": [
+    "636x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-brochure-church",
+   "pages": 2,
+   "size": [
+    "900x636",
+    "900x636"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-brochure-welcome",
+   "pages": 2,
+   "size": [
+    "900x636",
+    "900x636"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-brochure-event",
+   "pages": 2,
+   "size": [
+    "900x636",
+    "900x636"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-brochure-mission",
+   "pages": 2,
+   "size": [
+    "900x636",
+    "900x636"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-postcard-photo",
+   "pages": 2,
+   "size": [
+    "900x608",
+    "900x608"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-postcard-illust",
+   "pages": 2,
+   "size": [
+    "608x900",
+    "608x900"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-postcard-phrase",
+   "pages": 2,
+   "size": [
+    "608x900",
+    "608x900"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-postcard-minimal",
+   "pages": 2,
+   "size": [
+    "608x900",
+    "608x900"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-postcard-painting",
+   "pages": 2,
+   "size": [
+    "608x900",
+    "608x900"
+   ],
+   "warnings": [
+    [],
+    []
+   ]
+  },
+  {
+   "id": "sig-digital-xmas",
+   "pages": 1,
+   "size": [
+    "720x900"
+   ],
+   "warnings": [
+    []
+   ]
+  },
+  {
+   "id": "sig-digital-thanks",
+   "pages": 1,
+   "size": [
+    "720x900"
+   ],
+   "warnings": [
+    []
+   ]
+  }
+ ]
+}

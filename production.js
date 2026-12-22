@@ -1,11 +1,13 @@
 'use strict';
+/* object-fit:cover for photo slots (PA-COMPLETE-TEMPLATE-AND-SIMPLE-UX-01): crop the source to the box aspect around posX/posY */
+function coverCrop(iw,ih,bw,bh,px=50,py=50){const k=Math.max(bw/iw,bh/ih),sw=bw/k,sh=bh/k;return {sx:(iw-sw)*((px??50)/100),sy:(ih-sh)*((py??50)/100),sw,sh}}
 (function(){
 const C=NBProduction, mm=C.PT, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pngMime='image/png',jpegMime='image/jpeg';
 let running=false;
 function blobDownload(name,data,type){const u=URL.createObjectURL(new Blob([data],{type})),a=el('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),15000)}
 function toBlob(canvas,type,quality){return new Promise((resolve,reject)=>canvas.toBlob(x=>x?resolve(x):reject(Error('이미지 인코딩 실패')),type,quality))}
-function color(v,def='#ffffff'){return /^#[0-9a-f]{6}$/i.test(v||'')?v:def}
+function color(v,def='#ffffff'){return /^#[0-9a-f]{6}$/i.test(v||'')||/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/.test(v||'')?v:def}
 function rect(ctx,x,y,w,h,fill,stroke,width=.25,round=0){ctx.beginPath();if(round&&ctx.roundRect)ctx.roundRect(x,y,w,h,Math.min(round,w/2,h/2));else ctx.rect(x,y,w,h);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
 function line(ctx,x,y,x2,y2,color='#aeb9c6',width=.22){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
 function getFont(ctx,fs,bold,family){ctx.font=(bold?'bold ':'')+fs+'px '+(typeof NBMood!=='undefined'&&NBMood.fonts[family]?NBMood.fonts[family]:family==='serif'?'Georgia, "Noto Serif KR", serif':family==='mono'?'monospace':'Arial, "Noto Sans KR", sans-serif');ctx.textBaseline='top'}
@@ -47,16 +49,16 @@ async function paint(s,i,opts,preview=false){
  for(const q of p.blocks||[]){if(q.hidden)continue;
   const sb=q.decoration&&typeof NBDecoration!=='undefined'&&NBDecoration.scopeBox?NBDecoration.scopeBox(q.decoration,g.w,g.h,{l:g.l,r:g.r,t:g.t,b:g.b}):null,z=sb||C.pageBlock(s,i,q);if(![z.x,z.y,z.w,z.h].every(Number.isFinite)||z.w<=0||z.h<=0)continue;
   if(q.type==='asset'){const am=typeof NBAssetStore!=='undefined'?NBAssetStore.get(q.asset?.id):null;if(!am){warn('ASSET_MISSING','디자인 자산을 찾을 수 없음','error');continue}let img;try{img=await NBAssetStore.image(am.id)}catch{warn('ASSET_READ',am.name+' 자산을 읽지 못함','error');continue}
-   ctx.save();try{ctx.globalAlpha=q.opacity??1;ctx.translate(z.x+z.w/2,z.y+z.h/2);ctx.rotate((q.angle||0)*Math.PI/180);if(q.flipX||q.flipY)ctx.scale(q.flipX?-1:1,q.flipY?-1:1);ctx.drawImage(img,-z.w/2,-z.h/2,z.w,z.h)}finally{ctx.restore()}
+   ctx.save();try{ctx.globalAlpha=q.opacity??1;ctx.translate(z.x+z.w/2,z.y+z.h/2);ctx.rotate((q.angle||0)*Math.PI/180);if(q.flipX||q.flipY)ctx.scale(q.flipX?-1:1,q.flipY?-1:1);if(q.fit==='cover'){const c=coverCrop(img.naturalWidth||img.width,img.naturalHeight||img.height,z.w,z.h,q.posX,q.posY);ctx.drawImage(img,c.sx,c.sy,c.sw,c.sh,-z.w/2,-z.h/2,z.w,z.h)}else ctx.drawImage(img,-z.w/2,-z.h/2,z.w,z.h)}finally{ctx.restore()}
    const dpi=NBAssetStore.dpiAt(am,z.w,z.h);if(dpi<150)warn('ASSET_LOW_DPI',am.name+' 해상도 낮음 ('+Math.round(dpi)+' DPI)');if(am.status!=='approved'&&!String(am.id).startsWith('usr-'))warn('ASSET_PENDING',am.name+' 라이선스·디자인 승인 대기');continue}
   if(q.decoration&&s.guides?.fold===false&&typeof NBDecoration!=='undefined'&&NBDecoration.get(q.decoration.id)?.category==='guide')continue;
   const flip=q.flip===true,fx=z.x+z.w/2,fy=z.y+z.h/2;if(flip){ctx.save();ctx.translate(fx,fy);ctx.rotate(Math.PI);ctx.translate(-fx,-fy)}
   try{
   if(q.decoration!=null){if(typeof NBDecoration==='undefined'||!NBDecoration.validBlock(q)||!NBDecoration.paint(ctx,q.decoration,z.x,z.y,z.w,z.h,{blend:true,paper:color(p.background,'#ffffff'),band:sb?.band}))warn('DECORATION','장식 설정 오류','error');continue}
-  const {x,y,w,h}=z,stroke=color(q.borderColor,mood?.rule||'#aeb9c6'),thick=clamp(Number(q.lineWidth)||.25,.1,2),pad=clamp(q.padding==null?2:Number(q.padding),0,15),font=clamp(Number(q.font)||3.5,1.5,20),spacing=clamp(Number(q.spacing||p.spacing)||7,2,25);
+  const {x,y,w,h}=z,stroke=color(q.borderColor,mood?.rule||'#aeb9c6'),thick=clamp(Number(q.lineWidth)||.25,.1,2),pad=clamp(q.padding==null?2:Number(q.padding),0,15),font=clamp(Number(q.font)||3.5,1.5,40),spacing=clamp(Number(q.spacing||p.spacing)||7,2,25);
   ctx.save();rect(ctx,x,y,w,h,null,null,thick,Number(q.round)||0);ctx.clip();
   const isTransparent=['text','lines','dots','grid'].includes(q.type);
-  const fill=q.bg?color(q.bg):mood?(NBMood.resolve(p,q).bg):q.type==='shape'?'#eaf1f8':isTransparent?null:'#ffffff';
+  const fill=q.bg==='transparent'?null:q.bg?color(q.bg):mood?(NBMood.resolve(p,q).bg):q.type==='shape'?'#eaf1f8':isTransparent?null:'#ffffff';
   const border=q.border===false?null:q.border===true?stroke:['text','lines','link'].includes(q.type)?null:stroke;
   rect(ctx,x,y,w,h,fill,border,thick,Number(q.round)||0);
   const lx=x+pad,ly=y+pad,lw=Math.max(.1,w-2*pad),lh=Math.max(.1,h-2*pad);let contentTop=ly;
@@ -69,7 +71,7 @@ async function paint(s,i,opts,preview=false){
    else{for(let ay=start;ay<y+h-pad+.001;ay+=spacing){line(ctx,lx,ay,x+w-pad,ay,stroke,thick);if(q.type==='check'&&!q.text)rect(ctx,lx,ay-spacing+1,Math.min(3,spacing*.55),Math.min(3,spacing*.55),null,stroke,thick)}if(q.type==='grid')for(let ax=lx+spacing;ax<x+w-pad;ax+=spacing)line(ctx,ax,contentTop,ax,y+h-pad,stroke,thick)}
   }
   if(q.type==='image'&&q.image){
-   try{let img=await loadImg(q.image),r=Math.min(w/img.naturalWidth,h/img.naturalHeight),iw=img.naturalWidth*r,ih=img.naturalHeight*r;ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);let dpi=Math.min(img.naturalWidth/(iw/25.4),img.naturalHeight/(ih/25.4));if(dpi<spec.dpi*.95)warn('LOW_DPI','이미지 유효 해상도 '+Math.round(dpi)+' DPI (목표 '+spec.dpi+')')}catch{warn('IMAGE_READ','이미지 읽기 실패','error')}
+   try{let img=await loadImg(q.image),r=Math.min(w/img.naturalWidth,h/img.naturalHeight),iw=img.naturalWidth*r,ih=img.naturalHeight*r;if(q.fit==='cover'){const c=coverCrop(img.naturalWidth,img.naturalHeight,w,h,q.posX,q.posY);ctx.drawImage(img,c.sx,c.sy,c.sw,c.sh,x,y,w,h);iw=w*img.naturalWidth/c.sw;ih=h*img.naturalHeight/c.sh}else ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);let dpi=Math.min(img.naturalWidth/(iw/25.4),img.naturalHeight/(ih/25.4));if(dpi<spec.dpi*.95)warn('LOW_DPI','이미지 유효 해상도 '+Math.round(dpi)+' DPI (목표 '+spec.dpi+')')}catch{warn('IMAGE_READ','이미지 읽기 실패','error')}
   }else if(q.type==='calendar'||q.type==='table'){
    let cols,rows,cells,head=0;
    if(q.type==='calendar'){cols=7;cells=calendarCells(p.date);rows=cells.length/7+1;cells=[...(typeof NBCalendar!=='undefined'?NBCalendar.WEEKDAYS:['일','월','화','수','목','금','토']),...cells];head=1}else{cols=clamp(Math.round(Number(q.cols)||3),1,12);rows=clamp(Math.round(Number(q.rows)||5),1,20);let source=String(q.text||'').split('\n').map(r=>r.split('|'));if(source.length>rows||source.some(r=>r.length>cols))warn('TABLE_OVERFLOW','표 데이터가 행·열 수를 초과합니다.','error');cells=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push(source[r]?.[c]||'')}

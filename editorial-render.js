@@ -40,7 +40,16 @@ function keepLastTogether(host,n=6){let t=null;const w=root.document.createTreeW
 /* 금칙: scripture references (창 18:10–14, 1:26–38), numbers with units/counters (12쪽, 3.5mm, 2027년) and
    numbers with their punctuation never break inside. Text is only wrapped in spans — characters and spaces unchanged. */
 const NOBR=/(?:[가-힣A-Za-z]{1,4}\.?\s)?\d+:\d+(?:[–\-~]\d+(?::\d+)?)?(?:[,;]\s?\d+(?:[–\-]\d+)?)*|\d+(?:[.,]\d+)*(?:[–\-~]\d+(?:[.,]\d+)*)?\s?(?:(?:%|mm|cm|km|kg|pt|px|dpi)(?![A-Za-z])|쪽|면|장|절|권|호|년|월|일|시|분|초|명|개|회|차|원|부|번|세|살|주)|\d+(?:[.,]\d+)+|\d+[–\-~]\d+/g;
-function noBreakRuns(s){const D=root.document;if(!/\d/.test(s))return D.createTextNode(s);const f=D.createDocumentFragment();let pos=0;for(const m of s.matchAll(NOBR)){if(m.index>pos)f.appendChild(D.createTextNode(s.slice(pos,m.index)));const sp=D.createElement('span');sp.className='ed-nobr';sp.textContent=m[0];f.appendChild(sp);pos=m.index+m[0].length}if(pos<s.length)f.appendChild(D.createTextNode(s.slice(pos)));return f}
+/* 가운뎃점(·)은 줄 앞에 오지 않는다: 앞 글자(또는 공백)와 묶는다 */
+const NOBR2=new RegExp(NOBR.source+'|[^\\s\u00B7]\\s?\u00B7','g');
+/* 본문 속 히브리어·헬라어: 해당 글꼴과 방향 격리 (원문 글자는 그대로) */
+const LANG_RUN=/[\u0591-\u05F4\uFB1D-\uFB4F]+(?:[ \u05BE/-]+[\u0591-\u05F4\uFB1D-\uFB4F]+)*|[\u0370-\u03FF\u1F00-\u1FFF][\u0370-\u03FF\u1F00-\u1FFF\u0300-\u036F\u2019]*(?: +[\u0370-\u03FF\u1F00-\u1FFF][\u0370-\u03FF\u1F00-\u1FFF\u0300-\u036F\u2019]*)*/g;
+function langRuns(s){const D=root.document;if(!/[\u0591-\u05F4\uFB1D-\uFB4F\u0370-\u03FF\u1F00-\u1FFF]/.test(s))return noBreakRuns0(s);const f=D.createDocumentFragment();let pos=0;
+ for(const m of s.matchAll(LANG_RUN)){if(/^[\u0370-\u03FF]$/.test(m[0])&&!/[\u1F00-\u1FFF]/.test(m[0])&&/[A-Za-z]/.test(s[m.index-1]||'')){continue}
+  if(m.index>pos)f.appendChild(noBreakRuns0(s.slice(pos,m.index)));const heb=/[\u0591-\u05F4\uFB1D-\uFB4F]/.test(m[0]);const sp=D.createElement('span');sp.className=(heb?'ed-heb':'ed-grc')+' ed-auto';sp.textContent=m[0];if(heb){sp.dir='rtl';sp.lang='he'}else sp.lang='grc';f.appendChild(sp);pos=m.index+m[0].length}
+ if(pos<s.length)f.appendChild(noBreakRuns0(s.slice(pos)));return f}
+function noBreakRuns(s){return langRuns(s)}
+function noBreakRuns0(s){const D=root.document;if(!/\d|\u00B7/.test(s))return D.createTextNode(s);const f=D.createDocumentFragment();let pos=0;for(const m of s.matchAll(NOBR2)){if(m.index>pos)f.appendChild(D.createTextNode(s.slice(pos,m.index)));const sp=D.createElement('span');sp.className='ed-nobr';sp.textContent=m[0];f.appendChild(sp);pos=m.index+m[0].length}if(pos<s.length)f.appendChild(D.createTextNode(s.slice(pos)));return f}
 const tlen=tokens=>tokens.reduce((s,t)=>s+(t.t==='fn'?0:t.s.length),0);
 /* cut a token list after k characters (footnote markers stay with the text before them) */
 function cutTokens(tokens,k){const a=[],b=[];let n=0;
@@ -68,7 +77,7 @@ function createRenderer(doc,opts={}){
  const PXMM=probe.getBoundingClientRect().width/100||96/25.4;probe.remove();
  const hOf=node=>{meas.appendChild(node);const cs=root.getComputedStyle(node);const r=(node.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0))/PXMM;node.remove();return r};
  let LIVE=null;const ctxBase=()=>LIVE||({noteNo:id=>num.map[id]?.n??null,seenRef:new Set(),noRefIds:true});
- const titles={};let curChapter=null;
+ const titles={};let curChapter=null;const DUP=new Set(M.duplicateHeadingIds?M.duplicateHeadingIds(doc):[]);
  /* text-like unit factory: wrapper(cls) + optional label (head only) + inline tokens (+ optional trailer on the last piece) */
  function textUnit(b,{cls,tokens,label,trailer,tag='p',dir,keepTogetherFrac=0,first=true,anchor=true,id,extra}){const chId=curChapter;
   const build=(tok,{isFirst,isLast,cont})=>{const w=el(tag==='p'?'p':'div',cls+(cont?' ed-cont':'')+(isLast?'':' ed-split-head'));if(dir){w.dir=dir}
@@ -80,13 +89,16 @@ function createRenderer(doc,opts={}){
     render:()=>{const n=build(tok,{isFirst,isLast:u.isLast!==false,cont});if(isFirst&&anchor)n.id='blk-'+b.id;return n}};
    if(keepTogetherFrac&&h<=ch*keepTogetherFrac)u.keepTogether=true;
    u.split=(maxH,o={})=>{const bp=breakPoints(tok);if(!bp.length)return null;const lh=lineH(cls,dir);
+    /* box padding, borders and labels are not text lines: subtract them before counting lines (boxes such as code
+       blocks and callouts were over-counted, so a 1-line piece could pass the 2-line rule) */
+    const chrome=isTail=>{const key=cls+'|'+(dir||'')+'|'+(isTail?'t':(isFirst?'f':'h'))+(cont?'c':'');if(chromeCache[key]==null){const one=[{t:'text',s:'가',b:false,i:false}];chromeCache[key]=Math.max(0,hOf(build(one,isTail?{isFirst:false,isLast:true,cont:true}:{isFirst,isLast:false,cont}))-lh)}return chromeCache[key]};
     const fits=i=>{const [a]=cutTokens(tok,bp[i]);return hOf(build(a,{isFirst,isLast:false,cont}))<=maxH+.01};
     let lo=0,hi=bp.length-1,best=-1;while(lo<=hi){const m=(lo+hi)>>1;if(fits(m)){best=m;lo=m+1}else hi=m-1}
     if(best<0)return null;
     /* widows/orphans: at least 2 lines on each side unless forced */
     const minLines=o.force?1:2;
     for(let guard=0;best>=0&&guard<6;guard++){const [a,c]=cutTokens(tok,bp[best]);const ha=hOf(build(a,{isFirst,isLast:false,cont})),hc=hOf(build(c,{isFirst:false,isLast:true,cont:true}));
-     const la=Math.round(ha/lh),lc=Math.round(hc/lh);
+     const la=Math.max(1,Math.round((ha-chrome(false))/lh)),lc=Math.max(1,Math.round((hc-chrome(true))/lh));
      if(la<minLines)return null;
      if(lc>=minLines||o.force){const head=mk(a,isFirst,cont);head.isLast=false;head.h=ha;const tail=mk(c,false,true);return {head,tail}}
      /* move one line to the next page: find the break that leaves one line less */
@@ -95,7 +107,7 @@ function createRenderer(doc,opts={}){
    /* a block that cannot be split under the 2+2 line rule (fewer than 4 lines, or kept together) must move whole */
    u.minH=()=>{const lh=lineH(cls,dir);return (u.keepTogether||Math.round(h/lh)<4)?h:Math.min(h,lh*2+0.5)};return u};
   return mk(tokens,first,false)}
- const lhCache={};
+ const lhCache={},chromeCache={};
  function lineH(cls,dir){const key=cls+'|'+(dir||'');if(lhCache[key])return lhCache[key];const a=el('p',cls);if(dir)a.dir=dir;a.style.paddingTop='0';a.style.paddingBottom='0';a.style.marginBottom='0';a.style.borderWidth='0';a.textContent='가';const one=hOf(a);a.textContent='가\n가';a.style.whiteSpace='pre';const two=hOf(a);return lhCache[key]=Math.max(1,two-one)}
  const P=s=>M.parseInline(s||'');
  const wr=b=>doc.template?.id==='worbs-research'&&Object.hasOwn(M.WORBS_ROLES,b.worbsRole)?b.worbsRole:'body';
@@ -149,8 +161,16 @@ function createRenderer(doc,opts={}){
  function noteUnitFor(id,tok=P(noteText(id)),isFirst=true,cls='ed-note'){const node=noteNode(id,tok,cls,!isFirst,isFirst),h=hOf(node);
   const u={id,h,render:()=>noteNode(id,tok,cls,!isFirst,isFirst)};
   u.split=room=>{const bp=breakPoints(tok);let lo=0,hi=bp.length-1,best=-1;while(lo<=hi){const m=(lo+hi)>>1;if(hOf(noteNode(id,cutTokens(tok,bp[m])[0],cls,!isFirst,isFirst))<=room+.01){best=m;lo=m+1}else hi=m-1}
-   if(best<0)return null;const [a,c]=cutTokens(tok,bp[best]);if(!c.length)return null;const head=noteUnitFor(id,a,isFirst,cls),tail=noteUnitFor(id,c,false,cls);return {head,tail}};
+   if(best<0)return null;
+   /* footnotes keep at least 2 lines on each side of a page break: move a line to the next page when the tail
+      would be a single line; a note too short for 2+2 is not split (it moves whole to the continuation) */
+   const lh=lineH(cls),lines=t=>Math.max(1,Math.round((hOf(noteNode(id,t,cls,!isFirst,isFirst))-noteChrome(cls))/lh));
+   for(let guard=0;best>=0&&guard<6;guard++){const [a,c]=cutTokens(tok,bp[best]);if(!c.length)return null;const la=lines(a),lc=lines(c);if(la<2)return null;
+    if(lc>=2){const head=noteUnitFor(id,a,isFirst,cls),tail=noteUnitFor(id,c,false,cls);return {head,tail}}
+    const target=hOf(noteNode(id,a,cls,!isFirst,isFirst))-lh;let j=best-1;while(j>=0&&hOf(noteNode(id,cutTokens(tok,bp[j])[0],cls,!isFirst,isFirst))>target+.01)j--;best=j}
+   return null};
   return u}
+ const noteChromeCache={};const noteChrome=cls=>{if(noteChromeCache[cls]==null)noteChromeCache[cls]=Math.max(0,hOf(noteNode('__c',[{t:'text',s:'가',b:false,i:false}],cls,true,false))-lineH(cls));return noteChromeCache[cls]};
  const noteCache={};const noteUnit=id=>{if(!doc.footnotes[id])return null;return noteCache[id]||(noteCache[id]=noteUnitFor(id))};
  /* ---------- block → units ---------- */
  function sectionTitle(b,text){const n=el('div','ed-sectitle',text);return {id:b.id+'#t',blockId:b.id,kind:'section-title',h:hOf(n.cloneNode(true)),keepWithNext:true,chapterId:curChapter,refs:[],render:()=>{const x=n.cloneNode(true);x.id='blk-'+b.id;return x}}}
@@ -160,23 +180,30 @@ function createRenderer(doc,opts={}){
   switch(T){
    case 'cover':case 'title-page':{const n=el('div',T==='cover'?'ed-cover':'ed-titlepage');
     if(T==='cover'){const add=(c,v)=>{if(v){const x=el('div',c);renderTokens(P(v),ctxBase(),x);n.appendChild(x)}};add('ed-crange',b.range);add('ed-ctitle',b.title||doc.title);add('ed-csub',b.subtitle);const meta=[b.researcher,b.date].filter(Boolean);if(meta.length)add('ed-cmeta',meta.join('\n'));n.lastChild&&(n.lastChild.style.whiteSpace='pre-line')}
-    else{const x=el('div','ed-ttitle');renderTokens(P(b.title||doc.title),ctxBase(),x);n.appendChild(x);if(b.subtitle){const y=el('div','ed-csub');renderTokens(P(b.subtitle),ctxBase(),y);n.appendChild(y)}}
+    else{const x=el('div','ed-ttitle');renderTokens(P(b.title||doc.title),ctxBase(),x);n.appendChild(x);if(b.subtitle){const y=el('div','ed-csub');renderTokens(P(b.subtitle),ctxBase(),y);n.appendChild(y)}if(b.author){const y=el('div','ed-tauthor');renderTokens(P(b.author),ctxBase(),y);n.appendChild(y)}if(b.publisher){const y=el('div','ed-tpub');renderTokens(P(b.publisher),ctxBase(),y);n.appendChild(y)}}
     n.style.height=ch+'mm';const u=boxUnit(b,n,{breakBefore:'page',master:T==='cover'?'cover':'title',h:ch-0.02});u.fullPage=true;return [u]}
+   case 'half-title':case 'dedication':case 'part':{const n=el('div','ed-'+T);
+    if(T==='half-title'){const x=el('div','ed-httl');renderTokens(P(b.title||doc.title),ctxBase(),x);n.appendChild(x)}
+    else if(T==='dedication'){const x=el('div','ed-dedi');renderTokens(P(b.text||''),ctxBase(),x);x.style.whiteSpace='pre-line';n.appendChild(x)}
+    else{titles[b.id]=M.plain(P(b.title||''));if(b.label)n.appendChild(el('div','ed-partno',b.label));const t=el('div','ed-parttl');renderTokens(P(b.title||''),ctxBase(),t);n.appendChild(t);n.appendChild(el('div','ed-chrule'));if(b.summary){const sm=el('div','ed-partsum');renderTokens(P(b.summary),ctxBase(),sm);n.appendChild(sm)}}
+    n.style.height=ch+'mm';const u=boxUnit(b,n,{breakBefore:T==='part'?'chapter':'page',master:T==='part'?'chapter':'title',h:ch-0.02});u.fullPage=true;if(T==='part')u.kind='chapter';return [u]}
+   case 'about-author':{const out=[sectionTitle(b,b.title||'지은이 소개')];out[0].breakBefore='page';const nm=el('div','ed-author-name');renderTokens(P(b.name||''),ctxBase(),nm);if(b.name)out.push(boxUnit(b,nm,{keepWithNext:true}));
+    for(const para of String(b.text||'').split(/\n\s*\n/).filter(x=>x.trim()))out.push(textUnit({...b,id:b.id+'#'+out.length},{cls:'ed-para ed-author-bio',tokens:P(para.trim()),id:b.id+'#'+out.length}));return out}
    case 'colophon':{const n=el('div','ed-colophon');const line=(c,v)=>{if(v){const x=el('div',c);renderTokens(P(String(v)),ctxBase(),x);n.appendChild(x)}};
-    line('ed-coltitle',b.title||doc.title);line('ed-colsub',b.subtitle);const rows=[['지은이',b.author],['펴낸이',b.publisher],['펴낸곳',b.imprint],['초판',b.edition],['ISBN',b.isbn],['연락처',b.contact]].filter(r=>r[1]);
+    line('ed-coltitle',b.title||doc.title);line('ed-colsub',b.subtitle);const rows=[['시리즈',b.series],['지은이',b.author],['펴낸곳',b.publisher],['등록·주소',b.imprint],['발행',b.edition],['ISBN',b.isbn],['정가',b.price],['연락처',b.contact]].filter(r=>r[1]);
     if(rows.length){const t=el('div','ed-colrows');for(const [a,v] of rows){const r=el('div','ed-colrow');r.appendChild(el('span','ed-colkey',a));const vv=el('span','ed-colval');renderTokens(P(String(v)),ctxBase(),vv);r.appendChild(vv);t.appendChild(r)}n.appendChild(t)}
     line('ed-colnote',b.note);line('ed-colcopy',b.copyright);
     n.style.height=ch+'mm';const u=boxUnit(b,n,{breakBefore:'page',master:'title',h:ch-0.02});u.fullPage=true;return [u]}
-   case 'chapter':{curChapter=b.id;titles[b.id]=M.plain(P(b.title));const n=el('div','ed-chapter');if(b.number)n.appendChild(el('div','ed-chno',b.numberLabel||('Chapter '+b.number)));const t=el('div','ed-chtitle');renderTokens(P(b.title),ctxBase(),t);n.appendChild(t);n.appendChild(el('div','ed-chrule'));if(b.summary){const s=el('div','ed-chsum');renderTokens(P(b.summary),ctxBase(),s);n.appendChild(s)}
+   case 'chapter':{curChapter=b.id;titles[b.id]=M.plain(P(b.title));const n=el('div','ed-chapter'+(b.compact?' ed-compact':''));if(b.number){const lab=b.numberLabel||('Chapter '+b.number);n.appendChild(el('div','ed-chno'+(/[가-힣]/.test(lab)?' ed-chno-ko':''),lab))}const t=el('div','ed-chtitle');renderTokens(P(b.title),ctxBase(),t);n.appendChild(t);n.appendChild(el('div','ed-chrule'));if(b.summary){const s=el('div','ed-chsum');renderTokens(P(b.summary),ctxBase(),s);n.appendChild(s)}
     return [boxUnit(b,n,{breakBefore:b.breakBefore===false?null:'chapter',master:'chapter',keepWithNext:true,chapterId:b.id})]}
    case 'toc':{const ents=M.tocEntries(doc),pageOf=env.prev||{};const disp=p=>p==null?'—':String(p+(doc.numbering?.pageStart||1)-1);
     const rows=ents.map(e=>{const r=el('div','ed-toc-row l'+e.level);const a=el('a',null,e.text);a.href='#blk-'+e.id;a.style.color='inherit';a.style.textDecoration='none';r.appendChild(a);r.appendChild(el('span','ed-dots'));r.appendChild(el('span','ed-tocno',disp(pageOf[e.id])));return r});
     const out=[sectionTitle(b,b.title||'차례')];out[0].breakBefore=b.breakBefore===false?null:'page';out[0].master='toc';
-    rows.forEach((r,i)=>out.push({id:b.id+'#'+i,blockId:b.id+'#'+i,kind:'toc-row',h:hOf(r.cloneNode(true)),chapterId:curChapter,refs:[],render:()=>r.cloneNode(true)}));return out}
-   case 'h1':case 'h2':case 'h3':case 'numbered-heading':{const cls=(T==='numbered-heading'?'ed-h'+(b.level||2):'ed-'+T)+roleCls(b)+(b.entryTitle?' ed-entry-title':'');const u=textUnit(b,{cls,tokens:P(b.text),label:headingLabel(b),tag:'div'});u.keepWithNext=true;u.keepTogether=true;if(wr(b)==='language')u.chainKeep=true;if(b.breakBefore)u.breakBefore='page';return [u]}
+    rows.forEach((r,i)=>out.push({id:b.id+'#'+i,blockId:b.id+'#'+i,kind:'toc-row',h:hOf(r.cloneNode(true)),chapterId:curChapter,refs:[],render:()=>r.cloneNode(true)}));if(b.breakAfter!==false)out.push({id:b.id+'#end',blockId:b.id,kind:'pagebreak',h:0,refs:[],chapterId:curChapter,render:()=>el('span')});/* 차례 다음 본문은 새 쪽에서 */return out}
+   case 'h1':case 'h2':case 'h3':case 'numbered-heading':{if(DUP.has(b.id)){warnings.push({code:'DUP_HEADING_HIDDEN',id:b.id});return []}const cls=(T==='numbered-heading'?'ed-h'+(b.level||2):'ed-'+T)+roleCls(b)+(b.entryTitle?' ed-entry-title':'');const u=textUnit(b,{cls,tokens:P(b.text),label:headingLabel(b),tag:'div'});u.keepWithNext=true;u.keepTogether=true;u.chainKeep=true;/* 제목 연속(장→절→소제목)도 다음 본문과 함께 넘긴다 */if(b.breakBefore)u.breakBefore='page';return [u]}
    case 'para':{const u=textUnit(b,{cls:'ed-para'+roleCls(b),tokens:wr(b)==='sources'?sourceTokens(b.text):P(b.text)});if(wr(b)==='language'&&u.h<ch*.12)u.keepWithNext=true;return [u]}
    case 'emphasis':return [textUnit(b,{cls:'ed-emphasis',tokens:P(b.text)})];
-   case 'quote':return [textUnit(b,{cls:'ed-quote',tokens:P(b.text),tag:'div',keepTogetherFrac:.3})];
+   case 'quote':return [textUnit(b,{cls:'ed-quote'+(b.pre?' ed-pre':''),tokens:P(b.text),tag:'div',keepTogetherFrac:.3})];
    case 'scripture':return [textUnit(b,{cls:'ed-scripture',tokens:P(b.text),tag:'div',keepTogetherFrac:.35,trailer:b.reference?()=>{const r=el('span','ed-ref');renderTokens(P(b.reference),ctxBase(),r);return r}:null})];
    case 'hebrew':{const u=textUnit(b,{cls:'ed-hebrew',tokens:[{t:'text',s:b.text||'',b:false,i:false}],tag:'div',dir:'rtl',keepTogetherFrac:.25});const r0=u.render;u.render=()=>{const n=r0();n.lang='he';return n};return [u]}
    case 'greek':{const u=textUnit(b,{cls:'ed-greek',tokens:P(b.text),tag:'div',keepTogetherFrac:.25});const r0=u.render;u.render=()=>{const n=r0();n.lang='grc';return n};return [u]}
@@ -197,10 +224,10 @@ function createRenderer(doc,opts={}){
     return [boxUnit(b,n,{scalable:true})]}
    case 'timeline':{const out=[];if(b.title){const t=el('div','ed-diagram ed-timeline');const tt=el('div','ed-dtitle');renderTokens(P(b.title),ctxBase(),tt);t.appendChild(tt);const u=boxUnit(b,t,{keepWithNext:true});out.push(u)}
     (b.nodes||[]).forEach((nd,i)=>{const r=el('div','ed-timeline');const g=el('div','ed-tl');const d=el('b');renderTokens(P(nd.label),ctxBase(),d);g.appendChild(d);const s=el('span');renderTokens(P(nd.text),ctxBase(),s);g.appendChild(s);r.appendChild(g);const u=boxUnit({...b,id:b.id+'#'+i,__refs:[...M.refsIn(nd.label||''),...M.refsIn(nd.text||'')]},r);u.blockId=i||b.title?b.id+'#'+i:b.id;out.push(u)});return out}
-   case 'figure':{const n=el('figure','ed-figure');if(b.src&&/^(data:image\/(png|jpeg|webp|gif|svg\+xml);|blob:|assets\/|\.\/|https:\/\/)/i.test(b.src)){const img=el('img');img.src=b.src;img.alt=b.alt||'';if(b.widthMm)img.style.width=Math.min(cw,b.widthMm)+'mm';n.appendChild(img)}else{const ph=el('div','ed-node','그림 자리 (이미지 없음)');ph.style.height='30mm';n.appendChild(ph)}
+   case 'figure':{const n=el('figure','ed-figure');if(b.src&&/^(data:image\/(png|jpeg|webp|gif|svg\+xml);|blob:|assets\/|\.\/|https:\/\/)/i.test(b.src)){const img=el('img');img.src=b.src;img.alt=b.alt||'';/* 크기를 미리 알려 큰 그림이 늦게 풀려도 측정이 어긋나지 않게 */{const nw=opts.natural&&opts.natural[b.src],nh=opts.naturalH&&opts.naturalH[b.src];if(nw&&nh){img.width=nw;img.height=nh;img.style.aspectRatio=nw+' / '+nh}}if(b.widthMm)img.style.width=Math.min(cw,b.widthMm)+'mm';n.appendChild(img)}else{const ph=el('div','ed-node','그림 자리 (이미지 없음)');ph.style.height='30mm';n.appendChild(ph)}
     if(b.caption){const c=el('figcaption','ed-caption');renderTokens(P(b.caption),ctxBase(),c);n.appendChild(c)}
     const nw=opts.natural&&opts.natural[b.src];if(nw){const wmm=Math.min(cw,b.widthMm||cw);const dpi=Math.round(nw/(wmm/25.4));warnings.push({code:dpi<150?'LOW_DPI':'DPI',id:b.id,dpi})}return [boxUnit(b,n,{scalable:true})]}
-   case 'divider':return [boxUnit(b,el('div','ed-divider','✦ ✦ ✦'),{keepTogether:true})];
+   case 'divider':{const dv=el('div','ed-divider');dv.setAttribute('role','separator');dv.setAttribute('aria-label','✦ ✦ ✦');for(let k=0;k<3;k++)dv.appendChild(el('span','ed-orn-d'));return [boxUnit(b,dv,{keepTogether:true})]}/* 글꼴에 없는 ✦ 대신 CSS 장식 */
    case 'pagebreak':return [{id:b.id,blockId:b.id,kind:'pagebreak',h:0,refs:[],chapterId:curChapter,render:()=>el('span')}];
    case 'endnotes':{const ids=env.endnoteIds(b);if(!ids.length)return [];return endnoteUnits(b,ids,b.title||'미주')}
    case 'bibliography':{const list=M.sortBib(doc.bibliography||[]);const out=[sectionTitle(b,b.title||'참고문헌')];out[0].master='references';
@@ -233,7 +260,7 @@ function createRenderer(doc,opts={}){
   if(chEnd)flushChapter(curChapter,'end');
   if(docEnd&&!hasExplicit&&num.order.length)units.push(...endnoteUnits({id:'en-doc',type:'endnotes'},num.order,'미주'));
   return units}
- function paginate(){const env={contentH:ch,notesMode:notesCfg==='footnote'?'footnote':'endnote',chapterRecto:doc.numbering?.chapterRecto!==false&&page.binding!=='simplex',noteUnit};
+ function paginate(){const bodyLH=lineH('ed-para');const env={runtMinH:bodyLH*3.2,runtTargetH:bodyLH*5.2,contentH:ch,notesMode:notesCfg==='footnote'?'footnote':'endnote',chapterRecto:doc.numbering?.chapterRecto!==false&&page.binding!=='simplex',noteUnit};
   const res=L.paginateStable(prev=>build(prev).map(u=>({...u})),env,4);res.warnings.push(...warnings);
   for(const id of num.missing)res.warnings.push({code:'MISSING_FOOTNOTE',id});for(const id of num.unused)res.warnings.push({code:'UNUSED_FOOTNOTE',id});return res}
  /* ---------- page DOM ---------- */
@@ -271,9 +298,9 @@ async function render(doc,host,opts={}){const t0=(root.performance||Date).now();
  let fontEvents=0;const onFont=()=>{fontEvents++};try{root.document.fonts.addEventListener('loadingdone',onFont)}catch(e){}
  const outClass=(opts.outputStyle&&opts.outputStyle!=='original'?'ed-out-'+(opts.outputStyle==='grayscale'?'grayscale':'ink'):'')+(doc.output?.gold===false?' ed-no-gold':'')+(doc.typography?.lineBreak==='word'?'':' ed-break-syllable');/* 확정 2026-12-22: 글자 단위가 기본, 명시적 'word'(어절)는 유지 */
  /* wait for images so measurement is exact */
- const natural={};const imgs=(doc.blocks||[]).filter(b=>b.type==='figure'&&b.src).map(b=>new Promise(r=>{const i=new Image();i.onload=()=>{natural[b.src]=i.naturalWidth;r()};i.onerror=()=>r();i.src=b.src}));await Promise.all(imgs);
+ const natural={},naturalH={};const imgs=(doc.blocks||[]).filter(b=>b.type==='figure'&&b.src).map(b=>new Promise(r=>{const i=new Image();i.onload=async()=>{natural[b.src]=i.naturalWidth;naturalH[b.src]=i.naturalHeight;try{await i.decode()}catch(e){}r()};i.onerror=()=>r();i.src=b.src}));await Promise.all(imgs);
  let R,res,els,attempt=0;
- for(;attempt<3;attempt++){const before=fontEvents;R=createRenderer(doc,{host:opts.measureHost||root.document.body,outClass,natural});try{res=R.paginate();els=R.pageEls(res)}finally{R.destroy()}
+ for(;attempt<3;attempt++){const before=fontEvents;R=createRenderer(doc,{host:opts.measureHost||root.document.body,outClass,natural,naturalH});try{res=R.paginate();els=R.pageEls(res)}finally{R.destroy()}
   if(host){host.textContent='';for(const e of els)host.appendChild(e)}
   try{await root.document.fonts.ready}catch(e){}if(fontEvents===before)break}
  try{root.document.fonts.removeEventListener('loadingdone',onFont)}catch(e){}

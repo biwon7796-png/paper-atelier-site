@@ -8,7 +8,7 @@ function settings(lineHeight,tracking,fit){return {lineHeight:number(lineHeight,
 function apply(q,o){if(!supported.has(q.type))return false;q.textLineHeight=o.lineHeight;q.tracking=o.tracking;q.fitNoteLines=!!o.fit&&ruled(q);return true}
 function layout(q,p){
  const spacing=number(q.spacing??p.spacing,7,2,25);
- const requestedFont=number(q.font,3.5,1.5,20),fit=q.fitNoteLines===true&&ruled(q);
+ const requestedFont=number(q.font,3.5,1.5,40),fit=q.fitNoteLines===true&&ruled(q);
  const font=fit?Math.min(requestedFont,spacing*.8):requestedFont;
  const exact=q.textLineHeight!=null;
  const lineHeight=fit?spacing:exact?number(q.textLineHeight,5.5,2,25):font*number(q.leading,1.55,1,2.5);
