@@ -2962,6 +2962,426 @@
       "file": "illustration/pa-place-30187305-c19c835d.webp",
       "approvedBy": "캡틴",
       "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-459a7f7711-b8fd35a2",
+      "name": "밀퍼드 사운드 폭포",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 1654,
+      "height": 2480,
+      "bytes": 602730,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · owen-roth-_1TesrWR0M8",
+        "author": "Owen Roth",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 fcac485f1439305a24d1a2a32fe671549a323563409a548b54aa682ad176d08f"
+      },
+      "sha256": "b8fd35a2753066a93b0f59178587b6161f9ba273afb3eef956975e55e1cdc9a5",
+      "file": "illustration/pa-photo-459a7f7711-b8fd35a2.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-2a06388f25-4bea6223",
+      "name": "위에서 본 파도와 모래",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 1653,
+      "height": 2480,
+      "bytes": 728204,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · polina-kuzovkova-tu0sNnvcAYQ",
+        "author": "Polina Kuzovkova",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 689e03d38b92a92a0c45d14a14e75373f3a8a51418e68ba68e5b75898305af9a"
+      },
+      "sha256": "4bea62231fd62920332e9324c3608c024586fd54682d0ca3ee935ecd600c6743",
+      "file": "illustration/pa-photo-2a06388f25-4bea6223.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-23d2185637-d730cac6",
+      "name": "저녁 산과 계곡의 강",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1395,
+      "bytes": 561458,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · rama-krushna-behera-yRUh6JWDcuI",
+        "author": "Rama Krushna Behera",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 0df4a61e093e6c68e40245ab9494d71b7c67a9141b5e78aa2c565827250d805a"
+      },
+      "sha256": "d730cac62020f95a615b4be7bb371a4aa3946e6c130618545ada052fa8c20c0c",
+      "file": "illustration/pa-photo-23d2185637-d730cac6.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-efca65cdff-33dab596",
+      "name": "흑백 바닷가",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 1860,
+      "height": 2480,
+      "bytes": 263732,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · ramya-palakurthy-JleGZc6n_lo",
+        "author": "Ramya Palakurthy",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 af59c17c7650869bab4457946af0f164ec98e867cc269a67c50952ae06ddebfb"
+      },
+      "sha256": "33dab5969e4056d672b2f4e7fdb3834dfc43611da13fd56f839b448f24a2cd7e",
+      "file": "illustration/pa-photo-efca65cdff-33dab596.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-c1b19b8497-83cb2ecd",
+      "name": "고다포스 폭포",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1653,
+      "bytes": 326876,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · richard-dorran-e56x9U4SaJs",
+        "author": "Richard Dorran",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 bcd4bdaaef4bf67cd70482fa0a981233df64054af601c1d04174b89466236db6"
+      },
+      "sha256": "83cb2ecd8b5e2c2ee225598649a2c1f39e149930e3a379f6f1ab4178cd0d7ae3",
+      "file": "illustration/pa-photo-c1b19b8497-83cb2ecd.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-43ed867a35-e15cf46f",
+      "name": "노을 아래 셀랴란즈포스 폭포",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1500,
+      "bytes": 477002,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · robert-lukeman-zNN6ubHmruI",
+        "author": "Robert Lukeman",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 38430da39b1b9ad034077f93704236b57b03498bc5ffc5fa299abe2e55745553"
+      },
+      "sha256": "e15cf46fea2732741843a6e5261efedc5ab42aeef3add650fa9d6dd71c2ab325",
+      "file": "illustration/pa-photo-43ed867a35-e15cf46f.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-9184c95fc4-ca6d8c9a",
+      "name": "초록 산과 흐르는 강",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1653,
+      "bytes": 713150,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · roma-r-f9qtLeroLNQ",
+        "author": "Roma R",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 054bfed123d4bd787631535aa635ed5d2af49c09a07641b473369d9c61b19fa9"
+      },
+      "sha256": "ca6d8c9a4468593955da8adf305a3d295634401a84fc55353bdae9fa95bd99fd",
+      "file": "illustration/pa-photo-9184c95fc4-ca6d8c9a.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-1834473426-6a865440",
+      "name": "노을 해변의 파도",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1649,
+      "bytes": 248134,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · sean-oulashin-KMn4VEeEPR8",
+        "author": "Sean Oulashin",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 90c24b8f8fb8975520bdd2a5434b7607127ed6b26e990cfb5a486db34b107f58"
+      },
+      "sha256": "6a8654403e946d2788e2a57f7a3b65d90cc4790d60270f567a2266564df0c31a",
+      "file": "illustration/pa-photo-1834473426-6a865440.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-64fdfd5746-9d40cd93",
+      "name": "도빌 해변 구조대 망루",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 1644,
+      "height": 2480,
+      "bytes": 577914,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · sebastien-lavalaye-fnXQb_bN6F4",
+        "author": "Sébastien Lavalaye",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 cdd26e5088ee1bc5cc2c6830c06f3f87b1580c7922bdb8653e2978c32ec316b8"
+      },
+      "sha256": "9d40cd9357a068366d673ed885e2f8fbd230deb0e4f194608610e1c2094c4ccf",
+      "file": "illustration/pa-photo-64fdfd5746-9d40cd93.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-ad75a48b57-60b98842",
+      "name": "위에서 본 푸른 바다",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 1393,
+      "height": 2480,
+      "bytes": 312222,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · shifaaz-shamoon-okVXy9tG3KY",
+        "author": "Shifaaz Shamoon",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 914131797dda415acf3d60de5e70f3ac1a1f4611ac1d12dff12feb3a5d8b94c2"
+      },
+      "sha256": "60b98842020c8b2a9cfadaa2038e83d488b970a383a00aa0dca7455c4be11301",
+      "file": "illustration/pa-photo-ad75a48b57-60b98842.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-1a68a05a65-ede750e5",
+      "name": "강이 흐르는 초원 풍경화 (스미소니언)",
+      "category": "illustration",
+      "collection": "명화 · 풍경",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1606,
+      "bytes": 879328,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · smithsonian-N6kiBWPai8g",
+        "author": "Smithsonian",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 f09263870327ff6278b899d0d692e52d8af20eb07ca9a837330041ef9020c104"
+      },
+      "sha256": "ede750e57b2abde4f5ea37bdb8384c4ccc1cb18db215f04cad42040adc700637",
+      "file": "illustration/pa-photo-1a68a05a65-ede750e5.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-8bd19dc57f-21d91fbe",
+      "name": "모래 물결 무늬",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1653,
+      "bytes": 304706,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · sumner-mahaffey-7Y0NshQLohk",
+        "author": "Sumner Mahaffey",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 4bc4fc8ee24c31a50b65680d1c194221496d5ffaf0334b89763059d1c763d6ba"
+      },
+      "sha256": "21d91fbed78713d25175bcec9879cd01ad15710ed1ae42566b24081c678f05a3",
+      "file": "illustration/pa-photo-8bd19dc57f-21d91fbe.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-94f6791fe6-e897f1e2",
+      "name": "가을 늪지 풍경화 (메트로폴리탄)",
+      "category": "illustration",
+      "collection": "명화 · 풍경",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1466,
+      "bytes": 994528,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · the-metropolitan-museum-of-art-JpmQavCUfUk",
+        "author": "The Metropolitan Museum of Art",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 d7f30fa9885fef035cac4c3d967e6e530e489a9f7c40c696afc49244bc703a74"
+      },
+      "sha256": "e897f1e2a21effef5e308ee527d6417e5dc8a9564e952c69282d361fcd66ab58",
+      "file": "illustration/pa-photo-94f6791fe6-e897f1e2.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-21a0258f9c-6f7c78a1",
+      "name": "분홍빛 하늘의 바다 물결",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1643,
+      "bytes": 558404,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · treasure-scott-tNP6wf7OSXg",
+        "author": "Treasure Scott",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 7e4eb8fab73efdbda57505756ef0d03c915117e20ac7a235f50e8ca8c87deefd"
+      },
+      "sha256": "6f7c78a1d6f0cc3c72baa728f4c908b3dc68a9fe96e56a27661d3af647ee03af",
+      "file": "illustration/pa-photo-21a0258f9c-6f7c78a1.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-1f03d9aa00-d2c8b961",
+      "name": "분홍빛 바다와 패들보드",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1860,
+      "bytes": 265736,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · tyler-lastovich-1755wsQzce8",
+        "author": "Tyler Lastovich",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 d42082c59f5f3c0a40facb01c912eb94c0ed73bf10abd7b65fac9f5321f96337"
+      },
+      "sha256": "d2c8b96194b754fbb891b19f2a7e5019ea5374790b3e9957de783a285b25cee0",
+      "file": "illustration/pa-photo-1f03d9aa00-d2c8b961.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-54d124f230-8b676847",
+      "name": "하늘로 뻗은 야자수",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 1653,
+      "height": 2480,
+      "bytes": 321136,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · wil-stewart-K_TbABnVzHo",
+        "author": "Wil Stewart",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 225861984c15c8d7c6c1e201d983c7c95dece77253b9efa34155764f6b0a5029"
+      },
+      "sha256": "8b67684794497b203e0a54c9a73c878d666f8b5a9ed100860dacc30e46793b86",
+      "file": "illustration/pa-photo-54d124f230-8b676847.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-21df7f6297-a63f7c70",
+      "name": "청록 하늘의 콜로세움",
+      "category": "illustration",
+      "collection": "세계 명소",
+      "mime": "image/webp",
+      "width": 1395,
+      "height": 2480,
+      "bytes": 461126,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/29311263/",
+        "author": "Chiara Minutolo",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 bc765bda2603cd8de2fc62c8ae09a3d592d3335252871c77678fb0b0cbd42ca4"
+      },
+      "sha256": "a63f7c7045cb84187838a1a9b9b64ce13f99e22ed35a169b8ead90dc6ef3c4b5",
+      "file": "illustration/pa-photo-21df7f6297-a63f7c70.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-3f30543c80-0a617900",
+      "name": "리우 예수상과 해안",
+      "category": "illustration",
+      "collection": "세계 명소",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1860,
+      "bytes": 504978,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/13911606/",
+        "author": "Luan Gonçalves",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 00a74f8e220cb88264b047c4021d936c8508aa3169745a33177f5313822df5bb"
+      },
+      "sha256": "0a6179007b2e1035ed91292d13e51e5236fd7141053b3ed2d553a295ca0ce878",
+      "file": "illustration/pa-photo-3f30543c80-0a617900.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-e32e23d75a-2eeebd44",
+      "name": "비행운 아래 콜로세움",
+      "category": "illustration",
+      "collection": "세계 명소",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1653,
+      "bytes": 247482,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/13092368/",
+        "author": "Image Hunter",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 c2c2b329d80e4aa3b106fa111c2a718405e2206461caa64f8926245c8c253d44"
+      },
+      "sha256": "2eeebd446a3e0949e904e8c161eff2416994722c42e30389e9ee0fd71d7e917b",
+      "file": "illustration/pa-photo-e32e23d75a-2eeebd44.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-aedd96de04-02386376",
+      "name": "잔잔한 해변 파도",
+      "category": "illustration",
+      "collection": "자연 · 물과 바다",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1653,
+      "bytes": 534974,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · ngoc-nguyen-phuong-Kya0LrKRCWI",
+        "author": "Ngoc Nguyen Phuong",
+        "note": "캡틴 제공 Unsplash 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 판매 금지. 원본 SHA-256 51f11bc4c60afcdd0b771e2dc0298e55867b43218b84a4706b6a99a0d9b090a6"
+      },
+      "sha256": "023863768856e299e9bc2b2b1c9c55d4070372bdc5bf0bc461525fb0c4692943",
+      "file": "illustration/pa-photo-aedd96de04-02386376.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
     }
   ]
 }
