@@ -1345,6 +1345,90 @@
       "file": "paper/pa-cpt-028-c5e31a37.webp",
       "approvedBy": "캡틴",
       "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-001-c174a7cf",
+      "name": "노을 거리를 걷는 연인",
+      "category": "illustration",
+      "collection": "감성 사진",
+      "mime": "image/webp",
+      "width": 1653,
+      "height": 2480,
+      "bytes": 180394,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · Raúl Juárez (raulkingr) · https://www.pexels.com/photo/1695917/",
+        "author": "Raúl Juárez",
+        "note": "캡틴 제공 무료 사진. Pexels/Unsplash 라이선스: 상업적 사용 가능·출처 표기 선택. 단, 사진을 변형 없이 그대로 인쇄물·상품으로 판매하는 것과 인물을 부정적으로 묘사하는 것은 금지. 인물 사진은 모델 동의가 보장되지 않음. 원본 SHA-256 fd0ec47a4dcba0df3b84b8378d938a913a11d952a278f824fea2a8c9be63bd4f"
+      },
+      "sha256": "c174a7cf022bf4f52fc63c5a0549c430c61d9d099c279fe65b094c4f9f797589",
+      "file": "illustration/pa-photo-001-c174a7cf.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-002-b754fc65",
+      "name": "노을 해변을 걷는 연인",
+      "category": "illustration",
+      "collection": "감성 사진",
+      "mime": "image/webp",
+      "width": 1653,
+      "height": 2480,
+      "bytes": 172572,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · Carlos Diego Schmidt · https://www.pexels.com/photo/14526628/",
+        "author": "Carlos Diego Schmidt",
+        "note": "캡틴 제공 무료 사진. Pexels/Unsplash 라이선스: 상업적 사용 가능·출처 표기 선택. 단, 사진을 변형 없이 그대로 인쇄물·상품으로 판매하는 것과 인물을 부정적으로 묘사하는 것은 금지. 인물 사진은 모델 동의가 보장되지 않음. 원본 SHA-256 b83eedc066364db5e52a05a108bd59fc0fcef2e495094301c2bfd60372c7526a"
+      },
+      "sha256": "b754fc65b16c31ad52f20d4a2cf140ba6dd7650593aceeaf9f9a16eb079825b8",
+      "file": "illustration/pa-photo-002-b754fc65.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-003-17b329a2",
+      "name": "보리밭 노을 속 연인",
+      "category": "illustration",
+      "collection": "감성 사진",
+      "mime": "image/webp",
+      "width": 1653,
+      "height": 2480,
+      "bytes": 529580,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · Maks Gelatin (maksgelatin) · https://www.pexels.com/photo/4883695/",
+        "author": "Maks Gelatin",
+        "note": "캡틴 제공 무료 사진. Pexels/Unsplash 라이선스: 상업적 사용 가능·출처 표기 선택. 단, 사진을 변형 없이 그대로 인쇄물·상품으로 판매하는 것과 인물을 부정적으로 묘사하는 것은 금지. 인물 사진은 모델 동의가 보장되지 않음. 원본 SHA-256 d178968aca4ab83f8ba27cc01ff3d4e999db6a13132f4418e1693aa1097e973b"
+      },
+      "sha256": "17b329a27fc13ddab5a0be2856512cafc57c12aea021169c1bdfd52b849a04c7",
+      "file": "illustration/pa-photo-003-17b329a2.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-photo-004-bc67b1e0",
+      "name": "황금빛 파리 거리의 연인",
+      "category": "illustration",
+      "collection": "감성 사진",
+      "mime": "image/webp",
+      "width": 627,
+      "height": 1114,
+      "bytes": 76156,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Unsplash · https://images.unsplash.com/photo-1789163798604-908f101b1f82",
+        "author": "",
+        "note": "캡틴 제공 무료 사진. Pexels/Unsplash 라이선스: 상업적 사용 가능·출처 표기 선택. 단, 사진을 변형 없이 그대로 인쇄물·상품으로 판매하는 것과 인물을 부정적으로 묘사하는 것은 금지. 인물 사진은 모델 동의가 보장되지 않음. 원본 SHA-256 a536bea3a2539b38f5a491bb52fc115c96bff304c22395880232386007d8fe54"
+      },
+      "sha256": "bc67b1e01e2c89c9f3cb0c3051bea1eabb903046f1b643affe65f7545e9a5990",
+      "file": "illustration/pa-photo-004-bc67b1e0.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
     }
   ]
 }

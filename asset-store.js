@@ -6,7 +6,7 @@
 (function(root){
 'use strict';
 const CATEGORIES=Object.freeze([['seal','인장'],['border','테두리'],['corner','모서리 장식'],['paper','종이 텍스처'],['illustration','배경 삽화'],['ornament','문양'],['sticker','스티커·기타']].map(Object.freeze));
-const LICENSES=Object.freeze([['own','직접 제작'],['commissioned','의뢰 제작 (권리 양도·이용 허락 계약)'],['purchased','구매 라이선스'],['cc0','CC0 · 퍼블릭 도메인'],['cc-by','CC BY (출처 표기 필요)'],['ai-generated','AI 생성 (도구 약관 확인)'],['unknown','확인 필요']].map(Object.freeze));
+const LICENSES=Object.freeze([['own','직접 제작'],['commissioned','의뢰 제작 (권리 양도·이용 허락 계약)'],['purchased','구매 라이선스'],['cc0','CC0 · 퍼블릭 도메인'],['cc-by','CC BY (출처 표기 필요)'],['ai-generated','AI 생성 (도구 약관 확인)'],['free-stock','무료 사진 라이선스 (Pexels·Unsplash 등, 조건 확인)'],['unknown','확인 필요']].map(Object.freeze));
 const FORMATS=Object.freeze({'image/png':'png','image/webp':'webp','image/svg+xml':'svg','image/jpeg':'jpg'});
 const LIMITS=Object.freeze({raster:25*1024*1024,svg:2*1024*1024,maxSide:12000});
 const has=(list,v)=>list.some(x=>x[0]===v);
@@ -16,7 +16,7 @@ const idOK=v=>typeof v==='string'&&/^(lib|usr|jda)-[a-z0-9][a-z0-9-]{2,80}$/.tes
 const J=()=>root.NBJdalPackage||(typeof require==='function'?require('./jdal-package.js'):null);
 const sourceOf=id=>String(id).startsWith('usr-')?'user':String(id).startsWith('jda-')?'official':'builtin';
 const validTags=t=>t==null||Array.isArray(t)&&t.length<=20&&t.every(x=>typeof x==='string'&&x.trim()&&x.length<=30);
-function validLicense(l){return !!(l&&has(LICENSES,l.type)&&str(l.source||'',300)&&str(l.author||'',120)&&str(l.note||'',500)&&(l.type!=='cc-by'||String(l.author||'').trim()))}
+function validLicense(l){return !!(l&&has(LICENSES,l.type)&&str(l.source||'',300)&&str(l.author||'',120)&&str(l.note||'',500)&&(l.type!=='cc-by'||String(l.author||'').trim())&&(l.type!=='free-stock'||String(l.source||'').trim()))}
 function validMeta(m){
  return !!(m&&idOK(m.id)&&str(m.name,80)&&m.name.trim()&&has(CATEGORIES,m.category)&&str(m.collection||'',60)&&Object.hasOwn(FORMATS,m.mime)&&Number.isInteger(m.width)&&Number.isInteger(m.height)&&m.width>0&&m.height>0&&m.width<=LIMITS.maxSide&&m.height<=LIMITS.maxSide&&Number.isInteger(m.bytes)&&m.bytes>0
   &&['approved','pending'].includes(m.status)&&validLicense(m.license)&&(m.sha256==null||/^[0-9a-f]{64}$/.test(m.sha256))&&(m.file==null||/^[a-z0-9-]+\/[a-z0-9-]+\.(png|webp|svg|jpg)$/.test(m.file))&&(m.id.startsWith('lib-')?m.status==='approved'&&typeof m.file==='string':true)
