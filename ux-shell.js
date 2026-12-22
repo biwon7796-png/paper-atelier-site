@@ -76,7 +76,13 @@ function showHome(){
  closeMenu();if(typeof closeStudio==='function')closeStudio();
  if(!homeEl){homeEl=mk('section','ux-home');homeEl.id='uxHome';homeEl.setAttribute('aria-label','홈');document.body.append(homeEl)}
  homeEl.replaceChildren();const wrap=mk('div','ux-home-inner');
- const head=mk('div','ux-home-head');head.append(mk('p','ux-eyebrow','Paper Atelier'),mk('h1','','무엇을 만들까요?'),mk('p','ux-lead','목적을 고르면 필요한 것만 보여 드립니다. 모든 도구는 편집 화면의 「고급 설정 보기」에 그대로 있습니다.'));
+ const hero=mk('header','ux-hero');const brand=mk('div','ux-hero-brand');
+ const mark=mk('img','ux-hero-icon');mark.src='assets/icon-192.png?v=paper-atelier-1';mark.alt='';mark.width=56;mark.height=56;
+ const word=mk('h1','ux-wordmark','Paper Atelier');word.lang='en';
+ brand.append(mark,word,mk('p','ux-hero-ko','나만의 종이 공방'),mk('span','ux-hero-rule'),mk('p','ux-hero-tag','기록과 마음에 아름다움을 더하다'));
+ const fig=mk('figure','ux-hero-art');const art=mk('img');art.src='assets/paper-atelier-hero.jpg?v=paper-atelier-1';art.alt='코튼 노트와 금빛 펜, 밀랍 인장 봉투';art.width=632;art.height=630;art.decoding='async';fig.append(art);
+ hero.append(brand,fig);
+ const head=mk('div','ux-home-head');head.append(mk('h2','ux-home-q','무엇을 만들까요?'),mk('p','ux-lead','목적을 고르면 필요한 것만 보여 드립니다. 모든 도구는 편집 화면의 「고급 설정 보기」에 그대로 있습니다.'));
  const grid=mk('div','ux-purposes');
  const act={design:openDesignFlow,manuscript:openManuscriptFlow,library:()=>{hideHome();if(typeof libraryView==='function')libraryView()}};
  for(const p of [...M.PURPOSES,...purposes].filter(p=>p.available&&!['quick','editorial'].includes(p.id)))grid.append(card(p.title,p.desc,p.open||act[p.id],'purpose-'+p.id));
@@ -91,7 +97,7 @@ function showHome(){
  for(const [kind,id,name] of [['page','cornell','코넬노트'],['page','bible','성경 연구'],['page','sermon','설교 준비'],['page','reading','깊이 읽는 독서'],['page','weekly','위클리플래너'],['layout','letter-a5','편지지 A5'],['layout','card-a6-half','반 접는 카드'],['layout','envelope-c6','봉투 C6']])sl.append(button(name,()=>createFrom(kind,id,name),'ux-chip'));
  sug.append(sl);
  const foot=mk('label','ux-startpref');const cb=mk('input');cb.type='checkbox';cb.checked=pref().start==='home';cb.onchange=()=>setPref({start:cb.checked?'home':'editor'});foot.append(cb,mk('span','','시작할 때 홈 보기'));
- wrap.append(head,grid,cur,rec,sug,foot);homeEl.append(wrap);homeEl.hidden=false;document.body.classList.add('ux-home-open');
+ wrap.append(hero,head,grid,cur,rec,sug,foot);homeEl.append(wrap);homeEl.hidden=false;document.body.classList.add('ux-home-open');
 }
 function hideHome(){if(homeEl)homeEl.hidden=true;document.body.classList.remove('ux-home-open')}
 
