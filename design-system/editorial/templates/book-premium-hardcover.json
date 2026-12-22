@@ -1,0 +1,72 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-premium-hardcover",
+ "name": "프리미엄 양장",
+ "nameEn": "Premium Hardcover",
+ "collection": "premium-hardcover",
+ "purpose": "기념판·선집·양장 고전",
+ "review": "PENDING",
+ "reviewNote": "캡틴 디자인 검토 전 후보. 템플릿 목록(BOOKS)에 넣지 않는다.",
+ "coverDesign": "ph-cloth",
+ "page": {
+  "preset": "kb-crown",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "serif",
+  "headFont": "serif",
+  "size": 10.5,
+  "leading": 1.78,
+  "headScale": 1.05,
+  "indent": 1,
+  "gap": 4,
+  "align": "justify",
+  "opener": "classic",
+  "colors": {
+   "title": "#2F3A33",
+   "sub": "#5E6A5F",
+   "accent": "#8A6A2F",
+   "orn": "#C9A85C"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "footnotes": {},
+ "blocks": [
+  {
+   "type": "cover"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[장 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ]
+}

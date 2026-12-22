@@ -1,0 +1,72 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-spiritual-contemplation",
+ "name": "영성 묵상",
+ "nameEn": "Spiritual Contemplation",
+ "collection": "spiritual-contemplation",
+ "purpose": "관상 기도·영성 고전·묵상 에세이",
+ "review": "PENDING",
+ "reviewNote": "캡틴 디자인 검토 전 후보. 템플릿 목록(BOOKS)에 넣지 않는다.",
+ "coverDesign": "sp-light",
+ "page": {
+  "preset": "kb-46",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "batang",
+  "headFont": "batang",
+  "size": 10,
+  "leading": 1.92,
+  "headScale": 0.9,
+  "indent": 0,
+  "gap": 7,
+  "align": "left",
+  "opener": "low",
+  "colors": {
+   "title": "#3A3A48",
+   "sub": "#6F6C7C",
+   "accent": "#B88A5A",
+   "orn": "#D8C3A5"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "footnotes": {},
+ "blocks": [
+  {
+   "type": "cover"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[장 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ]
+}

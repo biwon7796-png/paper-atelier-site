@@ -1,0 +1,72 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-modern-christian",
+ "name": "모던 크리스천",
+ "nameEn": "Modern Christian",
+ "collection": "modern-christian",
+ "purpose": "신앙 교양·청년 신앙서·기독교 입문",
+ "review": "PENDING",
+ "reviewNote": "캡틴 디자인 검토 전 후보. 템플릿 목록(BOOKS)에 넣지 않는다.",
+ "coverDesign": "mc-symbol",
+ "page": {
+  "preset": "kb-kuk",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "dodum",
+  "headFont": "sans",
+  "size": 10,
+  "leading": 1.75,
+  "headScale": 1.05,
+  "indent": 0,
+  "gap": 6,
+  "align": "left",
+  "opener": "numeral",
+  "colors": {
+   "title": "#0E2A47",
+   "sub": "#45627F",
+   "accent": "#2B7CB8",
+   "orn": "#8EC5E8"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "footnotes": {},
+ "blocks": [
+  {
+   "type": "cover"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[장 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ]
+}

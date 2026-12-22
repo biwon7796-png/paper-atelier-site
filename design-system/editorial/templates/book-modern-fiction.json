@@ -1,0 +1,72 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-modern-fiction",
+ "name": "모던 픽션",
+ "nameEn": "Modern Fiction",
+ "collection": "modern-fiction",
+ "purpose": "장편소설·장르 소설·청소년 소설",
+ "review": "PENDING",
+ "reviewNote": "캡틴 디자인 검토 전 후보. 템플릿 목록(BOOKS)에 넣지 않는다.",
+ "coverDesign": "mf-shapes",
+ "page": {
+  "preset": "kb-46",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "serif",
+  "headFont": "sans",
+  "size": 10,
+  "leading": 1.75,
+  "headScale": 1,
+  "indent": 1,
+  "gap": 2,
+  "align": "justify",
+  "opener": "numeral",
+  "colors": {
+   "title": "#1B1B1B",
+   "sub": "#555555",
+   "accent": "#D9452B",
+   "orn": "#1F4E8C"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "footnotes": {},
+ "blocks": [
+  {
+   "type": "cover"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[장 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "id": "sample-spiritual-contemplation",
+ "template": "book-spiritual-contemplation",
+ "name": "고요 속의 기도 (영성 묵상 견본)",
+ "review": "PENDING",
+ "info": {
+  "title": "고요 속의 기도",
+  "subtitle": "침묵으로 드리는 아흐레의 묵상",
+  "author": "한빛나",
+  "publisher": "새벽숲",
+  "tagline": "말을 멈출 때 들리는 음성이 있다",
+  "blurb": "하루 한 번, 십 분의 침묵. 아흐레 동안 말씀 한 구절과 함께 고요 속에 머무는 연습.",
+  "authorBio": "한빛나 — 피정 안내자. 견본을 위한 가상의 저자다.",
+  "colophonNote": "이 책은 Paper Atelier 디자인 견본입니다. 제목·지은이·본문은 편집 디자인을 보여 주기 위해 새로 지은 것이며, 실제 출간물이나 실존 인물이 아닙니다.",
+  "copyright": "© 2026 한빛나 (견본)"
+ },
+ "blocks": [
+  {
+   "type": "half-title"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon",
+   "contact": ""
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "title": "여는 글"
+  },
+  {
+   "type": "para",
+   "text": "하루 한 번, 십 분의 침묵. 아흐레 동안 말씀 한 구절과 함께 고요 속에 머무는 연습."
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "numberLabel": "첫째 날",
+   "title": "멈춤"
+  },
+  {
+   "type": "scripture",
+   "text": "잠잠히 있어 내가 하나님 됨을 알라는 말씀 (필자가 풀어 씀)",
+   "reference": "시편 46:10"
+  },
+  {
+   "type": "para",
+   "text": "기도는 많은 말을 드리는 일이기 전에, 먼저 멈추는 일이다. 오늘은 아무것도 구하지 않고 십 분 동안 그분 앞에 앉아 있어 본다."
+  },
+  {
+   "type": "para",
+   "text": "생각이 떠오르면 밀어내지 않는다. 강물 위의 나뭇잎처럼 흘러가게 두고, 다시 숨으로 돌아온다."
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "numberLabel": "둘째 날",
+   "title": "들음"
+  },
+  {
+   "type": "scripture",
+   "text": "말씀하소서, 주의 종이 듣겠나이다 (필자가 풀어 씀)",
+   "reference": "사무엘상 3:10"
+  },
+  {
+   "type": "para",
+   "text": "듣는 기도는 대답을 서두르지 않는다. 오늘은 한 구절을 천천히 세 번 읽고, 마음에 머문 낱말 하나를 하루 종일 지니고 다닌다."
+  },
+  {
+   "type": "about-author",
+   "title": "지은이 소개"
+  }
+ ]
+}

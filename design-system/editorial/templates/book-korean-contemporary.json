@@ -1,0 +1,72 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-korean-contemporary",
+ "name": "현대 한국 문학",
+ "nameEn": "Korean Contemporary",
+ "collection": "korean-contemporary",
+ "purpose": "소설집·장편·현대 산문",
+ "review": "PENDING",
+ "reviewNote": "캡틴 디자인 검토 전 후보. 템플릿 목록(BOOKS)에 넣지 않는다.",
+ "coverDesign": "kc-field",
+ "page": {
+  "preset": "kb-46",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "serif",
+  "headFont": "serif",
+  "size": 10,
+  "leading": 1.8,
+  "headScale": 0.95,
+  "indent": 1,
+  "gap": 2,
+  "align": "justify",
+  "opener": "low",
+  "colors": {
+   "title": "#1E1E1E",
+   "sub": "#6B6B6B",
+   "accent": "#E2552E",
+   "orn": "#2E5BBA"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "footnotes": {},
+ "blocks": [
+  {
+   "type": "cover"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[장 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ]
+}

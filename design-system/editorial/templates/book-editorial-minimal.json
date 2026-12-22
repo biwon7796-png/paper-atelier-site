@@ -1,0 +1,72 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-editorial-minimal",
+ "name": "에디토리얼 미니멀",
+ "nameEn": "Editorial Minimal",
+ "collection": "editorial-minimal",
+ "purpose": "디자인·건축·예술 에세이",
+ "review": "PENDING",
+ "reviewNote": "캡틴 디자인 검토 전 후보. 템플릿 목록(BOOKS)에 넣지 않는다.",
+ "coverDesign": "em-grid",
+ "page": {
+  "preset": "kb-46",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "serif",
+  "headFont": "sans",
+  "size": 9.5,
+  "leading": 1.75,
+  "headScale": 0.9,
+  "indent": 0,
+  "gap": 5,
+  "align": "left",
+  "opener": "rule",
+  "colors": {
+   "title": "#111111",
+   "sub": "#666666",
+   "accent": "#0057B8",
+   "orn": "#BBBBBB"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "footnotes": {},
+ "blocks": [
+  {
+   "type": "cover"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[장 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ]
+}

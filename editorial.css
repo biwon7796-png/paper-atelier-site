@@ -284,3 +284,27 @@ body.edu-open{overflow:hidden}
 .ed-chapter.ed-compact{padding-top:6mm;padding-bottom:4mm}
 .edu-dlgbox>.edu-bookgrid{flex:none;max-height:none}
 .edu-cover-pv{overflow:hidden}
+/* PA-PUBLISHING-DESIGN-REFERENCE-DRIVEN-UPGRADE-01: chapter opener variants (bookStyle.opener). Pagination measures with the same class. */
+.ed-op-low .ed-chapter{padding-top:62mm;padding-bottom:12mm}
+.ed-op-low .ed-chapter .ed-chtitle{font-size:calc(17pt*var(--bs-hs,1)*var(--ed-k));line-height:calc(26pt*var(--bs-hs,1)*var(--ed-k));font-weight:500}
+.ed-op-low .ed-chapter .ed-chrule{width:8mm;border-top-width:.3mm}
+.ed-op-field .ed-chapter{background:var(--ed-field,#EDEAE3);color:var(--ed-fieldInk,var(--ed-title));padding:20mm 7mm 9mm;margin-top:6mm;margin-bottom:7mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ed-op-field .ed-chapter .ed-chtitle,.ed-op-field .ed-chapter .ed-chsum{color:var(--ed-fieldInk,var(--ed-title))}
+.ed-op-field .ed-chapter .ed-chno{color:var(--ed-fieldInk,var(--ed-accent));opacity:.85}
+.ed-op-field .ed-chapter .ed-chrule{border-top-color:var(--ed-fieldInk,var(--ed-orn))}
+.ed-op-numeral .ed-chapter{padding-top:22mm}
+.ed-op-numeral .ed-chapter .ed-chno{font-family:var(--bs-head-font,'Noto Sans KR'),sans-serif;font-size:calc(46pt*var(--ed-k));line-height:1;letter-spacing:-.02em;font-weight:700;color:var(--ed-accent);text-transform:none}
+.ed-op-numeral .ed-chapter .ed-chno.ed-chno-ko{font-size:calc(26pt*var(--ed-k));letter-spacing:0}
+.ed-op-numeral .ed-chapter .ed-chrule{width:100%;border-top-width:.25mm}
+.ed-op-rule .ed-chapter{padding-top:30mm;padding-left:6mm;border-left:1.6mm solid var(--ed-accent);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ed-op-rule .ed-chapter .ed-chrule{display:none}
+/* cover catalogue (PA-MANUSCRIPT-COVER-TEMPLATE-INTEGRATION-01) */
+.edu-cover-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.edu-cv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:300px;overflow:auto;padding:2px}
+.edu-cv-card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border:1px solid #d8d3ca;border-radius:6px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.edu-cv-card.sel{outline:2px solid #2454D6;border-color:#2454D6}
+.edu-cv-front{box-shadow:0 1px 4px rgba(0,0,0,.18);background:#fff}
+.edu-cv-name{font-size:12px;line-height:1.25;text-align:center}
+.edu-cv-group{font-size:11px;color:#777;text-align:center}
+.edu-cv-edit summary{cursor:pointer;font-weight:600;padding:4px 0}
+.edu-check{display:flex;align-items:center;gap:4px;font-size:14px}

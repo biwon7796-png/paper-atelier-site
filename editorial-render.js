@@ -71,7 +71,7 @@ function createRenderer(doc,opts={}){
  const D=root.document,page=doc.page,k=(M.bookStyleOf&&M.bookStyleOf(doc))?1:SCALE[page.preset]||Math.max(.85,Math.min(1.12,page.width/182));/* 전역 스타일이 있으면 pt 값을 그대로 쓴다 */
  const notesCfg=doc.numbering?.notes||'footnote',num=M.numberNotes(doc),warnings=[];
  const cw=page.width-page.margins.inner-page.margins.outer,ch=page.height-page.margins.top-page.margins.bottom;
- const BSV=M.bookStyleVars?M.bookStyleVars(doc,!/ed-out-/.test(opts.outClass||'')):null,applyBS=e=>{if(BSV){e.classList.add('ed-bs');for(const [a,v] of Object.entries(BSV))e.style.setProperty(a,v)}};
+ const BSV=M.bookStyleVars?M.bookStyleVars(doc,!/ed-out-/.test(opts.outClass||'')):null,OPN=(M.bookStyleOf&&M.bookStyleOf(doc)||{}).opener,applyBS=e=>{if(BSV){e.classList.add('ed-bs');if(OPN&&OPN!=='classic')e.classList.add('ed-op-'+OPN);for(const [a,v] of Object.entries(BSV))e.style.setProperty(a,v)}};
  const meas=el('div','ed-measure ed-flow '+(opts.outClass||''));meas.style.setProperty('--ed-k',k);applyBS(meas);meas.style.width=cw+'mm';(opts.host||D.body).appendChild(meas);
  const probe=el('div');probe.style.cssText='width:100mm;height:0;position:absolute';meas.appendChild(probe);
  const PXMM=probe.getBoundingClientRect().width/100||96/25.4;probe.remove();
@@ -271,7 +271,8 @@ function createRenderer(doc,opts={}){
    if(pg.chapterId)running=pg.chapterId;const units=pg.units;const firstMaster=pg.blank?'blank':units[0]?.master||pg.master||'body';
    const master=pg.blank?'blank':units.some(u=>u.fullPage)?(units[0].master||'cover'):pg.master==='chapter'||units[0]?.kind==='chapter'?'chapter':units.some(u=>u.master==='references')?'references':units.some(u=>u.master==='language')?'language':units[0]?.master==='toc'?'toc':'body';
    const p=el('section','ed-page ed-m-'+master+' '+(opts.outClass||''));p.style.setProperty('--ed-k',k);applyBS(p);p.style.width=page.width+'mm';p.style.height=page.height+'mm';p.dataset.page=no;p.dataset.master=master;
-   if(master==='cover'&&doc.output?.gold!==false)p.appendChild(el('div','ed-frame'));
+   const CD=master==='cover'&&doc.coverSpec&&doc.coverSpec.design&&doc.coverSpec.front!==false&&root.NBBookCover&&root.document;
+   if(master==='cover'&&!CD&&doc.output?.gold!==false)p.appendChild(el('div','ed-frame'));
    const c=el('div','ed-content');c.style.left=mg.left+'mm';c.style.top=mg.top+'mm';c.style.width=cw+'mm';c.style.height=ch+'mm';
    const flow=el('div','ed-flow');const nodes=units.map(u=>u.render(u));
    /* vertical justification: on pages that continue to the next page, spread the leftover space over block
@@ -285,6 +286,9 @@ function createRenderer(doc,opts={}){
    for(const n of nodes.flat())flow.appendChild(n);c.appendChild(flow);
    if(pg.notes.length){const nt=el('div','ed-notes');for(const nu of pg.notes)nt.appendChild(nu.render());c.appendChild(nt)}
    p.appendChild(c);
+   /* PA-MANUSCRIPT-COVER-TEMPLATE-INTEGRATION-01: the book's first page shows the selected cover design (front panel of
+      the same NBBookCover build that the full-cover PDF uses), so preview, book PDF and cover PDF match. */
+   if(CD){try{p.appendChild(coverLayer(doc));c.style.visibility='hidden'}catch(e){res.warnings.push({code:'COVER_DESIGN',text:String(e&&e.message||e)})}}
    const showHead=master==='body'||master==='language'||master==='references',showNo=!['cover','blank','title'].includes(master);
    if(showHead&&doc.numbering?.showHead!==false){const hd=el('div','ed-head');hd.style.top=(mg.top-10)+'mm';hd.style.left=mg.left+'mm';hd.style.width=cw+'mm';hd.style.textAlign=recto?'right':'left';
     hd.textContent=master==='references'?'참고문헌':master==='language'?(recto?'원어 연구':doc.title):recto?(titles[running]||doc.title):doc.title;p.appendChild(hd)}
@@ -317,6 +321,15 @@ function checkPages(els,PX){const bad=[];for(const p of els){const c=p.querySele
 function printPages(els,page){const D=root.document;let box=D.getElementById('edPrint');if(!box){box=el('div');box.id='edPrint';D.body.appendChild(box)}box.textContent='';for(const e of els)box.appendChild(e.cloneNode(true));
  let st=D.getElementById('edPageSize');if(!st){st=el('style');st.id='edPageSize';D.head.appendChild(st)}st.textContent='@page{size:'+page.width+'mm '+page.height+'mm;margin:0}';
  D.body.classList.add('ed-printing');const done=()=>{D.body.classList.remove('ed-printing');st.remove();box.replaceChildren();root.removeEventListener('afterprint',done)};root.addEventListener('afterprint',done);try{root.print()}catch(e){done();throw e}}
-const api={render,createRenderer,fontsReady,fontsReadyFor,docText,renderTokens,cutTokens,breakPoints,checkPages,printPages};
+/* front panel of the selected cover design, sized to the trim (used on the book's first page and when the cover is swapped) */
+function coverLayer(doc,panel='front'){const D=root.document,C=root.NBBookCover,cs=doc.coverSpec||{},o=C.build(doc,cs.design,{spineMm:Number(cs.spineMm)||0,bleed:0,override:cs.override});o.el.querySelectorAll('.bc-guide').forEach(x=>x.remove());
+ const lay=D.createElement('div');lay.className='ed-cover-design';Object.assign(lay.style,{position:'absolute',left:0,top:0,width:doc.page.width+'mm',height:doc.page.height+'mm',overflow:'hidden',zIndex:2});
+ Object.assign(o.el.style,{position:'absolute',left:-(panel==='back'?o.geometry.bleed:o.geometry.frontX)+'mm',top:-o.geometry.top+'mm',margin:0});lay.appendChild(o.el);return lay}
+/* POD body: the outer cover is printed separately, so the designed front is replaced by a plain title page (속표지) */
+function podBody(doc){const M=root.NBEdModel,d=JSON.parse(JSON.stringify(doc)),I=d.bookInfo||{};const has=d.blocks.some(b=>b.type==='title-page');
+ d.blocks=d.blocks.flatMap(b=>b.type!=='cover'?[b]:has?[]:[{id:(M&&M.uid)?M.uid():'tp'+Date.now(),type:'title-page',title:b.title||d.title,subtitle:b.subtitle||I.subtitle||'',author:I.author||'',publisher:I.publisher||''}]);
+ if(d.coverSpec)d.coverSpec={...d.coverSpec,front:false};return d}
+
+const api={coverLayer,podBody,render,createRenderer,fontsReady,fontsReadyFor,docText,renderTokens,cutTokens,breakPoints,checkPages,printPages};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NBEdRender=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

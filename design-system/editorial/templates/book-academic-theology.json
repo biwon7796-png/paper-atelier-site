@@ -1,0 +1,74 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-academic-theology",
+ "name": "현대 학술 신학",
+ "nameEn": "Academic Theology",
+ "collection": "academic-theology",
+ "purpose": "신학 연구서·학위논문 단행본·성경신학",
+ "review": "PENDING",
+ "reviewNote": "캡틴 디자인 검토 전 후보. 템플릿 목록(BOOKS)에 넣지 않는다.",
+ "coverDesign": "at-pattern",
+ "page": {
+  "preset": "kb-sinkuk",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "serif",
+  "headFont": "sans",
+  "size": 9.8,
+  "leading": 1.68,
+  "headScale": 1,
+  "indent": 1,
+  "gap": 3,
+  "align": "justify",
+  "opener": "field",
+  "colors": {
+   "title": "#1C1C1C",
+   "sub": "#4A4A4A",
+   "accent": "#C8372D",
+   "orn": "#C8372D",
+   "field": "#F4E9E6",
+   "fieldInk": "#1C1C1C"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "footnotes": {},
+ "blocks": [
+  {
+   "type": "cover"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[장 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ]
+}

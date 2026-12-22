@@ -1,0 +1,73 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-bold-typography",
+ "name": "볼드 타이포 교양",
+ "nameEn": "Bold Typography",
+ "collection": "bold-typography",
+ "purpose": "인문 교양·자기계발·트렌드",
+ "review": "PENDING",
+ "reviewNote": "캡틴 디자인 검토 전 후보. 템플릿 목록(BOOKS)에 넣지 않는다.",
+ "coverDesign": "bt-giant",
+ "page": {
+  "preset": "kb-sinkuk-v",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "serif",
+  "headFont": "sans",
+  "size": 10,
+  "leading": 1.7,
+  "headScale": 1.15,
+  "indent": 1,
+  "gap": 4,
+  "align": "justify",
+  "opener": "numeral",
+  "colors": {
+   "title": "#111111",
+   "sub": "#555555",
+   "accent": "#E5322D",
+   "orn": "#111111",
+   "quote": "#E5322D"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "footnotes": {},
+ "blocks": [
+  {
+   "type": "cover"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[장 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ]
+}

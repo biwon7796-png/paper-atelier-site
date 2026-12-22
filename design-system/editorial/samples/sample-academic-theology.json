@@ -1,0 +1,133 @@
+{
+ "id": "sample-academic-theology",
+ "template": "book-academic-theology",
+ "name": "언약과 공동체 (현대 학술 신학 견본)",
+ "review": "PENDING",
+ "info": {
+  "title": "언약과 공동체",
+  "subtitle": "구약 언약 신학의 사회적 차원",
+  "author": "김예준",
+  "publisher": "오경서원",
+  "series": "성경신학 연구",
+  "volume": "7",
+  "tagline": "언약은 한 사람이 아니라 한 백성을 부른다",
+  "blurb": "시내산 언약에서 새 언약까지, 언약이 공동체의 삶을 어떻게 빚었는지 본문과 역사, 신학의 층위에서 살핀다.",
+  "authorBio": "김예준 — 구약학을 가르친다. 견본을 위한 가상의 저자다.",
+  "colophonNote": "이 책은 Paper Atelier 디자인 견본입니다. 제목·지은이·본문은 편집 디자인을 보여 주기 위해 새로 지은 것이며, 실제 출간물이나 실존 인물이 아닙니다.",
+  "copyright": "© 2026 김예준 (견본)"
+ },
+ "blocks": [
+  {
+   "type": "half-title"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon",
+   "contact": ""
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "title": "여는 글"
+  },
+  {
+   "type": "para",
+   "text": "시내산 언약에서 새 언약까지, 언약이 공동체의 삶을 어떻게 빚었는지 본문과 역사, 신학의 층위에서 살핀다."
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "numberLabel": "제1장",
+   "title": "언약의 언어"
+  },
+  {
+   "type": "para",
+   "text": "구약에서 언약을 가리키는 낱말은 관계의 맺음과 그 관계를 지키는 책임을 함께 담는다.[^n1] 언약은 계약서이기보다 삶의 질서다."
+  },
+  {
+   "type": "hebrew",
+   "text": "בְּרִית"
+  },
+  {
+   "type": "para",
+   "text": "히브리어 베리트(berit)는 성경 전체에서 280여 차례 나타난다고 흔히 정리된다.[^n2] 그 쓰임은 왕과 백성, 하나님과 이스라엘, 사람과 사람 사이를 넘나든다."
+  },
+  {
+   "type": "h1",
+   "text": "1. 시내산과 공동체"
+  },
+  {
+   "type": "para",
+   "text": "시내산 언약은 한 개인의 신앙 고백이 아니라 한 백성의 헌법처럼 주어졌다. 율법의 많은 조항이 약자와 이방인을 향한 책임을 다룬다는 점이 이를 보여 준다."
+  },
+  {
+   "type": "greek",
+   "text": "διαθήκη καινή"
+  },
+  {
+   "type": "para",
+   "text": "칠십인역과 신약은 이 낱말을 diathēkē로 옮겼고, ‘새 언약’은 공동체의 갱신을 가리키는 말이 되었다.[^n3]"
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "numberLabel": "제2장",
+   "title": "예언자와 언약의 회복"
+  },
+  {
+   "type": "para",
+   "text": "예언자들은 새로운 법을 세우기보다 잊힌 언약을 기억하게 했다. 그들의 고발은 대개 공동체의 정의와 연결되어 있다."
+  },
+  {
+   "type": "bibliography",
+   "title": "참고문헌"
+  },
+  {
+   "type": "about-author",
+   "title": "지은이 소개"
+  }
+ ],
+ "footnotes": {
+  "n1": {
+   "text": "언약 개념의 사회적 차원에 관한 견본 각주. 실제 원고에서는 사전과 주석의 서지를 적는다."
+  },
+  "n2": {
+   "text": "빈도 수치는 사전마다 다르므로 실제 원고에서는 출처를 밝힌다. 견본 설명이다."
+  },
+  "n3": {
+   "text": "예레미야 31장과 히브리서 8장의 연결을 가리킨다. 견본 설명이다."
+  }
+ },
+ "bibliography": [
+  {
+   "id": "hal",
+   "type": "dictionary",
+   "author": [
+    {
+     "name": "(사전 편집자)"
+    }
+   ],
+   "title": "구약 히브리어 사전 (서지 기입)",
+   "year": "",
+   "status": "UNVERIFIED"
+  },
+  {
+   "id": "mcc",
+   "type": "book",
+   "author": [
+    {
+     "last": "McCarthy",
+     "first": "Dennis J."
+    }
+   ],
+   "title": "Treaty and Covenant",
+   "year": "1978",
+   "status": "UNVERIFIED"
+  }
+ ]
+}

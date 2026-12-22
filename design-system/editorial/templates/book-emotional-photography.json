@@ -1,0 +1,72 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-emotional-photography",
+ "name": "감성 사진 에세이",
+ "nameEn": "Emotional Photography",
+ "collection": "emotional-photography",
+ "purpose": "사진 에세이·여행기·포토 북",
+ "review": "PENDING",
+ "reviewNote": "캡틴 디자인 검토 전 후보. 템플릿 목록(BOOKS)에 넣지 않는다.",
+ "coverDesign": "ep-frame",
+ "page": {
+  "preset": "kb-kuk",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "batang",
+  "headFont": "sans",
+  "size": 10,
+  "leading": 1.85,
+  "headScale": 0.9,
+  "indent": 0,
+  "gap": 6,
+  "align": "left",
+  "opener": "low",
+  "colors": {
+   "title": "#2A2A2A",
+   "sub": "#7A7064",
+   "accent": "#8C7B66",
+   "orn": "#C9BBA8"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "footnotes": {},
+ "blocks": [
+  {
+   "type": "cover"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[장 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ]
+}

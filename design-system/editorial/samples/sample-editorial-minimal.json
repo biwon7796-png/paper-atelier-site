@@ -1,0 +1,102 @@
+{
+ "id": "sample-editorial-minimal",
+ "template": "book-editorial-minimal",
+ "name": "여백의 문법 (에디토리얼 미니멀 견본)",
+ "review": "PENDING",
+ "info": {
+  "title": "여백의 문법",
+  "subtitle": "작은 공간을 위한 디자인 노트",
+  "author": "오민서",
+  "publisher": "격자",
+  "series": "디자인 노트",
+  "volume": "3",
+  "tagline": "비워 둔 자리가 쓰임을 만든다",
+  "blurb": "좁은 집, 작은 책상, 한 장의 종이. 작은 공간을 다루는 디자이너의 관찰 노트.",
+  "authorBio": "오민서 — 공간과 종이를 디자인한다. 견본을 위한 가상의 저자다.",
+  "colophonNote": "이 책은 Paper Atelier 디자인 견본입니다. 제목·지은이·본문은 편집 디자인을 보여 주기 위해 새로 지은 것이며, 실제 출간물이나 실존 인물이 아닙니다.",
+  "copyright": "© 2026 오민서 (견본)"
+ },
+ "blocks": [
+  {
+   "type": "half-title"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon",
+   "contact": ""
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "title": "여는 글"
+  },
+  {
+   "type": "para",
+   "text": "좁은 집, 작은 책상, 한 장의 종이. 작은 공간을 다루는 디자이너의 관찰 노트."
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "numberLabel": "01",
+   "title": "격자 위에 앉기"
+  },
+  {
+   "type": "para",
+   "text": "격자는 자유를 막는 울타리가 아니라 자유를 놓아둘 자리다. 줄이 있으니 어긋남이 보이고, 어긋남이 보이니 의도가 생긴다."
+  },
+  {
+   "type": "para",
+   "text": "작은 방에서 가장 먼저 정하는 것은 가구가 아니라 비워 둘 면적이다. 비워 둔 면적이 방의 숨이 된다."
+  },
+  {
+   "type": "table",
+   "caption": "작은 방의 면적 배분 (견본)",
+   "header": [
+    "구역",
+    "비율",
+    "메모"
+   ],
+   "rows": [
+    [
+     "비워 둘 바닥",
+     "40%",
+     "동선과 숨"
+    ],
+    [
+     "수납",
+     "25%",
+     "벽면 활용"
+    ],
+    [
+     "작업",
+     "20%",
+     "창가"
+    ],
+    [
+     "휴식",
+     "15%",
+     "조명 하나"
+    ]
+   ]
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "numberLabel": "02",
+   "title": "한 가지 색"
+  },
+  {
+   "type": "para",
+   "text": "색은 많을수록 서로를 지운다. 한 가지 색을 정하고 나머지는 그 색을 돕게 두면, 작은 공간도 하나의 문장처럼 읽힌다."
+  },
+  {
+   "type": "about-author",
+   "title": "지은이 소개"
+  }
+ ]
+}

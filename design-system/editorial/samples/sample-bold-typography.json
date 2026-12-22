@@ -1,0 +1,82 @@
+{
+ "id": "sample-bold-typography",
+ "template": "book-bold-typography",
+ "name": "질문하는 기술 (볼드 타이포 교양 견본)",
+ "review": "PENDING",
+ "info": {
+  "title": "질문하는 기술",
+  "subtitle": "생각을 넓히는 일곱 개의 물음",
+  "author": "강도윤",
+  "publisher": "큰글자",
+  "tagline": "좋은 답보다 좋은 질문이 먼저다",
+  "blurb": "무엇을 묻느냐가 어디에 닿느냐를 정한다. 일과 배움, 관계 속에서 생각을 넓히는 일곱 가지 질문법.",
+  "authorBio": "강도윤 — 질문으로 수업을 여는 교사. 견본을 위한 가상의 저자다.",
+  "colophonNote": "이 책은 Paper Atelier 디자인 견본입니다. 제목·지은이·본문은 편집 디자인을 보여 주기 위해 새로 지은 것이며, 실제 출간물이나 실존 인물이 아닙니다.",
+  "copyright": "© 2026 강도윤 (견본)"
+ },
+ "blocks": [
+  {
+   "type": "half-title"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon",
+   "contact": ""
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "title": "여는 글"
+  },
+  {
+   "type": "para",
+   "text": "무엇을 묻느냐가 어디에 닿느냐를 정한다. 일과 배움, 관계 속에서 생각을 넓히는 일곱 가지 질문법."
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "numberLabel": "01",
+   "title": "왜라고 다섯 번 묻기"
+  },
+  {
+   "type": "para",
+   "text": "문제가 생기면 우리는 대개 첫 번째 원인에서 멈춘다. 하지만 그 원인에게 다시 왜냐고 물으면 전혀 다른 층이 드러난다. 다섯 번쯤 물으면 처음 문제와는 다른 이름의 문제가 보인다.[^n1]"
+  },
+  {
+   "type": "quote",
+   "text": "질문은 답을 기다리는 문장이 아니라, 생각을 움직이는 문장이다."
+  },
+  {
+   "type": "h1",
+   "text": "질문의 순서를 바꾸기"
+  },
+  {
+   "type": "para",
+   "text": "무엇을 할까보다 무엇을 하지 않을까를 먼저 물으면 선택지가 줄어들고, 남은 선택지가 선명해진다."
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "numberLabel": "02",
+   "title": "반대편에서 묻기"
+  },
+  {
+   "type": "para",
+   "text": "내 생각이 틀렸다면 무엇 때문일까. 이 질문은 불편하지만 생각을 단단하게 만든다."
+  },
+  {
+   "type": "about-author",
+   "title": "지은이 소개"
+  }
+ ],
+ "footnotes": {
+  "n1": {
+   "text": "‘다섯 번 묻기’는 원인 분석에서 널리 쓰이는 방법이다. 견본 설명이다."
+  }
+ }
+}

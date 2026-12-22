@@ -1,0 +1,81 @@
+{
+ "id": "sample-emotional-photography",
+ "template": "book-emotional-photography",
+ "name": "바람이 머무는 자리 (감성 사진 에세이 견본)",
+ "review": "PENDING",
+ "info": {
+  "title": "바람이 머무는 자리",
+  "subtitle": "강과 들판에서 쓴 사진 일기",
+  "author": "윤하람",
+  "publisher": "여름빛",
+  "tagline": "오래 바라본 풍경은 마음의 모양을 닮는다",
+  "blurb": "한 해 동안 같은 강가를 걸으며 찍은 사진과 짧은 글. 바람의 방향이 바뀔 때마다 풍경은 다른 이야기를 들려준다.",
+  "authorBio": "윤하람 — 사진을 찍고 글을 쓴다. 견본을 위한 가상의 작가다.",
+  "colophonNote": "이 책은 Paper Atelier 디자인 견본입니다. 제목·지은이·본문은 편집 디자인을 보여 주기 위해 새로 지은 것이며, 실제 출간물이나 실존 인물이 아닙니다.",
+  "copyright": "© 2026 윤하람 (견본)"
+ },
+ "blocks": [
+  {
+   "type": "half-title"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon",
+   "contact": ""
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "title": "여는 글"
+  },
+  {
+   "type": "para",
+   "text": "한 해 동안 같은 강가를 걸으며 찍은 사진과 짧은 글. 바람의 방향이 바뀔 때마다 풍경은 다른 이야기를 들려준다."
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "numberLabel": "봄",
+   "title": "물이 길을 고르는 법"
+  },
+  {
+   "type": "figure",
+   "src": "assets/library/illustration/pa-photo-f11c67db34-4c7a06ad.webp",
+   "caption": "초원을 굽이도는 강 · 무료 이용 사진(라이브러리 승인 자산)",
+   "alt": "초원 사이를 굽이쳐 흐르는 강"
+  },
+  {
+   "type": "para",
+   "text": "강은 곧게 흐르지 않는다. 낮은 곳을 찾아 몸을 틀고, 단단한 땅을 만나면 돌아간다. 처음엔 그게 망설임처럼 보였는데, 오래 보고 있으니 그것이 강의 방식이라는 걸 알았다."
+  },
+  {
+   "type": "para",
+   "text": "사진을 찍으러 나가는 날보다 그냥 앉아 있다 돌아오는 날이 더 많았다. 셔터를 누르지 않은 날의 풍경이 오히려 더 오래 남았다."
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "numberLabel": "여름",
+   "title": "구름이 지나간 오후"
+  },
+  {
+   "type": "figure",
+   "src": "assets/library/illustration/pa-photo-c228690720-c38dfb37.webp",
+   "caption": "뭉게구름 아래 강가 · 무료 이용 사진(라이브러리 승인 자산)",
+   "alt": "뭉게구름 아래 잔잔한 강가"
+  },
+  {
+   "type": "para",
+   "text": "여름 구름은 빨리 자라고 빨리 흩어진다. 그 아래에서 강은 하늘을 그대로 받아 적는다. 나는 그 받아쓰기를 한참 들여다보았다."
+  },
+  {
+   "type": "about-author",
+   "title": "지은이 소개"
+  }
+ ]
+}

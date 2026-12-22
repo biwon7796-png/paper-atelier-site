@@ -1,0 +1,82 @@
+{
+ "id": "sample-premium-hardcover",
+ "template": "book-premium-hardcover",
+ "name": "숲길의 노래 (프리미엄 양장 견본)",
+ "review": "PENDING",
+ "info": {
+  "title": "숲길의 노래",
+  "subtitle": "시편 묵상 선집 · 기념판",
+  "author": "최은결",
+  "publisher": "푸른서가",
+  "edition": "기념판",
+  "tagline": "오래 곁에 두는 책",
+  "blurb": "스무 해 동안 써 온 시편 묵상 가운데 서른 편을 골라 엮은 기념판. 천 장정과 넉넉한 판형으로 다시 펴낸다.",
+  "authorBio": "최은결 — 시편 묵상을 써 왔다. 견본을 위한 가상의 저자다.",
+  "colophonNote": "이 책은 Paper Atelier 디자인 견본입니다. 제목·지은이·본문은 편집 디자인을 보여 주기 위해 새로 지은 것이며, 실제 출간물이나 실존 인물이 아닙니다.",
+  "copyright": "© 2026 최은결 (견본)"
+ },
+ "blocks": [
+  {
+   "type": "half-title"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon",
+   "contact": ""
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "title": "여는 글"
+  },
+  {
+   "type": "para",
+   "text": "스무 해 동안 써 온 시편 묵상 가운데 서른 편을 골라 엮은 기념판. 천 장정과 넉넉한 판형으로 다시 펴낸다."
+  },
+  {
+   "type": "part",
+   "title": "제1부 · 아침의 시편"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "numberLabel": "1",
+   "title": "시냇가에 심은 나무"
+  },
+  {
+   "type": "scripture",
+   "text": "시냇가에 심은 나무가 철을 따라 열매를 맺는다는 노래 (필자가 풀어 씀)",
+   "reference": "시편 1:3"
+  },
+  {
+   "type": "para",
+   "text": "나무는 열매를 서두르지 않는다. 뿌리가 물을 찾는 동안 계절이 지나가고, 때가 되면 가지가 스스로 무거워진다. 시편의 첫 노래는 그 기다림을 복이라 부른다."
+  },
+  {
+   "type": "divider"
+  },
+  {
+   "type": "para",
+   "text": "오래 곁에 두는 책도 그렇다. 한 번에 다 읽히지 않고, 해마다 다른 쪽이 마음에 걸린다."
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "numberLabel": "2",
+   "title": "목자의 노래"
+  },
+  {
+   "type": "para",
+   "text": "부족함이 없다는 고백은 가진 것의 목록이 아니라 곁에 계신 분에 대한 신뢰다."
+  },
+  {
+   "type": "about-author",
+   "title": "지은이 소개"
+  }
+ ]
+}

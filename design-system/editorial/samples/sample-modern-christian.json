@@ -1,0 +1,75 @@
+{
+ "id": "sample-modern-christian",
+ "template": "book-modern-christian",
+ "name": "오늘을 사는 믿음 (모던 크리스천 견본)",
+ "review": "PENDING",
+ "info": {
+  "title": "오늘을 사는 믿음",
+  "subtitle": "일상에서 만나는 일곱 가지 질문",
+  "author": "이소망",
+  "publisher": "하늘창",
+  "tagline": "믿음은 주일의 일이 아니라 월요일의 일이다",
+  "blurb": "출근길과 식탁, 메신저와 통장 앞에서 믿음은 어떤 얼굴을 할까. 청년 세대를 위한 일상 신앙 안내서.",
+  "authorBio": "이소망 — 청년부 사역자. 견본을 위한 가상의 저자다.",
+  "colophonNote": "이 책은 Paper Atelier 디자인 견본입니다. 제목·지은이·본문은 편집 디자인을 보여 주기 위해 새로 지은 것이며, 실제 출간물이나 실존 인물이 아닙니다.",
+  "copyright": "© 2026 이소망 (견본)"
+ },
+ "blocks": [
+  {
+   "type": "half-title"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon",
+   "contact": ""
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "title": "여는 글"
+  },
+  {
+   "type": "para",
+   "text": "출근길과 식탁, 메신저와 통장 앞에서 믿음은 어떤 얼굴을 할까. 청년 세대를 위한 일상 신앙 안내서."
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "numberLabel": "01",
+   "title": "월요일의 믿음"
+  },
+  {
+   "type": "scripture",
+   "text": "무엇을 하든지 마음을 다해 주님께 하듯 하라는 권면 (필자가 풀어 씀)",
+   "reference": "골로새서 3:23"
+  },
+  {
+   "type": "para",
+   "text": "믿음은 예배당 문을 나서는 순간 멈추지 않는다. 오히려 그때부터 시험대에 오른다. 메일 한 통을 쓰는 태도, 회의에서 말하는 방식이 믿음의 언어가 된다."
+  },
+  {
+   "type": "insight",
+   "text": "일하는 자리도 예배의 자리다.",
+   "label": "한 줄 정리"
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "numberLabel": "02",
+   "title": "식탁에서"
+  },
+  {
+   "type": "para",
+   "text": "함께 먹는 일은 예수님의 사역에서 아주 중요한 자리를 차지했다. 오늘 누구와 밥을 먹을지 정하는 일도 신앙의 선택일 수 있다."
+  },
+  {
+   "type": "about-author",
+   "title": "지은이 소개"
+  }
+ ]
+}

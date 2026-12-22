@@ -1,0 +1,121 @@
+{
+ "id": "sample-intellectual-classic",
+ "template": "book-intellectual-classic",
+ "name": "고전을 읽는 열두 저녁 (지적 고전 견본)",
+ "review": "PENDING",
+ "info": {
+  "title": "고전을 읽는 열두 저녁",
+  "subtitle": "오래된 책이 오늘에게 묻는 것",
+  "author": "서지훈",
+  "publisher": "책시렁",
+  "series": "인문의 서가",
+  "tagline": "느리게 읽을수록 멀리 간다",
+  "blurb": "플라톤에서 몽테뉴까지, 열두 권의 고전을 열두 번의 저녁 강의로 읽는다.",
+  "authorBio": "서지훈 — 고전 읽기 모임을 이끈다. 견본을 위한 가상의 저자다.",
+  "colophonNote": "이 책은 Paper Atelier 디자인 견본입니다. 제목·지은이·본문은 편집 디자인을 보여 주기 위해 새로 지은 것이며, 실제 출간물이나 실존 인물이 아닙니다.",
+  "copyright": "© 2026 서지훈 (견본)"
+ },
+ "blocks": [
+  {
+   "type": "half-title"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon",
+   "contact": ""
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "title": "여는 글"
+  },
+  {
+   "type": "para",
+   "text": "플라톤에서 몽테뉴까지, 열두 권의 고전을 열두 번의 저녁 강의로 읽는다."
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "numberLabel": "첫째 저녁",
+   "title": "질문하는 사람, 소크라테스"
+  },
+  {
+   "type": "para",
+   "text": "소크라테스는 답을 가르치지 않았다. 그는 상대가 이미 안다고 믿는 것을 다시 묻게 했고, 그 물음 속에서 사람들은 자기 생각의 빈자리를 보았다.[^n1]"
+  },
+  {
+   "type": "quote",
+   "text": "검토하지 않는 삶은 살 가치가 없다는 말은, 생각을 멈추지 말라는 초대로 읽힌다. (필자의 풀어 쓰기)"
+  },
+  {
+   "type": "para",
+   "text": "고전을 읽는다는 것은 오래된 정답을 외우는 일이 아니라 오래된 질문을 다시 붙잡는 일이다.[^n2]"
+  },
+  {
+   "type": "greek",
+   "text": "γνῶθι σεαυτόν"
+  },
+  {
+   "type": "para",
+   "text": "‘너 자신을 알라’로 옮겨지는 이 경구는 델포이 신전에 새겨져 있었다고 전한다."
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "numberLabel": "둘째 저녁",
+   "title": "수상록의 걸음걸이"
+  },
+  {
+   "type": "para",
+   "text": "몽테뉴는 스스로를 실험 대상으로 삼았다. 그의 글은 결론을 향해 달리지 않고 생각이 걷는 속도로 나아간다."
+  },
+  {
+   "type": "bibliography",
+   "title": "참고문헌"
+  },
+  {
+   "type": "about-author",
+   "title": "지은이 소개"
+  }
+ ],
+ "footnotes": {
+  "n1": {
+   "text": "플라톤의 대화편들에 나타난 문답법을 가리킨다. 견본 설명이다."
+  },
+  "n2": {
+   "text": "견본 각주. 실제 원고에서는 인용한 판본과 쪽수를 적는다."
+  }
+ },
+ "bibliography": [
+  {
+   "id": "pla",
+   "type": "translation",
+   "author": [
+    {
+     "name": "플라톤"
+    }
+   ],
+   "title": "소크라테스의 변론",
+   "year": "(번역본 정보 기입)",
+   "status": "UNVERIFIED"
+  },
+  {
+   "id": "mon",
+   "type": "book",
+   "author": [
+    {
+     "last": "Montaigne",
+     "first": "Michel de"
+    }
+   ],
+   "title": "Essais",
+   "year": "1580",
+   "status": "UNVERIFIED"
+  }
+ ]
+}

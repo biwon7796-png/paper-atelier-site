@@ -96,9 +96,12 @@ function go(n){if(unified&&n<=2){step=1;return stepUnifiedForm()}step=n;return [
 
 const structuredMode=()=>!!(window.NBEdModel&&window.NBEdRender&&window.NBEdUI&&S.text.trim()&&(unified?S.style!=='plain':(S.format==='markdown'||S.format==='auto'&&(S.mdFile||NBEdModel.hasMarkdown(S.text)))));
 /* PA-UNIFIED-MANUSCRIPT-STUDIO-01 — one source form, existing output engines. */
+function applyChosenDesigns(doc){const TT=window.NBEdTemplates;
+ if(S.bodyTemplate&&TT&&TT.TEMPLATES[S.bodyTemplate]){const p0=doc.page;TT.applyDesign(NBEdModel,doc,S.bodyTemplate);doc.page=p0}
+ if(S.cover&&S.coverDesign&&window.NBBookCover)doc.coverSpec={design:S.coverDesign,spineMm:0,platform:'kyobo',bleed:3,override:{},front:true};else delete doc.coverSpec;return doc}
 function stepUnifiedForm(){
  const body=frame('원고와 조판 설정','원고를 입력하고 판형을 고르면 바로 미리보기로 이동합니다.');
- if(window.NBEdTemplates?.SAMPLES&&window.NBEdUI?.openSampleFlow){const sb=el('div','qp-samples');sb.append(el('h3','ux-step','완성된 견본 도서로 시작하기'),el('p','muted','신학서·에세이·묵상집 견본을 고르고 도서 정보와 원고만 넣으면 표지부터 내지까지 구성됩니다.'));const row=el('div','qp-sample-row');for(const [id,s] of Object.entries(NBEdTemplates.SAMPLES))row.append(btn(s.info.title+' · '+(NBEdTemplates.TEMPLATES[s.template]?.name||''),()=>{closeStudio();NBEdUI.openSampleFlow(id)}));sb.append(row);body.append(sb)}
+ if(window.NBEdTemplates?.SAMPLES&&window.NBEdUI?.openSampleFlow){const sb=el('div','qp-samples');sb.append(el('h3','ux-step','완성된 견본 도서로 시작하기'),el('p','muted','신학서·에세이·묵상집 견본을 고르고 도서 정보와 원고만 넣으면 표지부터 내지까지 구성됩니다.'));const row=el('div','qp-sample-row');for(const [id,s] of Object.entries(NBEdTemplates.SAMPLES))if(NBEdTemplates.TEMPLATES[s.template]?.review!=='PENDING')row.append(btn(s.info.title+' · '+(NBEdTemplates.TEMPLATES[s.template]?.name||''),()=>{closeStudio();NBEdUI.openSampleFlow(id)}));sb.append(row);body.append(sb)}
  const [tl,ti]=field('원고 제목 (선택)',S.title);ti.id='unifiedTitle';ti.oninput=()=>S.title=ti.value;
  const al=el('label','studio-field','원고');const ta=el('textarea');ta.id='uxManuscript';ta.rows=10;ta.value=S.text;ta.placeholder='원고를 붙여넣거나 Markdown 파일을 가져오세요.';al.append(ta);
  const count=el('p','muted qp-count');const update=()=>{S.text=ta.value;count.textContent=S.text.trim()?S.text.length.toLocaleString('ko-KR')+'자':'원고를 입력하세요.'};ta.oninput=update;update();
@@ -115,16 +118,24 @@ function stepUnifiedForm(){
  const [fl,fs]=selector('조판 스타일',[['auto','자동 추천'],['book','일반 서적 (장별 페이지 나눔)'],['academic','전문 학술 연구 (연속 조판)'],['worbs','WORBS 성경 연구'],['plain','일반 노트·디자인 (원문 기호 유지)']],S.style);fs.id='unifiedStyle';
  const choices=el('div','unified-options');const toggle=(t,key,id)=>{const l=el('label','master-check',t),c=el('input');c.type='checkbox';c.id=id;c.checked=!!S[key];c.onchange=()=>S[key]=c.checked;l.prepend(c);choices.append(l);return {l,c}};
  const cv=toggle('표지','cover','unifiedCover'),tc=toggle('자동 목차','toc','unifiedToc');toggle('페이지 번호','numbering','unifiedNumbering');
+ /* PA-MANUSCRIPT-COVER-TEMPLATE-INTEGRATION-01: cover design (48, one registry) and body design (book templates) are chosen independently */
+ const CB=window.NBBookCover,TT=window.NBEdTemplates;const designBox=el('div','studio-two unified-designs');
+ let cdSel=null;if(CB&&CB.catalog){const [cl,cs]=selector('표지 디자인',[['','기본 속표지 (디자인 없음)']],S.coverDesign||'');cs.id='unifiedCoverDesign';
+  for(const [k,l] of CB.FAMILIES){const og=document.createElement('optgroup');og.label=l;for(const it of CB.catalog().filter(x=>x.family===k)){const o=document.createElement('option');o.value=it.id;o.textContent=(it.recommended?'★ ':'')+it.name+(it.group&&it.group!==CB.LEGACY_GROUP?' · '+it.group:'');og.append(o)}cs.append(og)}
+  if(S.coverDesign===undefined)S.coverDesign='le-type';cs.value=S.coverDesign;cs.onchange=()=>{S.coverDesign=cs.value;if(cs.value&&!S.cover){S.cover=true;cv.c.checked=true}};cdSel=cl;designBox.append(cl)}
+ if(TT&&TT.BOOKS){const [bl,bs]=selector('본문 조판 디자인',[['','조판 스타일 기준 (기본)'],...TT.BOOKS.map(id=>[id,TT.TEMPLATES[id].name])],S.bodyTemplate||'');bs.id='unifiedBodyTemplate';bs.onchange=()=>S.bodyTemplate=bs.value;designBox.append(bl)}
  const desc=el('p','hint');const goBtn=btn('자동 조판 및 미리보기',async()=>{if(S.style==='plain'){S.format='plain';structured=null;built=null;return go(3)}if(!S.text.trim())return toast('원고를 입력하세요.');goBtn.disabled=true;
   try{const z=Q.sizeOf(S),land=S.orientation==='landscape',w=land?Math.max(z.w,z.h):Math.min(z.w,z.h),h=land?Math.min(z.w,z.h):Math.max(z.w,z.h),m=(Q.MARGINS.find(x=>x[0]===S.margin)||Q.MARGINS[1])[2];
    structured=NBEdModel.fromManuscript(S.text,{title:S.title,book:S.style==='book'||S.style==='auto'&&(S.cover||S.toc),cover:S.cover,toc:S.toc,width:w,height:h,margin:m,numbering:S.numbering,worbs:S.style==='worbs'?true:S.style==='auto'?'auto':false});
+   applyChosenDesigns(structured);
    S.current=0;S.mode='all';S.range='';step=4;await stepStructuredPreview();
   }catch(e){toast(e.message);if(body.isConnected)desc.textContent=e.message;else go(1)}finally{goBtn.disabled=false}
  },'primary full');goBtn.id='uxManuscriptGo';
- function updateStyle(){const plain=S.style==='plain';cv.l.hidden=tc.l.hidden=plain;goBtn.textContent=plain?'노트 디자인·글 설정':'자동 조판 및 미리보기';desc.textContent=plain?'줄·모눈·도트, 기존 노트 디자인 및 PNG 출력은 다음 화면에서 선택합니다.':'제목·본문·표·인용문을 자동 조판합니다. 표지와 목차는 선택 사항입니다.'}
+ function updateStyle(){const plain=S.style==='plain';cv.l.hidden=tc.l.hidden=plain;designBox.hidden=plain;goBtn.textContent=plain?'노트 디자인·글 설정':'자동 조판 및 미리보기';desc.textContent=plain?'줄·모눈·도트, 기존 노트 디자인 및 PNG 출력은 다음 화면에서 선택합니다.':'제목·본문·표·인용문을 자동 조판합니다. 표지와 목차는 선택 사항입니다.'}
  fs.onchange=()=>{S.style=fs.value;if(S.style==='book'){S.cover=S.toc=true;cv.c.checked=tc.c.checked=true}updateStyle()};updateStyle();
  const secondary=el('details','qp-more');secondary.append(el('summary','','기존 전문 문서·템플릿·JSON'),btn('저장된 조판 문서와 템플릿 열기',()=>{closeStudio();NBEdUI.openLibrary()}),btn('기존 줄맞춤 바인더 만들기',()=>window.NBUX?.openLegacyManuscriptFlow?.()));
- body.append(tl,al,count,tools,pane,custom,ol,fl,choices,desc,goBtn,secondary);
+ cv.c.addEventListener('change',()=>updateStyle());
+ body.append(tl,al,count,tools,pane,custom,ol,fl,choices,designBox,desc,goBtn,secondary);
 }
 function stepContent(){
  const body=frame('① 무엇을 인쇄할까요?','글을 붙여넣거나 파일을 열고, 판형과 디자인만 고르면 인쇄·PDF까지 바로 갑니다. 원고는 요약·수정하지 않습니다.');
@@ -198,6 +209,30 @@ async function stepStructuredPreview(){
  const size=structured.page,scale=Math.min(1,Math.max(100,Math.min(window.innerWidth-70,380))/(size.width*96/25.4));
  const host=el('div');Object.assign(host.style,{position:'fixed',left:'-30000px',top:0,visibility:'hidden'});document.body.append(host);host.append(...r.pages);const bad=NBEdRender.checkPages(r.pages);host.remove();
  status.textContent=r.pageCount+'쪽 · '+size.width+' × '+size.height+' mm'+(bad.length?' · 넘침 '+bad.length+'건':' · 내용 배치 검사 완료')+(r.warnings.length?' · 확인 사항 '+r.warnings.length+'건':'');
+ /* result screen: change cover (first page swapped in place, body not re-typeset) · change body design (re-typeset) · full cover */
+ if(unified&&window.NBBookCover?.catalog&&NBEdRender.coverLayer){const bar=el('div','qp-tools unified-result-tools');
+  const cs=document.createElement('select');cs.id='unifiedResultCover';cs.setAttribute('aria-label','표지 바꾸기');const o0=document.createElement('option');o0.value='';o0.textContent='표지 바꾸기 — 기본 속표지';cs.append(o0);
+  for(const [k,l] of NBBookCover.FAMILIES){const og=document.createElement('optgroup');og.label=l;for(const it of NBBookCover.catalog().filter(x=>x.family===k)){const o=document.createElement('option');o.value=it.id;o.textContent=(it.recommended?'★ ':'')+it.name;og.append(o)}cs.append(og)}
+  cs.value=structured.coverSpec?.design||'';
+  cs.onchange=async()=>{const had=structured.blocks.some(b=>b.type==='cover');S.coverDesign=cs.value;S.cover=!!cs.value||S.cover;
+   if(!had&&cs.value){structured.blocks.unshift({id:NBEdModel.uid(),type:'cover',title:structured.title});structured.coverSpec={design:cs.value,spineMm:0,platform:'kyobo',bleed:3,override:{},front:true};return stepStructuredPreview()}
+   if(cs.value)structured.coverSpec={...(structured.coverSpec||{spineMm:0,platform:'kyobo',bleed:3,override:{}}),design:cs.value,override:{},front:true};else delete structured.coverSpec;
+   const p0=r.pages[0];if(!p0||p0.dataset.master!=='cover')return stepStructuredPreview();
+   p0.querySelector('.ed-cover-design')?.remove();const cont=p0.querySelector('.ed-content');
+   if(cs.value){p0.appendChild(NBEdRender.coverLayer(structured));if(cont)cont.style.visibility='hidden';p0.querySelector('.ed-frame')?.remove()}else{if(cont)cont.style.visibility='';if(structured.output?.gold!==false&&!p0.querySelector('.ed-frame'))p0.insertBefore(el('div','ed-frame'),p0.firstChild)}
+   toast(cs.value?'표지를 바꿨습니다. 본문은 그대로입니다.':'기본 속표지로 되돌렸습니다.')};
+  const bs=document.createElement('select');bs.id='unifiedResultBody';bs.setAttribute('aria-label','본문 디자인 바꾸기');const b0=document.createElement('option');b0.value='';b0.textContent='본문 디자인 바꾸기 — 조판 스타일 기준';bs.append(b0);
+  for(const id of (window.NBEdTemplates?.BOOKS||[])){const o=document.createElement('option');o.value=id;o.textContent=NBEdTemplates.TEMPLATES[id].name;bs.append(o)}bs.value=S.bodyTemplate||'';
+  bs.onchange=()=>{S.bodyTemplate=bs.value;if(bs.value){const p0=structured.page;NBEdTemplates.applyDesign(NBEdModel,structured,bs.value);structured.page=p0}stepStructuredPreview().catch(e=>toast(e.message))};
+  const full=btn('전체 표지 (앞·책등·뒤) 보기·PDF',()=>{if(!structured.coverSpec)return toast('먼저 표지 디자인을 고르세요.');closeStudio();NBEdUI.openImported(structured,'edit');NBEdUI.coverDialog()});full.id='unifiedFullCover';
+  const info=btn('표지 정보 수정',()=>{closeStudio();NBEdUI.openImported(structured,'edit');NBEdUI.bookInfoDialog()});
+  /* thumbnail picker: the user's own title on every design; picking swaps only the cover page */
+  const pickBtn=btn('표지 고르기 (썸네일)',()=>{grid.hidden=!grid.hidden;if(!grid.hidden)drawGrid()},'primary');pickBtn.id='unifiedCoverPick';
+  const grid=el('div','unified-cover-grid');grid.hidden=true;let fam=(NBBookCover.catalog().find(x=>x.id===cs.value)||{}).family||'legacy';
+  function drawGrid(){grid.replaceChildren();const tabs=el('div','qp-chips');for(const [k,l] of NBBookCover.FAMILIES)tabs.append(chip(l,k===fam,()=>{fam=k;drawGrid()}));grid.append(tabs);const g=el('div','unified-cover-cards');
+   for(const it of NBBookCover.catalog().filter(x=>x.family===fam)){const c=btn('',()=>{cs.value=it.id;cs.onchange();grid.querySelectorAll('.unified-cover-card').forEach(z=>z.classList.toggle('sel',z===c))},'unified-cover-card'+(it.id===cs.value?' sel':''));
+    try{c.append(NBEdUI.coverFront({...structured,coverSpec:{design:it.id}},it.id,{},92))}catch(e){}c.append(el('span','unified-cover-name',(it.recommended?'★ ':'')+it.name),el('span','unified-cover-group',it.groupKo||''));g.append(c)}grid.append(g)}
+  bar.append(pickBtn,cs,bs,full,info);body.insertBefore(bar,list);body.insertBefore(grid,list)}
  const listPages=r.pages.slice(0,60);listPages.forEach((paper,i)=>{const box=btn('',()=>{S.current=i;S.mode='current';draw()},'qp-page');box.style.width=size.width*96/25.4*scale+'px';box.style.height=size.height*96/25.4*scale+'px';paper.style.transform='scale('+scale+')';paper.style.transformOrigin='top left';box.append(paper);list.append(box)});
  if(r.pageCount>60)body.append(el('p','muted','앞 60쪽 미리보기 · 전체 '+r.pageCount+'쪽 출력'));
  function draw(){list.querySelectorAll('.qp-page').forEach((x,i)=>x.classList.toggle('sel',S.mode==='current'&&S.current===i));out.replaceChildren();const mode=el('div','qp-chips');for(const [v,l] of [['all','전체 페이지'],['current','선택한 쪽 ('+(S.current+1)+')'],['range','페이지 범위']])mode.append(chip(l,S.mode===v,()=>{S.mode=v;draw()}));out.append(mode);

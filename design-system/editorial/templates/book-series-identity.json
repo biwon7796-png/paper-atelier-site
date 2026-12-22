@@ -1,0 +1,72 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-series-identity",
+ "name": "시리즈 아이덴티티",
+ "nameEn": "Series Identity",
+ "collection": "series-identity",
+ "purpose": "총서·입문 시리즈·교재 시리즈",
+ "review": "PENDING",
+ "reviewNote": "캡틴 디자인 검토 전 후보. 템플릿 목록(BOOKS)에 넣지 않는다.",
+ "coverDesign": "si-number",
+ "page": {
+  "preset": "kb-kuk",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "serif",
+  "headFont": "sans",
+  "size": 10,
+  "leading": 1.7,
+  "headScale": 1.05,
+  "indent": 1,
+  "gap": 4,
+  "align": "justify",
+  "opener": "numeral",
+  "colors": {
+   "title": "#141414",
+   "sub": "#555555",
+   "accent": "#2A9D8F",
+   "orn": "#2A9D8F"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "footnotes": {},
+ "blocks": [
+  {
+   "type": "cover"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[장 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ]
+}

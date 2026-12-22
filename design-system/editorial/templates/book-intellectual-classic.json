@@ -1,0 +1,72 @@
+{
+ "format": "pa-book-template/1",
+ "id": "book-intellectual-classic",
+ "name": "지적 고전",
+ "nameEn": "Intellectual Classic",
+ "collection": "intellectual-classic",
+ "purpose": "인문 고전 해설·철학·평전",
+ "review": "PENDING",
+ "reviewNote": "캡틴 디자인 검토 전 후보. 템플릿 목록(BOOKS)에 넣지 않는다.",
+ "coverDesign": "ic-rules",
+ "page": {
+  "preset": "kb-sinkuk",
+  "binding": "perfect"
+ },
+ "bookStyle": {
+  "bodyFont": "serif",
+  "headFont": "serif",
+  "size": 10,
+  "leading": 1.72,
+  "headScale": 1,
+  "indent": 1,
+  "gap": 3,
+  "align": "justify",
+  "opener": "classic",
+  "colors": {
+   "title": "#1D2A3A",
+   "sub": "#4D5866",
+   "accent": "#B03A2E",
+   "orn": "#B03A2E"
+  }
+ },
+ "numbering": {
+  "footnotes": "chapter",
+  "notes": "footnote",
+  "chapterRecto": true,
+  "pageStart": 1,
+  "showHead": true,
+  "showPage": true,
+  "folio": "outer"
+ },
+ "toc": {
+  "levels": [
+   "chapter",
+   "h1"
+  ]
+ },
+ "footnotes": {},
+ "blocks": [
+  {
+   "type": "cover"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon"
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "title": "[장 제목]"
+  },
+  {
+   "type": "para",
+   "text": "[본문]"
+  }
+ ]
+}

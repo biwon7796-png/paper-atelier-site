@@ -1,0 +1,75 @@
+{
+ "id": "sample-series-identity",
+ "template": "book-series-identity",
+ "name": "오경 (시리즈 아이덴티티 견본)",
+ "review": "PENDING",
+ "info": {
+  "title": "오경",
+  "subtitle": "창세기에서 신명기까지",
+  "author": "박지안",
+  "publisher": "첫걸음",
+  "series": "처음 만나는 성경",
+  "volume": "1",
+  "tagline": "처음 읽는 사람을 위한 성경 안내",
+  "blurb": "「처음 만나는 성경」 첫째 권. 창세기에서 신명기까지 다섯 권의 흐름을 한눈에 정리한다.",
+  "authorBio": "박지안 — 성경 입문 강의를 해 왔다. 견본을 위한 가상의 저자다.",
+  "colophonNote": "이 책은 Paper Atelier 디자인 견본입니다. 제목·지은이·본문은 편집 디자인을 보여 주기 위해 새로 지은 것이며, 실제 출간물이나 실존 인물이 아닙니다.",
+  "copyright": "© 2026 박지안 (견본)"
+ },
+ "blocks": [
+  {
+   "type": "half-title"
+  },
+  {
+   "type": "title-page"
+  },
+  {
+   "type": "colophon",
+   "contact": ""
+  },
+  {
+   "type": "toc",
+   "title": "차례"
+  },
+  {
+   "type": "chapter",
+   "title": "여는 글"
+  },
+  {
+   "type": "para",
+   "text": "「처음 만나는 성경」 첫째 권. 창세기에서 신명기까지 다섯 권의 흐름을 한눈에 정리한다."
+  },
+  {
+   "type": "chapter",
+   "number": 1,
+   "numberLabel": "01",
+   "title": "창세기 — 시작의 책"
+  },
+  {
+   "type": "para",
+   "text": "창세기는 세상의 시작과 한 가족의 시작을 함께 이야기한다. 앞의 열한 장은 온 인류를, 뒤의 서른아홉 장은 아브라함의 가족을 비춘다."
+  },
+  {
+   "type": "list",
+   "items": [
+    "1–11장: 창조와 홍수, 바벨",
+    "12–36장: 아브라함·이삭·야곱",
+    "37–50장: 요셉 이야기"
+   ]
+  },
+  {
+   "type": "chapter",
+   "number": 2,
+   "numberLabel": "02",
+   "title": "출애굽기 — 구원과 언약"
+  },
+  {
+   "type": "para",
+   "text": "종살이에서 건져 내신 하나님은 시내산에서 백성과 언약을 맺으신다. 구원 다음에 언약이 온다는 순서가 중요하다."
+  },
+  {
+   "type": "about-author",
+   "title": "지은이 소개"
+  }
+ ]
+}
