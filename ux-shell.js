@@ -29,7 +29,7 @@ function buildTop(){
  const pv=button('미리보기',()=>openPreview(),'ux-btn');pv.id='uxPreview';
  const out=button('출력',e=>{e.stopPropagation();toggleMenu(out,outputMenu)},'ux-btn primary');out.id='uxOutput';out.setAttribute('aria-haspopup','menu');
  main.append(sv,pv,out);
- const adm=button('관리 도구',()=>openAdmin(),'ux-admin');adm.id='uxAdmin';adm.title='JDAL 가져오기 · 클라우드 · Legacy · 백업·복원 · 시스템 정보';
+ const adm=button('관리 도구',()=>openAdmin(),'ux-admin');adm.id='uxAdmin';adm.title='JDAL 가져오기 · 클라우드 · 꾸미기 장식 · 백업·복원 · 시스템 정보';
  const oa=top.querySelector('.output-actions'),ac=top.querySelector('.actions');if(oa)oa.hidden=true;if(ac)ac.hidden=true;
  top.append(nav,main,adm);
 }
@@ -191,7 +191,7 @@ function openAdmin(){
  const sec=(title,rows)=>{const s=mk('section','ux-admin-sec');s.append(mk('h3','',title));for(const r of rows)s.append(r);body.append(s)};
  sec('디자인 자산',[button('JDAL 패키지 가져오기',()=>{closeStudio();window.NBAssetGallery?.openImport()},'ux-admin-btn'),...(window.NBCloudLibrary?[button('클라우드 디자인 설정',()=>window.NBCloudLibrary.openDialog(),'ux-admin-btn')]:[])]);
  const legacyOn=!!(window.NBDesignSystem&&NBDesignSystem.legacyVisible(studio));
- sec('Legacy 보관함',[mk('p','ux-muted','Phase02 디자인(Legacy v1)은 지우지 않았습니다. 켜면 디자인 대화 상자에 다시 보입니다. 기존 작업은 항상 그대로 열립니다.'),button(legacyOn?'Legacy 보관함 숨기기':'Legacy 보관함 보기',()=>{if(typeof updateStudio==='function'&&updateStudio(n=>{n.showLegacy=!legacyOn})){toast(legacyOn?'Legacy 보관함을 숨겼습니다.':'Legacy 보관함을 켰습니다.');openAdmin()}},'ux-admin-btn')]);
+ sec('꾸미기 장식',[mk('p','ux-muted','앱에 기본으로 들어 있는 스티커·테두리·인장·종이 질감·컬렉션입니다. 숨겨도 이미 놓은 장식은 그대로 열리고 인쇄됩니다.'),button(legacyOn?'꾸미기 장식 숨기기':'꾸미기 장식 보이기',()=>{if(typeof updateStudio==='function'&&updateStudio(n=>{if(legacyOn)n.showLegacy=false;else delete n.showLegacy})){toast(legacyOn?'꾸미기 장식을 숨겼습니다.':'꾸미기 장식을 다시 보이게 했습니다.');openAdmin()}},'ux-admin-btn')]);
  sec('데이터 백업 및 복원',[button('현재 바인더 파일로 백업',proxy('backup'),'ux-admin-btn'),button('바인더 파일 불러오기',proxy('restore'),'ux-admin-btn'),button('플랫폼 전체 백업·복원 (내 서재)',()=>{if(typeof libraryView==='function')libraryView()},'ux-admin-btn'),button('현재 바인더 초기화',proxy('newBinder'),'ux-admin-btn danger')]);
  for(const a of admins)sec(a.title,[button(a.label||a.title,a.run,'ux-admin-btn')]);
  const info=mk('div','asset-meta ux-sysinfo');info.id='uxSysInfo';sec('시스템 정보',[info]);

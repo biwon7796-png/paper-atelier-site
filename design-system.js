@@ -8,7 +8,7 @@ const M=root.NBMood||(typeof require==='function'?require('./mood-presets.js'):n
 /* functional (non-aesthetic) elements that remain in the default library */
 const FUNCTIONAL_DECORATIONS=Object.freeze(['fold-v','fold-h']);
 const LEGACY=Object.freeze({
- label:'Legacy 디자인 v1 (Phase02, 2026-12)',
+ label:'꾸미기 장식 (기본 제공)',
  decorations:Object.freeze(D.catalog.map(x=>x.id).filter(id=>!FUNCTIONAL_DECORATIONS.includes(id))),
  moods:Object.freeze(M.presets.map(p=>p.id)),
  palettes:Object.freeze(['dawn','lavender','olive','terracotta','rose','sea','autumn','forest','gold','ink','peach','celadon']),
@@ -26,8 +26,8 @@ function validRenewal(r){return !!(r&&r.version===1&&['awaiting-approval','appro
 let renewal={version:1,status:'awaiting-approval',palettes:[],typography:[],collections:[],templates:[]},loading=null;
 function load(base='design-system/'){if(loading)return loading;loading=(async()=>{try{const r=await fetch(base+'renewal.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(validRenewal(j))renewal=j}}catch{}return renewal})();return loading}
 const isEmpty=()=>ARR.every(k=>!renewal[k].length);
-/* user preference: open the Legacy archive in design dialogs (studio record, default off) */
-const legacyVisible=studio=>!!studio?.showLegacy;
+/* user preference: show the 꾸미기 장식 (Phase02 code-drawn designs) in design dialogs — shown by default; showLegacy:false hides them */
+const legacyVisible=studio=>studio?.showLegacy!==false;
 /* how much Legacy design a binder uses (for hints; never blocks anything) */
 function audit(binder){
  const out={decorations:0,moods:0,textures:0,finishes:0,seals:0,total:0};
@@ -51,11 +51,11 @@ const doc=()=>typeof document!=='undefined'?document:null;
 if(doc()){const a=doc().getElementById('assetLibrary'),m=doc().getElementById('moodDesign'),p=doc().getElementById('premiumDesign');if(a&&m)m.before(a);if(p)p.textContent='고해상도 이미지 · 인장'}
 /* banner + switch shown at the top of design dialogs */
 DS.banner=function(body,reopen){
- const on=DS.legacyVisible(studio),a=DS.audit(state),box=el('div','renewal-banner'+(on?' legacy-on':''));
- box.append(el('strong','',on?'Legacy 보관함 표시 중':'새 디자인 시스템 준비 중'),el('p','',on?'기존(Phase02) 디자인입니다. 기존 제작물 호환을 위해 보관하며, 새 디자인 라이브러리에는 포함되지 않습니다.':'기존 디자인은 Legacy로 보관되었습니다. 승인된 새 디자인은 「디자인 자산」과 새 컬렉션으로 등록됩니다.'+(DS.isEmpty()?' (현재 승인 대기)':'')));
- if(a.total)box.append(el('p','renewal-audit','이 바인더는 Legacy 디자인 '+a.total+'개를 사용합니다. 화면·인쇄·PDF에는 그대로 나오며, 페이지에서 직접 선택해 편집할 수 있습니다.'));
- const row=el('div','rowbtn');row.append(btn(on?'Legacy 보관함 닫기':'Legacy 보관함 열기',()=>{if(updateStudio(n=>{if(on)delete n.showLegacy;else n.showLegacy=true}))reopen()}));
- if(!on&&doc()?.getElementById('assetLibrary'))row.append(btn('디자인 자산 열기',()=>doc().getElementById('assetLibrary').click(),'primary'));
+ const on=DS.legacyVisible(studio);if(on)return;
+ const box=el('div','renewal-banner');
+ box.append(el('strong','','꾸미기 장식을 숨긴 상태입니다'),el('p','','스티커·테두리·인장·종이 질감 같은 기본 꾸미기 장식을 다시 보이게 할 수 있습니다. 이미 놓은 장식은 그대로 표시·편집·인쇄됩니다.'));
+ const row=el('div','rowbtn');row.append(btn('꾸미기 장식 보이기',()=>{if(updateStudio(n=>{delete n.showLegacy}))reopen()}));
+ if(doc()?.getElementById('assetLibrary'))row.append(btn('디자인 자산 열기',()=>doc().getElementById('assetLibrary').click(),'primary'));
  box.append(row);body.prepend(box);return box;
 };
 })(typeof globalThis!=='undefined'?globalThis:this);

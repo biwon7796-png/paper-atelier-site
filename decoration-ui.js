@@ -58,7 +58,7 @@ const previous=renderBlockSettings;
 renderBlockSettings=function(){
  previous();const selectedBlock=block();if(!D.isDecoration(selectedBlock))return;
  const q=selectedBlock,item=D.get(q.decoration.id),holder=$('blockSettings'),pane=el('div','blockinfo decoration-settings');
- holder.replaceChildren(pane);pane.append(el('strong','',item.name));if(DS&&DS.isLegacyDecoration(q.decoration.id))pane.append(el('small','legacy-badge','Legacy 디자인 · 기존 제작물 호환용'));
+ holder.replaceChildren(pane);pane.append(el('strong','',item.name));
  function set(k,v){edit(p=>D.change(p.blocks.find(b=>b.id===q.id),k,v),q.id)}
  function number(label,key,value,min,max,step=1){const l=el('label','',label),n=el('input');n.type='number';n.value=Math.round(value*10)/10;n.min=min;n.max=max;n.step=step;n.onchange=()=>{if(n.value.trim()==='')return;const v=Number(n.value);if(Number.isFinite(v))set(key,clamp(v,min,max))};l.append(n);return l}
  let row=el('div','two');row.append(number('가로 위치 (%)','x',q.x,0,100-q.w,.5),number('세로 위치 (%)','y',q.y,0,100-q.h,.5),number('너비 (%)','w',q.w,2,100-q.x,.5),number('높이 (%)','h',q.h,2,100-q.y,.5),number('회전 (°)','angle',q.decoration.angle,-180,180));
@@ -74,4 +74,5 @@ renderBlockSettings=function(){
  if(D.fullPage(item)&&item.category==='frame')pane.append(el('p','hint','테두리는 본문 영역 가장자리에 그려집니다. 글과 겹치면 여백을 넓히거나 글 영역을 조금 안쪽으로 옮기세요.'));
  if(item.category==='illustration')pane.append(el('p','hint','배경 삽화입니다. 표시 강도 20~40%가 글 읽기에 편합니다. 가장자리를 끌어 위치를 옮길 수 있습니다.'));
 };
+(typeof window!=='undefined'?window:globalThis).NBDecorationUI={add,catalog:()=>D.catalog.filter(i=>!(DS&&DS.isFunctionalDecoration(i.id)))};
 })();

@@ -22,7 +22,7 @@ function buildIndex(assets){
 /* f: {q, source, collection ('Botanical_Art' or 'my:<name>'), category, color, mood, season, use, transparency ('yes'|'no'), favorites:[ids], favoritesOnly, recent:[ids], recentOnly, sort ('new'|'name'|'recent')} */
 function filter(index,f={}){
  const toks=lower(f.q).normalize('NFC').split(/\s+/).filter(Boolean),fav=new Set(f.favorites||[]),rec=f.recent||[],recSet=new Set(rec);
- let out=index.filter(x=>(!f.source||x.source===f.source)
+ let out=index.filter(x=>(!f.source||(x.source===f.source||f.source==='official'&&x.source==='builtin'))
   &&(!f.collection||(f.collection.startsWith('my:')?x.source==='user'&&x.a.collection===f.collection.slice(3):x.cols.includes(f.collection)))
   &&(!f.category||x.cat===f.category)&&(!f.color||x.fam.includes(f.color))&&(!f.mood||x.mood.includes(f.mood))&&(!f.season||x.seasonal.includes(f.season))&&(!f.use||x.uses.includes(f.use))
   &&(!f.transparency||x.transparency===(f.transparency==='yes'))&&(!f.favoritesOnly||fav.has(x.id))&&(!f.recentOnly||recSet.has(x.id))&&toks.every(t=>x.hay.includes(t)));

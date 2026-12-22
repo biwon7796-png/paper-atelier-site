@@ -27,7 +27,7 @@ function pngSection(body){
  body.append(dl,ex,status);
 }
 const DSX=typeof NBDesignSystem!=='undefined'?NBDesignSystem:null;
-function open(){if(DSX&&!DSX.legacyVisible(studio)){const body=openStudio('고해상도 이미지 · 인장','현재 페이지를 인쇄용 고해상도 PNG로 저장합니다. 인장·마감 효과·종이 질감·컬렉션은 Legacy 보관함에 있습니다.');DSX.banner(body,open);pngSection(body);return}openLegacyPremium()}
+function open(){if(DSX&&!DSX.legacyVisible(studio)){const body=openStudio('고해상도 이미지 · 인장','현재 페이지를 인쇄용 고해상도 PNG로 저장합니다. 인장·마감 효과·종이 질감·컬렉션은 관리 도구에서 「꾸미기 장식 보이기」를 켜면 다시 나타납니다.');DSX.banner(body,open);pngSection(body);return}openLegacyPremium()}
 function openLegacyPremium(){
  const body=openStudio('프리미엄 · 인장','소장하고 선물하고 싶은 마감을 더합니다. 금박·은박·진주·반짝이·양각·음각은 화면과 PDF, 일반 프린터를 위한 디지털 표현입니다.');if(DSX)DSX.banner(body,open);
  /* collections */

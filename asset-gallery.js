@@ -27,7 +27,7 @@ function toggle(on){if(!dock)build();const show=on??dock.hidden;dock.hidden=!sho
 function draw(){
  if(dirty)rebuild();const fc=B.facets(index);
  const src=dock.querySelector('.dock-sources');src.replaceChildren();
- for(const [v,n] of [['','전체'],['official','공식'],['user','내 디자인'],['legacy','Legacy']]){const b=btn(n,()=>{f.source=v;f.collection='';draw()},'dock-chip');b.setAttribute('aria-pressed',String(f.source===v));src.append(b)}
+ for(const [v,n] of [['','전체'],['official','기본 디자인'],['legacy','꾸미기'],['user','내 디자인']]){const b=btn(n,()=>{f.source=v;f.collection='';draw()},'dock-chip');b.setAttribute('aria-pressed',String(f.source===v));src.append(b)}
  const cols=dock.querySelector('.dock-cols');cols.replaceChildren();
  const colItems=f.source==='user'?fc.myCollections.map(([n,c])=>['my:'+n,n,c]):fc.collections;
  for(const [id,label,count] of colItems){const b=btn(label+(count?' '+count:''),()=>{f.collection=f.collection===id?'':id;draw()},'dock-col'+(count?'':' empty'));b.setAttribute('aria-pressed',String(f.collection===id));cols.append(b)}
@@ -43,7 +43,7 @@ function draw(){
  if(fc.transparencyKnown)sel('transparency',[['yes','투명 배경'],['no','배경 있음']],'배경 투명도');
  for(const [k,n] of [['favoritesOnly','★ 즐겨찾기'],['recentOnly','최근 사용'],['showHidden','숨긴 자산']]){const b=btn(n,()=>{f[k]=!f[k];if(k==='showHidden')dirty=true;draw()},'dock-chip');b.setAttribute('aria-pressed',String(f[k]));fl.append(b)}
  const grid=dock.querySelector('.dock-grid');grid.replaceChildren();observer?.disconnect();
- if(f.source==='legacy'){grid.append(el('p','dock-empty','Legacy 디자인(Phase02 장식·인장·질감·컬렉션)은 기존 제작물 호환용으로 보관되어 있습니다. 기존 제작물에 놓인 Legacy 장식은 그대로 표시·편집·인쇄됩니다.'),btn('Legacy 보관함 열기',()=>{toggle(false);$('decorationDesign')?.click()}));return}
+ if(f.source==='legacy'){cols.replaceChildren();fl.replaceChildren();drawDecorations(grid);return}
  current=B.filter(index,{...f,source:f.source||'',favorites:favs(),recent:recent(),sort:f.sort||(f.recentOnly?'recent':'')});shown=0;
  if(!current.length){const col=f.collection&&!f.collection.startsWith('my:')?P.colLabel(f.collection):'';
   grid.append(el('p','dock-empty',col?'「'+col+'」 컬렉션에는 아직 등록된 디자인이 없습니다. 캡틴이 승인한 디자인이 JDAL 패키지로 들어오면 이곳에 표시됩니다.':index.length?'조건에 맞는 디자인이 없습니다.':'아직 등록된 디자인이 없습니다. 「패키지 가져오기」로 승인된 JDAL 디자인을 가져오거나 「내 이미지 등록」으로 개인 이미지를 추가하세요.'));return}
@@ -126,6 +126,18 @@ function openImport(){
    const pv=el('div','import-preview');const tmp=[];for(const it of res.items){const u=URL.createObjectURL(new Blob([it.bytes],{type:it.meta.mime}));tmp.push(u);const c=el('div','import-item'+(it.action==='duplicate'?' dup':''));const i=el('img');i.src=u;i.alt='';c.append(i,el('strong','',it.meta.name),el('small','',it.meta.jdal.assetId+' · '+P.catLabel(it.meta.jdal.category)+(it.action==='duplicate'?' · 이미 있음':'')));pv.append(c)}out.append(pv);
    const go=btn(res.summary.add?'확인 — '+res.summary.add+'개 등록':'새로 등록할 자산 없음',async()=>{go.disabled=true;try{const ids=await S.addOfficial(res.items,(v,t)=>{bar.value=.6+v*.4;status.textContent=t});bar.value=1;status.textContent=ids.length+'개 등록 완료';tmp.forEach(u=>URL.revokeObjectURL(u));toast('공식 디자인 '+ids.length+'개를 등록했습니다.');f.source='official';dirty=true;closeStudio();toggle(true)}catch(e){status.textContent='등록 실패 — 아무것도 등록하지 않았습니다: '+(e.message||'');go.disabled=false}},'primary');go.disabled=!res.summary.add;out.append(go);
   }catch(e){status.textContent=e.message||'패키지를 읽지 못했습니다.'}};
+}
+/* 꾸미기 장식: the app's built-in code-drawn decorations (stickers, tape, frames, seals ...), placed with one tap */
+function drawDecorations(grid){
+ const UI=window.NBDecorationUI,D=window.NBDecoration;if(!UI||!D){grid.append(el('p','dock-empty','꾸미기 장식을 불러오지 못했습니다.'));return}
+ const q=(f.q||'').trim().toLowerCase(),items=UI.catalog().filter(i=>!q||i.name.toLowerCase().includes(q));
+ if(!items.length){grid.append(el('p','dock-empty','조건에 맞는 꾸미기 장식이 없습니다.'));return}
+ for(const [tab,label] of D.tabs){const list=items.filter(i=>(i.tab||i.category)===tab);if(!list.length)continue;
+  grid.append(el('h4','dock-deco-head',label+' '+list.length));
+  for(const item of list){const b=el('button','dock-deco');b.type='button';b.title=item.name+' 추가';b.setAttribute('aria-label',item.name+' 추가');
+   const c=el('canvas','dock-deco-sample'),wide=item.category==='tape'||item.category==='highlight'||item.category==='divider',w=wide?96:Math.min(96,72*(item.ratio||1)),h=wide?(item.category==='divider'?24:18):w/(item.ratio||1);
+   try{D.drawCanvas(c,{id:item.id,color:item.color,angle:0,opacity:1},w,h)}catch{}
+   b.append(c,el('span','',item.name));b.onclick=()=>UI.add(item);grid.append(b)}}
 }
 /* personal images export: originals + manifest (no approval or rights claims added) */
 async function exportPersonal(){
