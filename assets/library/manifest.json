@@ -2542,6 +2542,426 @@
       "file": "illustration/pa-pentecost-art3-31e15a74.webp",
       "approvedBy": "캡틴",
       "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-18716151-e4ed7948",
+      "name": "피사의 사탑과 천사 조각",
+      "category": "illustration",
+      "collection": "세계 명소",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1852,
+      "bytes": 342236,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/18716151/",
+        "author": "Efrem Efre",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 3cff3b82c5a5303ed6a60301e48bc1f22d639363ef22978762d90bcb0da9d374"
+      },
+      "sha256": "e4ed7948a2d6bdf75034edef12bca37ea6285fe77ca02ecd46fc544c825df595",
+      "file": "illustration/pa-place-18716151-e4ed7948.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-6366492-7704903a",
+      "name": "피사 대성당과 사탑",
+      "category": "illustration",
+      "collection": "세계 명소",
+      "mime": "image/webp",
+      "width": 2205,
+      "height": 2480,
+      "bytes": 381902,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/6366492/",
+        "author": "Tom D'Arby",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 9aed4b3da3e2c587c788b98b4f71bed1e24098a5d3eba0dcb75fee75a4a98145"
+      },
+      "sha256": "7704903a77b417399a317a9f15f4d2fa7e125ddb74c4dde6ac3d59e6f4115c7e",
+      "file": "illustration/pa-place-6366492-7704903a.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-19472700-9366b587",
+      "name": "푸른 하늘의 로마 콜로세움",
+      "category": "illustration",
+      "collection": "세계 명소",
+      "mime": "image/webp",
+      "width": 1860,
+      "height": 2480,
+      "bytes": 1274964,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/19472700/",
+        "author": "nomundodejr",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 372a7d5402b971e68694cac90c02582ea6ced108a4e48eacb6f2c88bdf9312ea"
+      },
+      "sha256": "9366b587e270e5414a7954e73b26494d3cb05a0f1a849f73893c593b64da2d5b",
+      "file": "illustration/pa-place-19472700-9366b587.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-33845904-8e353321",
+      "name": "저녁 불빛의 콜로세움",
+      "category": "illustration",
+      "collection": "세계 명소",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1653,
+      "bytes": 522164,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/33845904/",
+        "author": "Manuel Cortés",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 92e7bdd26a632b83e68389ab980083cf68221cca189b7207a0c6239837854874"
+      },
+      "sha256": "8e35332140610b865cd173f45d13832bbc745ee38ada705580983691c41f211e",
+      "file": "illustration/pa-place-33845904-8e353321.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-31920022-471cce4a",
+      "name": "황혼의 콜로세움 아치",
+      "category": "illustration",
+      "collection": "세계 명소",
+      "mime": "image/webp",
+      "width": 1860,
+      "height": 2480,
+      "bytes": 1074776,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/31920022/",
+        "author": "Paolo Bici",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 1ae63b38b983feb0578d5ce8bc7861cb140349455d1b985cd864b0e7854a5de1"
+      },
+      "sha256": "471cce4ad0f36cb2f29ed13ad130ef744498f58a3aa713f4bbaba7ede1349db2",
+      "file": "illustration/pa-place-31920022-471cce4a.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-41164224-054e8bdc",
+      "name": "파리 에펠탑과 트로카데로",
+      "category": "illustration",
+      "collection": "세계 명소",
+      "mime": "image/webp",
+      "width": 1984,
+      "height": 2480,
+      "bytes": 623772,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/41164224/",
+        "author": "Ricardo Contreras Plaza",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 cfa8c018100bb43b0c8b11adf9cf1648f481e8317410d2f6065ef3f134e16ab1"
+      },
+      "sha256": "054e8bdc3c7f547ac65a82aa15afa8668bd97da78b03f74049560467b619c235",
+      "file": "illustration/pa-place-41164224-054e8bdc.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-30452322-04242a99",
+      "name": "시계탑과 금빛 가로등",
+      "category": "illustration",
+      "collection": "세계 명소",
+      "mime": "image/webp",
+      "width": 1653,
+      "height": 2480,
+      "bytes": 349256,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/30452322/",
+        "author": "Ehaan Dewa",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 de0ae031b7c706f96de53915f3cf685909a648e731d63bec5ff0080e82a6af4f"
+      },
+      "sha256": "04242a99b14d612c1b6d27b4be38417db120cb3bdd0ee67eb13d9fed4a9956dc",
+      "file": "illustration/pa-place-30452322-04242a99.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-32902075-4a5e6b47",
+      "name": "기자 피라미드와 스핑크스",
+      "category": "illustration",
+      "collection": "세계 명소",
+      "mime": "image/webp",
+      "width": 1860,
+      "height": 2480,
+      "bytes": 1008022,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/32902075/",
+        "author": "Aboud",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 b97df438904af1a54f1a664a464062b6f8b12e15dba3f4cc8d6ce7aa297267cb"
+      },
+      "sha256": "4a5e6b47930a42199ac95dff4ee30f512c07deb526ef6761dc280dc821d69284",
+      "file": "illustration/pa-place-32902075-4a5e6b47.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-16817434-45a549e1",
+      "name": "노을 진 에펠탑",
+      "category": "illustration",
+      "collection": "세계 명소",
+      "mime": "image/webp",
+      "width": 1958,
+      "height": 2480,
+      "bytes": 236934,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/16817434/",
+        "author": "Josh Withers",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 d65c7582ece3ea4098a24b437ee430f77e5178fdf6d48090efb3a4a15cb77bce"
+      },
+      "sha256": "45a549e1b814e527905b446fd798c75a11b34aaf7ed5d81173287cf030109159",
+      "file": "illustration/pa-place-16817434-45a549e1.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-30284228-6d63b138",
+      "name": "감람산에서 본 예루살렘 구시가",
+      "category": "illustration",
+      "collection": "성지 · 이스라엘",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1656,
+      "bytes": 496364,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/30284228/",
+        "author": "Duc Tinh Ngo",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 8c2b52b70ec0a572f6c4f50799c8d4bfd9cb05bd1a824594009f7e2b6c440960"
+      },
+      "sha256": "6d63b138b87db501b46898ac44f0b4c3ff450a255dac903db4376a0aeb0a1de8",
+      "file": "illustration/pa-place-30284228-6d63b138.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-30284227-d5a5532c",
+      "name": "예루살렘 시온산과 성벽",
+      "category": "illustration",
+      "collection": "성지 · 이스라엘",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1655,
+      "bytes": 432818,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/30284227/",
+        "author": "Duc Tinh Ngo",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 4658758a768a7e26572646027b0f73f9dc38193bbda7e6037a53bc514dc82a23"
+      },
+      "sha256": "d5a5532cc7ab723a96760e9e43834503a66dd320528f234e0b8e05137703001c",
+      "file": "illustration/pa-place-30284227-d5a5532c.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-30284224-140ce297",
+      "name": "감람산 묘지의 순례자들",
+      "category": "illustration",
+      "collection": "성지 · 이스라엘",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1656,
+      "bytes": 321068,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/30284224/",
+        "author": "Duc Tinh Ngo",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 00f12ac48b341e350f2b01bba7c699836bbe3038d5b5a6d93853786c17f0ffd2"
+      },
+      "sha256": "140ce2975dc4575dbb3024a872ba8854f86986f4128a3bbfec9ef3eb641033f7",
+      "file": "illustration/pa-place-30284224-140ce297.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-30187310-58f1a3b0",
+      "name": "유대 광야의 구릉",
+      "category": "illustration",
+      "collection": "성지 · 이스라엘",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1656,
+      "bytes": 972230,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/30187310/",
+        "author": "Duc Tinh Ngo",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 f99faee05dc5e7d1c73aaefcceeef72b50fdad944b94531805e574814ecc8396"
+      },
+      "sha256": "58f1a3b0f91b188ef3193b9751e92f7431a5ab9bf0bcbccb9d47a7a678ebc919",
+      "file": "illustration/pa-place-30187310-58f1a3b0.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-30284225-a6608633",
+      "name": "감람산 묘지와 예루살렘 시가지",
+      "category": "illustration",
+      "collection": "성지 · 이스라엘",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1656,
+      "bytes": 340730,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/30284225/",
+        "author": "Duc Tinh Ngo",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 5298434f257e8d8fa4f0ba23c209ffa457d3f8cc363c0589a3000e2cb4b0059f"
+      },
+      "sha256": "a6608633c7a709e83b12e64bdf3db9a8740972763c7b165c06e4a08e64888830",
+      "file": "illustration/pa-place-30284225-a6608633.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-30187309-7ef5c17c",
+      "name": "유대 광야의 굽은 길",
+      "category": "illustration",
+      "collection": "성지 · 이스라엘",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1656,
+      "bytes": 783654,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/30187309/",
+        "author": "Duc Tinh Ngo",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 2686ba7099fb7a61d926b6d6a494489dea50bea125a841d52248bae44493b3f8"
+      },
+      "sha256": "7ef5c17c4ac501ba4f149af71dafa84fd9766224bdb19f208cece2b176a71505",
+      "file": "illustration/pa-place-30187309-7ef5c17c.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-35651041-f20de39a",
+      "name": "예루살렘 거리 풍경",
+      "category": "illustration",
+      "collection": "성지 · 이스라엘",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1654,
+      "bytes": 737524,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/35651041/",
+        "author": "geox3",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 603af1f44c429d6cad29be4d8c3945dc20008e44e559b6c1862ae5bae80bf513"
+      },
+      "sha256": "f20de39ad4fcf769708971589af2bedb4011f7dc1c4e344d8cd3df9a92cad7f4",
+      "file": "illustration/pa-place-35651041-f20de39a.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-17814820-419d5875",
+      "name": "돌로 쌓은 옛 첨탑",
+      "category": "illustration",
+      "collection": "성지 · 이스라엘",
+      "mime": "image/webp",
+      "width": 1653,
+      "height": 2480,
+      "bytes": 531990,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/17814820/",
+        "author": "andromeda99",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 6b51f1e8dbf8d1f63c1a16c2f76604ff72f072a6e408d34313d28aab488c86f4"
+      },
+      "sha256": "419d5875018e0ab8e371e397546b212fd865629adbfe6da907c0b04bd239070a",
+      "file": "illustration/pa-place-17814820-419d5875.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-11696778-0cb328d3",
+      "name": "예루살렘 성전산과 남쪽 성벽",
+      "category": "illustration",
+      "collection": "성지 · 이스라엘",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1653,
+      "bytes": 1086964,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/11696778/",
+        "author": "Yasir Gürbüz",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 6e153b250d48196f8b28c3fcf8bc75634b7e77da766e487fcba595d07373b6ee"
+      },
+      "sha256": "0cb328d399dfc50d88619f1be7005af90012f3d906f54344eacff2faed9c6627",
+      "file": "illustration/pa-place-11696778-0cb328d3.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-14054224-22728976",
+      "name": "예루살렘 아침 거리",
+      "category": "illustration",
+      "collection": "성지 · 이스라엘",
+      "mime": "image/webp",
+      "width": 1653,
+      "height": 2480,
+      "bytes": 540878,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/14054224/",
+        "author": "Samuel Markovich",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 ea6cb1967acb6c5d781891d5c69ddd30ee28d9cfbb88603edc2b62dba392e50f"
+      },
+      "sha256": "22728976331b1587d6ce1fcd504133303562b6738d524182667a543af53d009f",
+      "file": "illustration/pa-place-14054224-22728976.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
+    },
+    {
+      "id": "lib-pa-place-30187305-c19c835d",
+      "name": "사해 해변",
+      "category": "illustration",
+      "collection": "성지 · 이스라엘",
+      "mime": "image/webp",
+      "width": 2480,
+      "height": 1656,
+      "bytes": 385320,
+      "status": "approved",
+      "license": {
+        "type": "free-stock",
+        "source": "Pexels · https://www.pexels.com/photo/30187305/",
+        "author": "Duc Tinh Ngo",
+        "note": "캡틴 제공 Pexels 사진. 상업적 사용 가능·출처 표기 선택. 변형 없는 그대로의 사진 판매 금지, 인물·장소를 부정적으로 묘사 금지. 원본 SHA-256 0dfe482c5579aacf5fa63d742b97bc5924f1a7ac7c96ca29e95c525adc5f1139"
+      },
+      "sha256": "c19c835df361a47db1b7e00150fc25448d8587a5f06caccd70cc6893e4a76919",
+      "file": "illustration/pa-place-30187305-c19c835d.webp",
+      "approvedBy": "캡틴",
+      "approvedAt": "2026-12-22"
     }
   ]
 }
