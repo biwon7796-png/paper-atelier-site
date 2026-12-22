@@ -175,7 +175,8 @@ const zip=(u,g,x,y,col)=>Array.from({length:5},(_,i)=>BOX(u,g(x+i*6.4,y,5.6,7),'
 function envelope(o){const s=S[o.col];return {id:o.id,name:o.name,product:'envelope',kind:o.kind||'봉투',sub:o.sizeName,collection:s.name,col:o.col,layout:o.layout||'whitespace',mood:o.mood,occasion:o.occasion,desc:o.desc,sheet:o.sheet,
  print:o.print||'완성 봉투를 수동 급지에 넣고 실제 크기(100%)로 단면 인쇄 · 프린터의 봉투 방향 표시 확인 · 봉투 크기와 판형이 같은지 먼저 확인',fields:o.fields||[['from','보내는 사람'],['to','받는 사람']],
  pages:u=>{const [W,H]=LC.dims(o.sheet);const g=G(W,H,0);return [{title:'',blocks:[BOX(u,g(0,0,W,H),s.bg),...o.blocks(u,g,s,W,H)].filter(Boolean)}]}}}
-const addr=(u,g,s,x,y,w)=>[T(u,g(x,y,w,7),'받는 분',2.9,{family:s.b,color:s.acc}),T(u,g(x,y+7,w,22),'이름 귀하\n주소',4.2,{family:s.t,color:s.ink,leading:1.8,field:'to'}),LINES(u,g(x,y+10,w,20),8.5,s.line,{field:'addrlines'}),...zip(u,g,x,y+33,s.line)];
+/* writing lines sit under the address text so the address stays clickable/editable */
+const addr=(u,g,s,x,y,w)=>[T(u,g(x,y,w,7),'받는 분',2.9,{family:s.b,color:s.acc}),LINES(u,g(x,y+10,w,20),8.5,s.line,{field:'addrlines'}),T(u,g(x,y+7,w,22),'이름 귀하\n주소',4.2,{family:s.t,color:s.ink,leading:1.8,field:'to'}),...zip(u,g,x,y+33,s.line)];
 const sender=(u,g,s,x,y)=>[T(u,g(x,y,64,15),'보내는 사람\n이름 · 주소',2.9,{family:s.b,color:s.soft,leading:1.6,field:'from'}),...zip(u,g,x,y+16,s.line)];
 const stamp=(u,g,s,x,y)=>[BOX(u,g(x,y,20,24),'transparent',{border:true,borderColor:s.line,lineWidth:.3}),T(u,g(x,y+8,20,8),'STAMP',2.6,{family:'garamond',color:s.soft,align:'center',role:'caption'})];
 def(envelope({id:'sig-env-quiet',name:'은행잎 C6 봉투',sizeName:'C6',col:'nordic-minimal',mood:'차분한',occasion:['안부','감사'],sheet:sheet('C6','landscape',0),desc:'C6(114×162) 봉투 앞면 · 우편번호 칸과 우표 자리 · A6 카드용',
@@ -195,7 +196,7 @@ def(envelope({id:'sig-env-fold-a4',name:'직접 접는 봉투 도안 (A6 카드�
   T(u,g(x-15,y+h/2-6,14,12),'풀칠',3,{family:'gothic',color:'#8a8a8a',align:'center'}),T(u,g(x+w+1,y+h/2-6,14,12),'풀칠',3,{family:'gothic',color:'#8a8a8a',align:'center'}),
   T(u,g(x+10,y-30,w-20,10),'덮개 · 접어서 닫기',3,{family:'gothic',color:'#8a8a8a',align:'center'}),
   T(u,g(12,6,186,10),'진한 선을 따라 자르고, 양옆 풀칠 칸을 안으로 접어 붙인 뒤 카드를 넣고 덮개를 접습니다.',3,{family:'gothic',color:'#555',align:'center'}),
-  T(u,g(x+14,y+20,w-28,8),'받는 분',2.9,{family:s.b,color:s.acc}),T(u,g(x+14,y+28,w-28,24),'이름 귀하\n주소',4.2,{family:s.t,color:s.ink,leading:1.8,field:'to'}),LINES(u,g(x+14,y+31,w-28,20),8.5,s.line,{field:'addrlines'}),
+  T(u,g(x+14,y+20,w-28,8),'받는 분',2.9,{family:s.b,color:s.acc}),LINES(u,g(x+14,y+31,w-28,20),8.5,s.line,{field:'addrlines'}),T(u,g(x+14,y+28,w-28,24),'이름 귀하\n주소',4.2,{family:s.t,color:s.ink,leading:1.8,field:'to'}),
   T(u,g(x+14,y+h-30,w-28,16),'보내는 사람\n이름 · 주소',2.9,{family:s.b,color:s.soft,leading:1.6,field:'from'}),
   FOLDH(u,y,297),FOLD(u,x,210),FOLD(u,x+w,210)]}}));
 

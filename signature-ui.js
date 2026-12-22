@@ -42,6 +42,8 @@ function gallery(body,{product}={}){
  const rec=prefs().recent.map(id=>S.DESIGNS.find(d=>d.id===id)).filter(d=>d&&(!product||d.product===product.id)).slice(0,4);
  if(rec.length&&!product){const r=mk('div','sig-recent');r.append(mk('span','sig-recent-t','최근 사용'));for(const d of rec){const b=mk('button','ux-chip',d.name);b.type='button';b.onclick=()=>detail(d);r.append(b)}sec.append(r)}
  sec.append(chips,tools,grid);draw();body.append(sec)}
+/* placed size (mm) of the block that carries a field, for fitting replacement photos */
+function boxMm(d,key){const [W,H]=NBLetterCard.dims(d.sheet);for(const p of d.pages(()=>'x'))for(const b of p.blocks)if(b&&b.field===key)return [W*b.w/100,H*b.h/100,b.fit||'cover'];return [W,H,'cover']}
 /* ② detail: big preview of every face, rights, words/photo form */
 function detail(d){
  const body=openStudio(d.name,'② 문구와 사진을 바꾸고 「이 디자인으로 만들기」를 누르면 편집 화면이 열립니다. 지금 작업은 내 서재에 보존됩니다.');
@@ -58,20 +60,24 @@ function detail(d){
  body.append(info);
  /* form: sample wording prefilled */
  const sample={};for(const p of d.pages(()=>'x'))for(const b of p.blocks)if(b&&b.field&&b.type==='text'&&!(b.field in sample))sample[b.field]=b.text;
- const form=mk('div','sig-form');const vals={};
+ const form=mk('div','sig-form');const vals={};const pending=new Set();const go=mk('button','primary','이 디자인으로 만들기');go.type='button';
  for(const [key,label] of d.fields){if(/^photo/.test(key)){const l=mk('label','studio-field');l.append(mk('span','',label+' (선택)'));const inp=mk('input');inp.type='file';inp.accept='image/png,image/jpeg,image/webp';inp.dataset.key=key;
-   inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;if(f.size>12*1024*1024){toast('사진은 12MB 이하로 골라 주세요.');inp.value='';return}const r=new FileReader();r.onload=()=>{if(/^data:image\/(png|jpeg|webp);base64,/.test(String(r.result))){vals[key]={image:String(r.result)};toast('사진을 바꿀 준비가 되었습니다.')}else toast('PNG·JPG·WebP 사진만 사용할 수 있습니다.')};r.readAsDataURL(f)};l.append(inp);form.append(l);continue}
+   /* phone photos are fitted to the photo box (about 300 ppi) before use: an unfitted large photo overflowed browser
+      storage and the design did not open */
+   const box=boxMm(d,key);inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;pending.add(key);go.disabled=true;go.textContent='사진 준비 중…';
+    try{const r=await NBImagePaste.fitImage(f,{wmm:box[0],hmm:box[1],fit:box[2]});const src=r.src;if(!/^data:image\/(png|jpeg|webp);base64,/.test(src))throw Error('PNG·JPG·WebP 사진만 사용할 수 있습니다.');vals[key]={image:src};toast('사진을 바꿀 준비가 되었습니다.'+(r.ppi?' ('+NBImagePaste.ppiNote(r.ppi)+')':''))}
+    catch(e){inp.value='';delete vals[key];toast(e.message||'사진을 읽지 못했습니다.')}finally{pending.delete(key);if(!pending.size){go.disabled=false;go.textContent='이 디자인으로 만들기'}}};l.append(inp);form.append(l);continue}
   if(!(key in sample))continue;const l=mk('label','studio-field');l.append(mk('span','',label));const long=sample[key].length>40||sample[key].includes('\n');const inp=mk(long?'textarea':'input');if(long)inp.rows=Math.min(7,Math.max(2,Math.ceil(sample[key].length/38)));inp.value=sample[key];inp.dataset.key=key;inp.oninput=()=>{vals[key]=inp.value};l.append(inp);form.append(l)}
  body.append(mk('h3','ux-step','문구·사진 바꾸기'),form);
- const act=mk('div','studio-actions');const go=mk('button','primary','이 디자인으로 만들기');go.type='button';go.onclick=()=>create(d.id,vals);
+ const act=mk('div','studio-actions');go.onclick=()=>{if(pending.size){toast('사진을 준비하고 있습니다. 잠시 후 다시 눌러 주세요.');return}create(d.id,vals)};
  const back=mk('button','ux-back','← 다른 디자인 보기');back.type='button';back.onclick=()=>window.NBUX?.openDesignFlow?.();act.append(go,back);body.append(act)}
 function zoom(d,i){const dlg=mk('div','sig-zoom');dlg.setAttribute('role','dialog');dlg.setAttribute('aria-label',d.name+' 크게 보기');const im=mk('img');im.src=preview(d.id,i);im.alt=d.name;const x=mk('button','sig-zoom-x','닫기');x.type='button';const close=()=>dlg.remove();x.onclick=close;dlg.onclick=e=>{if(e.target===dlg)close()};dlg.addEventListener('keydown',e=>{if(e.key==='Escape')close()});dlg.append(im,x);document.body.append(dlg);x.focus()}
 /* ③ create through the existing layout path; signature designs never get an extra decoration set */
 function create(id,vals={}){const l=NBLetterCard.byId(id),d=S.DESIGNS.find(x=>x.id===id);if(!l||!d)return false;
  const b0=defaults();b0.pages=[makePage('blank')];b0.active=b0.pages[0].id;let next;try{next=NBLetterCard.apply(b0,id,uid,fmtDate,{legacy:true})}catch(e){toast(e.message);return false}
  next.pages=S.fill(next.pages.slice(1),vals);next.active=next.pages[0].id;next.name=d.name;next.sigId=id;next.custom=JSON.parse(JSON.stringify(state.custom||[]));
- if(!loadProject(next,{copy:true}))return false;const p=prefs();p.recent=[id,...p.recent.filter(x=>x!==id)].slice(0,20);savePrefs(p);
- if(typeof closeStudio==='function')closeStudio();window.NBUX?.hideHome?.();window.NBUX?.showFlow?.('design');toast('「'+d.name+'」을 만들었습니다. 글자를 눌러 바로 고치고, 상단 「출력」에서 인쇄·PDF·이미지로 저장하세요.');return true}
+ if(!loadProject(next,{copy:true})){toast('저장 공간이 부족해 디자인을 열지 못했습니다. 사진을 줄이거나 내 서재에서 쓰지 않는 작업을 정리한 뒤 다시 시도해 주세요.');return false}const p=prefs();p.recent=[id,...p.recent.filter(x=>x!==id)].slice(0,20);savePrefs(p);
+ if(typeof closeStudio==='function')closeStudio();window.NBUX?.hideHome?.();window.NBUX?.showFlow?.('design');toast('「'+d.name+'」을 만들었습니다. 글자나 사진을 두 번 누르면 그 자리에서 바꿀 수 있고, 상단 「출력」에서 인쇄·PDF·이미지로 저장합니다.');return true}
 window.NBUX?.registerDesignSection?.((body,{step,product})=>{if(step==='top')gallery(body,{});else if(step==='templates')gallery(body,{product})});
 /* before output: list blocks still holding sample wording or ○○ placeholders */
 function checkBeforePrint(){const id=state&&state.sigId;const list=S.unreplaced(state,id);return list}

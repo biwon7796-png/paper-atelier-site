@@ -78,15 +78,16 @@ async function assignLocalImage(q,file){
  if(!imageTarget(q)){toast('이미지 영역을 먼저 선택하세요.');return false}
  const owner=state,token={};pendingImages.set(q,token);
  try{
-  NBImagePaste.validate(file);
-  const src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('이미지 파일을 읽지 못했습니다.'));reader.onabort=()=>reject(Error('이미지 읽기가 취소되었습니다.'));reader.readAsDataURL(file)});
+  /* large photos are fitted to the box (about 300 ppi) before saving, so browser storage does not overflow */
+  let src,ppiMsg='';if(NBImagePaste.fitImage){const [pw,ph]=dimensions();const r=await NBImagePaste.fitImage(file,{wmm:pw*q.w/100,hmm:ph*q.h/100,fit:q.fit==='contain'?'contain':'cover'});src=r.src;if(r.ppi)ppiMsg=' ('+NBImagePaste.ppiNote(r.ppi)+')'}
+  else{NBImagePaste.validate(file);src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('이미지 파일을 읽지 못했습니다.'));reader.onabort=()=>reject(Error('이미지 읽기가 취소되었습니다.'));reader.readAsDataURL(file)})}
   if(typeof src!=='string'||!/^data:image\/(png|jpeg|webp);base64,/i.test(src))throw Error('지원하지 않는 이미지 형식입니다.');
   await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth&&img.naturalHeight?resolve():reject(Error('비어 있는 이미지입니다.'));img.onerror=()=>reject(Error('손상된 이미지입니다.'));img.src=src});
   if(state!==owner||pendingImages.get(q)!==token||!imageTarget(q))return false;
   // Verify localStorage capacity before updating the document or history.
   const old=q.image;q.image=src;
   if(!commitWorkspace().ok){if(old===undefined)delete q.image;else q.image=old;storageWarning();return false}
-  renderPaper();renderBlockSettings();if(save())toast('이미지가 추가되었습니다.');else storageWarning();return lastSaveOK;
+  renderPaper();renderBlockSettings();if(save())toast('이미지가 추가되었습니다.'+(typeof ppiMsg==='string'?ppiMsg:''));else storageWarning();return lastSaveOK;
  }catch(error){if(state===owner&&pendingImages.get(q)===token)toast(error.message||'이미지를 읽지 못했습니다.');return false}
  finally{if(pendingImages.get(q)===token)pendingImages.delete(q)}
 }

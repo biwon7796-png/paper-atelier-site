@@ -40,3 +40,7 @@
 .sig-search{flex:1 1 200px;min-width:0}
 .sig-size{display:block;font-size:11px;color:#8a857c;margin-top:1px}
 @media (max-width:520px){.sig-sel{flex:1 1 45%}.sig-sel select{width:100%}}
+.qte{position:fixed;box-sizing:border-box;overflow:auto;left:50%;bottom:16px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));background:#fff;border:1px solid #d9e1ea;border-radius:12px;box-shadow:0 10px 30px #1c293c33;padding:12px;z-index:120}
+.qte-head{font-size:13px;font-weight:700;color:#1c293c;margin-bottom:6px}
+.qte textarea{width:100%;border:1px solid #cfd8e3;border-radius:8px;padding:8px 10px;font-size:16px;line-height:1.5;resize:vertical;min-height:64px}
+.qte-row{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}.qte-row button{min-height:40px;padding:6px 16px}
