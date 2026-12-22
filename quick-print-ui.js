@@ -214,13 +214,10 @@ async function stepStructuredPreview(){
   const cs=document.createElement('select');cs.id='unifiedResultCover';cs.setAttribute('aria-label','표지 바꾸기');const o0=document.createElement('option');o0.value='';o0.textContent='표지 바꾸기 — 기본 속표지';cs.append(o0);
   for(const [k,l] of NBBookCover.FAMILIES){const og=document.createElement('optgroup');og.label=l;for(const it of NBBookCover.catalog().filter(x=>x.family===k)){const o=document.createElement('option');o.value=it.id;o.textContent=(it.recommended?'★ ':'')+it.name;og.append(o)}cs.append(og)}
   cs.value=structured.coverSpec?.design||'';
-  cs.onchange=async()=>{const had=structured.blocks.some(b=>b.type==='cover');S.coverDesign=cs.value;S.cover=!!cs.value||S.cover;
-   if(!had&&cs.value){structured.blocks.unshift({id:NBEdModel.uid(),type:'cover',title:structured.title});structured.coverSpec={design:cs.value,spineMm:0,platform:'kyobo',bleed:3,override:{},front:true};return stepStructuredPreview()}
-   if(cs.value)structured.coverSpec={...(structured.coverSpec||{spineMm:0,platform:'kyobo',bleed:3,override:{}}),design:cs.value,override:{},front:true};else delete structured.coverSpec;
-   const p0=r.pages[0];if(!p0||p0.dataset.master!=='cover')return stepStructuredPreview();
-   p0.querySelector('.ed-cover-design')?.remove();const cont=p0.querySelector('.ed-content');
-   if(cs.value){p0.appendChild(NBEdRender.coverLayer(structured));if(cont)cont.style.visibility='hidden';p0.querySelector('.ed-frame')?.remove()}else{if(cont)cont.style.visibility='';if(structured.output?.gold!==false&&!p0.querySelector('.ed-frame'))p0.insertBefore(el('div','ed-frame'),p0.firstChild)}
-   toast(cs.value?'표지를 바꿨습니다. 본문은 그대로입니다.':'기본 속표지로 되돌렸습니다.')};
+  cs.onchange=async()=>{S.coverDesign=cs.value;if(cs.value){S.cover=true;structured.coverSpec={...(structured.coverSpec||{spineMm:0,platform:'kyobo',bleed:3}),design:cs.value,override:{},front:true}}else delete structured.coverSpec;
+   /* the outer cover is its own first page: swap it in place (body untouched); adding or removing it re-renders once */
+   const p0=r.pages[0],outer=p0&&p0.dataset.outer==='front';if(!cs.value||!outer)return stepStructuredPreview();
+   const np=NBEdRender.outerCoverPage(structured);np.style.transform=p0.style.transform;np.style.transformOrigin=p0.style.transformOrigin;p0.replaceWith(np);r.pages[0]=np;toast('표지를 바꿨습니다. 본문은 그대로입니다.')};
   const bs=document.createElement('select');bs.id='unifiedResultBody';bs.setAttribute('aria-label','본문 디자인 바꾸기');const b0=document.createElement('option');b0.value='';b0.textContent='본문 디자인 바꾸기 — 조판 스타일 기준';bs.append(b0);
   for(const id of (window.NBEdTemplates?.BOOKS||[])){const o=document.createElement('option');o.value=id;o.textContent=NBEdTemplates.TEMPLATES[id].name;bs.append(o)}bs.value=S.bodyTemplate||'';
   bs.onchange=()=>{S.bodyTemplate=bs.value;if(bs.value){const p0=structured.page;NBEdTemplates.applyDesign(NBEdModel,structured,bs.value);structured.page=p0}stepStructuredPreview().catch(e=>toast(e.message))};

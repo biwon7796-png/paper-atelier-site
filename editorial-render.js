@@ -271,8 +271,7 @@ function createRenderer(doc,opts={}){
    if(pg.chapterId)running=pg.chapterId;const units=pg.units;const firstMaster=pg.blank?'blank':units[0]?.master||pg.master||'body';
    const master=pg.blank?'blank':units.some(u=>u.fullPage)?(units[0].master||'cover'):pg.master==='chapter'||units[0]?.kind==='chapter'?'chapter':units.some(u=>u.master==='references')?'references':units.some(u=>u.master==='language')?'language':units[0]?.master==='toc'?'toc':'body';
    const p=el('section','ed-page ed-m-'+master+' '+(opts.outClass||''));p.style.setProperty('--ed-k',k);applyBS(p);p.style.width=page.width+'mm';p.style.height=page.height+'mm';p.dataset.page=no;p.dataset.master=master;
-   const CD=master==='cover'&&doc.coverSpec&&doc.coverSpec.design&&doc.coverSpec.front!==false&&root.NBBookCover&&root.document;
-   if(master==='cover'&&!CD&&doc.output?.gold!==false)p.appendChild(el('div','ed-frame'));
+   if(master==='cover'&&doc.output?.gold!==false)p.appendChild(el('div','ed-frame'));
    const c=el('div','ed-content');c.style.left=mg.left+'mm';c.style.top=mg.top+'mm';c.style.width=cw+'mm';c.style.height=ch+'mm';
    const flow=el('div','ed-flow');const nodes=units.map(u=>u.render(u));
    /* vertical justification: on pages that continue to the next page, spread the leftover space over block
@@ -286,9 +285,6 @@ function createRenderer(doc,opts={}){
    for(const n of nodes.flat())flow.appendChild(n);c.appendChild(flow);
    if(pg.notes.length){const nt=el('div','ed-notes');for(const nu of pg.notes)nt.appendChild(nu.render());c.appendChild(nt)}
    p.appendChild(c);
-   /* PA-MANUSCRIPT-COVER-TEMPLATE-INTEGRATION-01: the book's first page shows the selected cover design (front panel of
-      the same NBBookCover build that the full-cover PDF uses), so preview, book PDF and cover PDF match. */
-   if(CD){try{p.appendChild(coverLayer(doc));c.style.visibility='hidden'}catch(e){res.warnings.push({code:'COVER_DESIGN',text:String(e&&e.message||e)})}}
    const showHead=master==='body'||master==='language'||master==='references',showNo=!['cover','blank','title'].includes(master);
    if(showHead&&doc.numbering?.showHead!==false){const hd=el('div','ed-head');hd.style.top=(mg.top-10)+'mm';hd.style.left=mg.left+'mm';hd.style.width=cw+'mm';hd.style.textAlign=recto?'right':'left';
     hd.textContent=master==='references'?'참고문헌':master==='language'?(recto?'원어 연구':doc.title):recto?(titles[running]||doc.title):doc.title;p.appendChild(hd)}
@@ -304,7 +300,7 @@ async function render(doc,host,opts={}){const t0=(root.performance||Date).now();
  /* wait for images so measurement is exact */
  const natural={},naturalH={};const imgs=(doc.blocks||[]).filter(b=>b.type==='figure'&&b.src).map(b=>new Promise(r=>{const i=new Image();i.onload=async()=>{natural[b.src]=i.naturalWidth;naturalH[b.src]=i.naturalHeight;try{await i.decode()}catch(e){}r()};i.onerror=()=>r();i.src=b.src}));await Promise.all(imgs);
  let R,res,els,attempt=0;
- for(;attempt<3;attempt++){const before=fontEvents;R=createRenderer(doc,{host:opts.measureHost||root.document.body,outClass,natural,naturalH});try{res=R.paginate();els=R.pageEls(res)}finally{R.destroy()}
+ for(;attempt<3;attempt++){const before=fontEvents;R=createRenderer(doc,{host:opts.measureHost||root.document.body,outClass,natural,naturalH});try{res=R.paginate();els=R.pageEls(res);if(hasOuter(doc)){try{els=[outerCoverPage(doc),...els]}catch(e){res.warnings.push({code:'COVER_DESIGN',text:String(e&&e.message||e)})}}}finally{R.destroy()}
   if(host){host.textContent='';for(const e of els)host.appendChild(e)}
   try{await root.document.fonts.ready}catch(e){}if(fontEvents===before)break}
  try{root.document.fonts.removeEventListener('loadingdone',onFont)}catch(e){}
@@ -326,10 +322,13 @@ function coverLayer(doc,panel='front'){const D=root.document,C=root.NBBookCover,
  const lay=D.createElement('div');lay.className='ed-cover-design';Object.assign(lay.style,{position:'absolute',left:0,top:0,width:doc.page.width+'mm',height:doc.page.height+'mm',overflow:'hidden',zIndex:2});
  Object.assign(o.el.style,{position:'absolute',left:-(panel==='back'?o.geometry.bleed:o.geometry.frontX)+'mm',top:-o.geometry.top+'mm',margin:0});lay.appendChild(o.el);return lay}
 /* POD body: the outer cover is printed separately, so the designed front is replaced by a plain title page (속표지) */
-function podBody(doc){const M=root.NBEdModel,d=JSON.parse(JSON.stringify(doc)),I=d.bookInfo||{};const has=d.blocks.some(b=>b.type==='title-page');
- d.blocks=d.blocks.flatMap(b=>b.type!=='cover'?[b]:has?[]:[{id:(M&&M.uid)?M.uid():'tp'+Date.now(),type:'title-page',title:b.title||d.title,subtitle:b.subtitle||I.subtitle||'',author:I.author||'',publisher:I.publisher||''}]);
- if(d.coverSpec)d.coverSpec={...d.coverSpec,front:false};return d}
+/* PA-COVER-APPLICATION-HOTFIX-01: the selected design is a separate outer cover page placed before page 1; the book's own
+   inner cover / title page stays a body element. POD body = the same pages without the outer cover. */
+function hasOuter(doc){const cs=doc&&doc.coverSpec;return !!(cs&&cs.design&&cs.front!==false&&root.NBBookCover&&root.document)}
+function outerCoverPage(doc,panel='front'){const p=root.document.createElement('section');p.className='ed-page ed-m-cover ed-outer-cover';p.dataset.master='cover';p.dataset.outer=panel;
+ Object.assign(p.style,{width:doc.page.width+'mm',height:doc.page.height+'mm',position:'relative',overflow:'hidden'});p.appendChild(coverLayer(doc,panel));return p}
+function podBody(doc){const d=JSON.parse(JSON.stringify(doc));if(d.coverSpec)d.coverSpec={...d.coverSpec,front:false};return d}
 
-const api={coverLayer,podBody,render,createRenderer,fontsReady,fontsReadyFor,docText,renderTokens,cutTokens,breakPoints,checkPages,printPages};
+const api={coverLayer,outerCoverPage,hasOuter,podBody,render,createRenderer,fontsReady,fontsReadyFor,docText,renderTokens,cutTokens,breakPoints,checkPages,printPages};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NBEdRender=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
