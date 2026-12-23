@@ -105,7 +105,8 @@ P({id:'si-d',collection:'series-identity',variantOf:'si-number',variant:'D',name
 ];
 /* ---------------- helpers ---------------- */
 const f2=n=>+(+n).toFixed(2);
-function svgLayer(c,body){const {g,box,add}=c;if(c.d.hideArt)return null;const rc=c.d.recolor||{};for(const k of Object.keys(rc))if(/^#[0-9a-f]{6}$/i.test(k)&&/^#[0-9a-f]{6}$/i.test(rc[k]))body=body.split(k).join(rc[k]).split(k.toLowerCase()).join(rc[k]);const b=box(0,0,g.width,g.height,{pointerEvents:'none'},'bc-el bc-art');
+let ART_SEQ=0;
+function svgLayer(c,body){const {g,box,add}=c;if(c.d.hideArt)return null;{const u='-a'+(++ART_SEQ);body=body.replace(/\bid="([^"]+)"/g,(m,id)=>'id="'+id+u+'"').replace(/url\(#([^)]+)\)/g,(m,id)=>'url(#'+id+u+')')}const rc=c.d.recolor||{};for(const k of Object.keys(rc))if(/^#[0-9a-f]{6}$/i.test(k)&&/^#[0-9a-f]{6}$/i.test(rc[k]))body=body.split(k).join(rc[k]).split(k.toLowerCase()).join(rc[k]);const b=box(0,0,g.width,g.height,{pointerEvents:'none'},'bc-el bc-art');
  b.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g.width} ${g.height}" width="100%" height="100%" preserveAspectRatio="none" style="display:block">${body}</svg>`;add(b);return b}
 /* title with an emphasised word (e.g. '믿음', '기도'): same box and size as the fitted title */
 function richTitle(c,css={},emph,emphCss={}){const {F,T,sp,ft,box,mm,serif}=c;if(c.d.titleFont==='serif')css={...css,fontFamily:serif};else if(c.d.titleFont==='sans')css={...css,fontFamily:c.sans};const b=box(F+sp.X,T+sp.Y,sp.Wm,sp.Hm,{fontFamily:serif,fontSize:mm(ft.size),lineHeight:(c.d.titleOpt&&c.d.titleOpt.lh)||1.3,fontWeight:600,wordBreak:'keep-all',whiteSpace:'pre-line',display:'flex',flexDirection:'column',justifyContent:'center',...css},'bc-el bc-title');

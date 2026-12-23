@@ -183,9 +183,10 @@ async function frontPNG(doc,dpi=300){const C=window.NBBookCover,cs=doc.coverSpec
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();await new Promise(r=>setTimeout(r,200));
   const k=dpi/96,cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
   return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('PNG를 만들지 못했습니다.')),'image/png'))}finally{host.remove()}}
-function printCover(opts){const C=window.NBBookCover,out=C.build(state,opts.design,opts);const D=document;let box=D.getElementById('edPrint');if(!box){box=$('div');box.id='edPrint';D.body.appendChild(box)}box.replaceChildren(out.el);
+async function printCover(opts){const C=window.NBBookCover,out=C.build(state,opts.design,opts);const D=document;let box=D.getElementById('edPrint');if(!box){box=$('div');box.id='edPrint';D.body.appendChild(box)}box.replaceChildren(out.el);
  let stl=D.getElementById('edPageSize');if(!stl){stl=$('style');stl.id='edPageSize';D.head.appendChild(stl)}stl.textContent='@page{size:'+out.geometry.width+'mm '+out.geometry.height+'mm;margin:0}#edPrint .bc-guide{display:none!important}';
- D.body.classList.add('ed-printing');const done=()=>{D.body.classList.remove('ed-printing');stl.remove();box.replaceChildren();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);try{window.print()}catch(e){done();throw e}}
+ D.body.classList.add('ed-printing');const done=()=>{D.body.classList.remove('ed-printing');stl.remove();box.replaceChildren();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+ try{const pr=window.NBPrintFidelity?await window.NBPrintFidelity.ready(box):null;window.__paLastPrintReport=pr;if(pr&&pr.missing.length)toast('불러오지 못한 이미지 '+pr.missing.length+'개가 있습니다. 인쇄 미리보기에서 확인해 주세요.');window.print();return pr}catch(e){done();throw e}}
 function openSampleFlow(pre){if(!T||!T.SAMPLES)return;if(!root)build();root.hidden=false;document.body.classList.add('edu-open');window.NBUX?.hideHome?.();
  const ids=Object.keys(T.SAMPLES).filter(id=>T.TEMPLATES[T.SAMPLES[id].template]?.review!=='PENDING');let chosen=pre&&T.SAMPLES[pre]?pre:ids[0];const grid=$('div','edu-bookgrid');
  const drawGrid=()=>{grid.replaceChildren();for(const id of ids){const s=T.SAMPLES[id],t=T.TEMPLATES[s.template];const c=bookCard(t,()=>{chosen=id;drawGrid()});c.classList.toggle('on',id===chosen);c.querySelector('.edu-bookname').textContent=s.info.title;c.querySelector('.edu-bookswatch b').textContent=s.info.title;grid.append(c)}};drawGrid();
@@ -333,7 +334,7 @@ async function showOutput(){
   const r=await R.render(docFor(),null,{outputStyle:purpose.value==='ebook'?'original':style.value,measureHost:root});r.pages=await withBack(r.pages);r.pageCount=r.pages.length;readyCount=r.pageCount;const p=plan();if(p.error){status.textContent=p.error;return}
   const host=$('div');Object.assign(host.style,{position:'fixed',left:'-30000px',top:0,visibility:'hidden'});document.body.append(host);host.append(...r.pages);const bad=R.checkPages(r.pages);host.remove();
   if((bad.length||r.warnings.some(w=>['OVERFLOW','NOTE_TOO_TALL','MISSING_FOOTNOTE'].includes(w.code)))&&!confirm('조판 확인 사항이 있습니다. 계속 출력할까요?'))return;
-  x();R.printPages(p.order.map(i=>r.pages[i]),doc.page);
+  x();Promise.resolve(R.printPages(p.order.map(i=>r.pages[i]),doc.page)).catch(e=>toast('인쇄 준비 실패: '+e.message));
  }catch(e){status.textContent='출력 실패: '+e.message}finally{update()}},'primary');print.disabled=true;
  const backup=btn('JSON 백업 내려받기',()=>{const blob=new Blob([JSON.stringify(doc,null,1)],{type:'application/json'});const a=$('a');a.href=URL.createObjectURL(blob);a.download=(doc.title||'문서').replace(/[^\w가-힣 .-]/g,'')+'.nb-editorial.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'ghost');
  const x=dialog('출력',[$('p',null,'인쇄 창에서 PDF로 저장을 고르면 검색·복사 가능한 PDF가 만들어집니다. '+doc.page.width+'×'+doc.page.height+'mm.'),field('출력 목적',purpose),field('색상',style),field('출력 범위',mode),rangeField,field('출력 수량',copies),status,...(window.NBPublishing?[NBPublishing.panel(doc,{outputStyle:()=>style.value})]:[])],[print,backup,btn('닫기',()=>x(),'ghost')]);

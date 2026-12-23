@@ -314,9 +314,10 @@ function checkPages(els,PX){const bad=[];for(const p of els){const c=p.querySele
   for(const x of c.querySelectorAll('.ed-flow > *')){if(x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).overflowX!=='visible')bad.push({page:+p.dataset.page,code:'H_CLIP',id:x.id})}}
  return bad}
 /* print: only the editorial pages, at the real page size */
-function printPages(els,page){const D=root.document;let box=D.getElementById('edPrint');if(!box){box=el('div');box.id='edPrint';D.body.appendChild(box)}box.textContent='';for(const e of els)box.appendChild(e.cloneNode(true));
+async function printPages(els,page){const D=root.document;let box=D.getElementById('edPrint');if(!box){box=el('div');box.id='edPrint';D.body.appendChild(box)}box.textContent='';for(const e of els)box.appendChild(e.cloneNode(true));
  let st=D.getElementById('edPageSize');if(!st){st=el('style');st.id='edPageSize';D.head.appendChild(st)}st.textContent='@page{size:'+page.width+'mm '+page.height+'mm;margin:0}';
- D.body.classList.add('ed-printing');const done=()=>{D.body.classList.remove('ed-printing');st.remove();box.replaceChildren();root.removeEventListener('afterprint',done)};root.addEventListener('afterprint',done);try{root.print()}catch(e){done();throw e}}
+ D.body.classList.add('ed-printing');const done=()=>{D.body.classList.remove('ed-printing');st.remove();box.replaceChildren();root.removeEventListener('afterprint',done)};root.addEventListener('afterprint',done);
+ try{const pr=root.NBPrintFidelity?await root.NBPrintFidelity.ready(box):null;root.__paLastPrintReport=pr;root.print();return pr}catch(e){done();throw e}}
 /* front panel of the selected cover design, sized to the trim (used on the book's first page and when the cover is swapped) */
 function coverLayer(doc,panel='front'){const D=root.document,C=root.NBBookCover,cs=doc.coverSpec||{},o=C.build(doc,cs.design,{spineMm:Number(cs.spineMm)||0,bleed:0,override:cs.override});o.el.querySelectorAll('.bc-guide').forEach(x=>x.remove());
  const lay=D.createElement('div');lay.className='ed-cover-design';Object.assign(lay.style,{position:'absolute',left:0,top:0,width:doc.page.width+'mm',height:doc.page.height+'mm',overflow:'hidden',zIndex:2});
