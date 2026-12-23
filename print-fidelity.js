@@ -30,7 +30,8 @@ async function ready(rootEl,{timeout=8000}={}){ensureStyle();if(!rootEl)return {
  const fonts=D.fonts&&D.fonts.ready?D.fonts.ready.then(()=>null):Promise.resolve();let timedOut=false;
  const all=await Promise.race([Promise.all([fonts,...jobs]),new Promise(r=>setTimeout(()=>{timedOut=true;r(null)},timeout))]);
  const res=Array.isArray(all)?all.slice(1).filter(Boolean):[];const missing=res.filter(x=>!x.ok).map(x=>String(x.u).slice(0,120));
- await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return {ok:!timedOut&&!missing.length,timedOut,missing,assets:jobs.length,isolatedIds:isolated}}
+ /* two frames for layout; a background or throttled page may never paint, so do not wait longer than 150 ms */
+ await new Promise(r=>{let d=false;const f=()=>{if(!d){d=true;r()}};try{requestAnimationFrame(()=>requestAnimationFrame(f))}catch(e){}setTimeout(f,150)});return {ok:!timedOut&&!missing.length,timedOut,missing,assets:jobs.length,isolatedIds:isolated}}
 ensureStyle();if(D&&D.readyState==='loading')D.addEventListener('DOMContentLoaded',ensureStyle);
 root.NBPrintFidelity={ready,ensureStyle,isolateIds};
 })(typeof window!=='undefined'?window:globalThis);
