@@ -18,8 +18,9 @@ function maybeHint(){if(standalone())return;let seen='';try{seen=localStorage.ge
  else if(ios)bar('설치: 사파리 공유 버튼(□↑) → 「홈 화면에 추가」. 주소창 없이 앱처럼 쓰고 인터넷이 없어도 열 수 있습니다.',[['닫기',close]],'paInstallHint')}
 /* service worker */
 if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))return;
-let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshing)return;refreshing=true;location.reload()});
-function offerUpdate(w){bar('새 버전이 준비되었습니다. 저장된 문서는 그대로 유지됩니다.',[['지금 적용',()=>w.postMessage({type:'SKIP_WAITING'}),true],['나중에',()=>document.getElementById('paUpdate')?.remove()]],'paUpdate')}
+/* reload only for a real update: the page was already controlled, or the user tapped 「지금 적용」. A first install (no controller yet) never reloads, so nothing typed on a first visit is lost. */
+const hadController=!!navigator.serviceWorker.controller;let refreshing=false,applying=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshing||!(hadController||applying))return;refreshing=true;location.reload()});
+function offerUpdate(w){bar('새 버전이 준비되었습니다. 저장된 문서는 그대로 유지됩니다.',[['지금 적용',()=>{applying=true;w.postMessage({type:'SKIP_WAITING'})},true],['나중에',()=>document.getElementById('paUpdate')?.remove()]],'paUpdate')}
 addEventListener('load',async()=>{try{try{const c=await caches.open('pa-probe');await c.put('pa-probe',new Response('1'));await caches.delete('pa-probe')}catch(err){try{await caches.delete('pa-probe')}catch(e){}return}
  const reg=await navigator.serviceWorker.register('sw.js',{scope:'./'});
  if(reg.waiting&&navigator.serviceWorker.controller)offerUpdate(reg.waiting);
