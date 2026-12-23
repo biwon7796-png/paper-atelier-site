@@ -25,11 +25,18 @@ let outputPrefs=null;
 let state=null,root=null,sel=null,undo=[],redo=[],renderTimer=null,saveTimer=null,lastRender=null,tab='edit';
 /* ---------- storage ---------- */
 function loadStore(){try{return JSON.parse(localStorage.getItem(KEY)||'null')||{docs:{},current:null}}catch{return {docs:{},current:null}}}
-function saveStore(s){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){toast('저장 공간이 부족해 자동 저장하지 못했습니다. JSON 백업을 내려받아 주세요.');return false}}
+function saveStore(s,o={}){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){if(!o.quiet)toast('저장 공간이 부족해 자동 저장하지 못했습니다. JSON 백업을 내려받아 주세요.');return false}}
 function persist(){const s=loadStore();state.modified=new Date().toISOString();s.docs[state.id]=state;s.current=state.id;
  /* keep the previous saved version as a one-step backup */
  try{const prev=localStorage.getItem(KEY);if(prev)localStorage.setItem(BACKUP,prev)}catch{}
- if(saveStore(s))status('저장됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}))}
+ const embedded=hasEmbeddedImages(state)&&!!window.NBBookAssets;
+ if(saveStore(s,{quiet:embedded}))status('저장됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}));else if(embedded)moveImagesAndRetry()}
+/* PA-BOOK-PACKAGE STEP 03: when localStorage is full and the document carries embedded photos, the photos move to
+   IndexedDB (one transaction, after a JSON backup of the document) and the document keeps only references. */
+function hasEmbeddedImages(d){return !!(d&&(d.blocks||[]).some(b=>b.type==='figure'&&/^data:image\//i.test(b.src||'')))}
+let migrating=false;
+async function moveImagesAndRetry(){if(migrating)return;migrating=true;const id=state.id;try{const r=await window.NBBookAssets.migrateDoc(state);if(r.moved&&state.id===id){state.blocks=r.doc.blocks;const s=loadStore();s.docs[state.id]=state;s.current=state.id;if(saveStore(s)){status('저장됨');toast('사진 '+r.moved+'개를 기기 저장소(IndexedDB)로 옮겨 저장했습니다.')}}}
+ catch(e){toast('저장 공간이 부족합니다. 사진을 기기 저장소로 옮기지도 못했습니다('+(e&&e.message||e)+'). JSON 백업을 내려받아 주세요.')}finally{migrating=false}}
 function schedule(o={}){status('저장 대기…');clearTimeout(saveTimer);saveTimer=setTimeout(persist,700);if(o.noRender)return;clearTimeout(renderTimer);renderTimer=setTimeout(preview,650)}
 function commit(fn,o={}){undo.push(JSON.stringify(state));if(undo.length>100)undo.shift();redo=[];fn();schedule(o);drawNav();updateUndo()}
 function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(state));state=JSON.parse(undo.pop());afterLoad()}
@@ -298,7 +305,8 @@ let rendering=false,again=false;
 async function preview(){if(!state||!pvEl)return;if(rendering){again=true;return}rendering=true;
  try{const style=pvEl.dataset.style||'original';const host=$('div','edu-pages');const r=await R.render(state,host,{outputStyle:style,measureHost:root});lastRender={r,style};
   pvEl.textContent='';const bar=$('div','edu-pvbar');const st=$('select');st.setAttribute('aria-label','출력 스타일');for(const [v,l] of [['original','원본 색상'],['grayscale','흑백'],['ink','잉크 절약']]){const o=$('option',null,l);o.value=v;st.append(o)}st.value=style;st.onchange=()=>{pvEl.dataset.style=st.value;preview()};
-  bar.append($('span',null,r.pageCount+'쪽 · '+Math.round(r.ms)+'ms'),st);pvEl.append(bar);
+  const vw=$('select');vw.setAttribute('aria-label','보기 방식');for(const [v,l] of [['single','한 쪽씩'],['spread','펼침면']]){const o=$('option',null,l);o.value=v;vw.append(o)}vw.value=pvEl.dataset.view||'single';vw.onchange=()=>{pvEl.dataset.view=vw.value;setSpread(host);fitPreview(host)};
+  bar.append($('span',null,r.pageCount+'쪽 · '+Math.round(r.ms)+'ms'),st,vw);pvEl.append(bar);setSpread(host);
   const ws=r.warnings.filter(w=>w.code!=='UNUSED_FOOTNOTE'&&w.code!=='DPI'&&!NOTE_ONLY.has(w.code)),notes=r.warnings.filter(w=>NOTE_ONLY.has(w.code));if(ws.length){const w=$('details','edu-warn');w.append($('summary',null,'확인할 점 '+ws.length+'건'));for(const x of ws.slice(0,30)){const d=$('div',null,warnText(x));if(x.id){d.style.cursor='pointer';d.title='해당 위치로 이동';d.onclick=()=>scrollPreviewTo(x.id)}w.append(d)}pvEl.append(w)}
   if(notes.length){const n=$('details','edu-muted');n.append($('summary',null,'자동 조정 '+notes.length+'건 (문제 아님)'));const seen=new Set();for(const x of notes){if(seen.has(x.code))continue;seen.add(x.code);n.append($('div',null,warnText(x)+' · '+notes.filter(y=>y.code===x.code).length+'곳'))}pvEl.append(n)}
   pvEl.append(host);fitPreview(host)}
@@ -307,7 +315,11 @@ async function preview(){if(!state||!pvEl)return;if(rendering){again=true;return
 const NOTE_ONLY=new Set(['RUNT_AVOIDED','FONT_RELAYOUT','DUP_HEADING_HIDDEN','BINDING_CREEP']);
 const WT={RUNT_AVOIDED:'짧은 끝부분이 다음 쪽에 홀로 남지 않도록 쪽 나눔을 자동 조정했습니다',FONT_RELAYOUT:'글꼴을 다 불러온 뒤 한 번 더 조판했습니다',DUP_HEADING_HIDDEN:'겹치는 제목 하나를 표시하지 않았습니다',BINDING_CREEP:'두꺼운 책이라 안쪽 여백을 조금 보정했습니다',COVER_DESIGN:'선택한 표지를 그리지 못했습니다. 표지 창에서 다시 골라 주세요',FLOW_OVERFLOW:'본문 칸을 넘친 내용이 있습니다',H_CLIP:'가로 폭을 넘쳐 잘릴 수 있는 내용이 있습니다',NOTES_OVERLAP:'각주와 본문이 겹칠 수 있는 쪽이 있습니다',ROW_AS_TEXT:'표의 한 줄을 일반 글로 바꿔 배치했습니다',SCALED_WITH_HEADING:'제목과 함께 두려고 그림/도표를 조금 줄였습니다',UNUSED_FOOTNOTE:'본문에서 쓰지 않은 각주가 있습니다',OVERFLOW:'한 페이지보다 큰 블록이 있습니다',FORCED_SPLIT:'최소 줄 규칙을 지키지 못하고 나눈 블록',SCALED_TO_FIT:'페이지에 맞춰 축소된 그림/도표',NOTE_TOO_TALL:'페이지 아래 영역보다 긴 각주',MISSING_FOOTNOTE:'내용 없는 각주 참조',LOW_DPI:'인쇄 해상도가 낮은 그림 (150dpi 미만)',UNKNOWN_BLOCK:'알 수 없는 블록'};
 const warnText=w=>(WT[w.code]||'조판 확인 사항')+(w.dpi?' ('+w.dpi+'dpi)':'')+(w.mm?' ('+w.mm+'mm)':'');
-function fitPreview(host){const w=pvEl.clientWidth-24,first=host.querySelector('.ed-page');if(!first)return;const pw=first.getBoundingClientRect().width;const s=Math.min(1,w/pw);host.style.setProperty('--pv',s);host.style.zoom=s}
+/* 펼침면 보기: pages side by side as they face each other in the book (page 1 alone on the right, then 2|3, 4|5 …);
+   preview only — the print copy and PDF are not affected */
+function setSpread(host){const on=pvEl&&pvEl.dataset.view==='spread';host.classList.toggle('edu-spread',on);host.querySelectorAll('.edu-spread-pair,.edu-spread-gap').forEach(x=>{if(x.classList.contains('edu-spread-pair'))x.replaceWith(...x.childNodes);else x.remove()});
+ if(!on)return;const pages=[...host.querySelectorAll(':scope > .ed-page')];for(let i=0;i<pages.length;i+=(i===0?1:2)){const pair=$('div','edu-spread-pair');pages[i].before(pair);if(i===0){pair.append($('div','edu-spread-gap'),pages[0]);pair.firstChild.style.width=pages[0].style.width}else{pair.append(pages[i]);if(pages[i+1])pair.append(pages[i+1])}}}
+function fitPreview(host){const w=pvEl.clientWidth-24,first=host.querySelector('.ed-page');if(!first)return;const pw=first.getBoundingClientRect().width*(host.classList.contains('edu-spread')?2:1)/(parseFloat(host.style.zoom)||1);const s=Math.min(1,w/pw);host.style.setProperty('--pv',s);host.style.zoom=s}
 function scrollPreviewTo(id){const n=pvEl&&pvEl.querySelector('#blk-'+CSS.escape(id));if(n)n.scrollIntoView({block:'center',behavior:'smooth'})}
 /* ---------- output ---------- */
 async function showOutput(){

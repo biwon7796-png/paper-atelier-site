@@ -308,3 +308,21 @@ body.edu-open{overflow:hidden}
 .edu-cv-group{font-size:11px;color:#777;text-align:center}
 .edu-cv-edit summary{cursor:pointer;font-weight:600;padding:4px 0}
 .edu-check{display:flex;align-items:center;gap:4px;font-size:14px}
+/* PA-BOOK-PACKAGE-AUTO-TYPESETTING-01: optional elements (only present in imported packages) */
+.ed-kicker{font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:calc(7.5pt*var(--ed-k));letter-spacing:.16em;color:var(--ed-sub);padding-top:4pt;word-break:keep-all}
+.ed-chmethod{margin-top:4mm;font-size:calc(9.5pt*var(--ed-k));line-height:1.6;color:var(--ed-sub);word-break:keep-all}
+.ed-chchips{margin-top:3mm;display:flex;flex-wrap:wrap;gap:1.5mm}
+.ed-chip{font-family:'Noto Sans KR',sans-serif;font-size:calc(8pt*var(--ed-k));padding:.6mm 2.2mm;border:.25mm solid var(--ed-rule);border-radius:3mm;color:var(--ed-sub)}
+.ed-callout.ed-side{border-left-width:.25mm;font-size:calc(8.5pt*var(--ed-k))}
+.ed-callout.ed-box .ed-boxlabel{display:block;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:calc(9pt*var(--ed-k));margin-bottom:1mm;color:var(--ed-accent)}
+.ed-fig-error{display:flex;align-items:center;justify-content:center;border:.5mm dashed #c0392b;color:#c0392b;background:#fdf1ef;font-family:'Noto Sans KR',sans-serif;font-size:9pt;padding:2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* SVG text in maps and diagrams uses the app's licensed fonts (design layer; the SVG file itself is unchanged) */
+.ed-figure .ed-svg text,.ed-figure .ed-svg tspan{font-family:'Noto Sans KR',sans-serif}
+.ed-legend{margin:1.2mm auto 0;text-align:center}
+.ed-legkeys{font-family:'Noto Sans KR',sans-serif;font-size:calc(7pt*var(--ed-k));line-height:1.45;color:var(--ed-sub);text-align:left;padding-top:.8mm;word-break:keep-all}
+.ed-figcredit{font-family:'Noto Sans KR',sans-serif;font-size:calc(6.8pt*var(--ed-k));line-height:1.4;color:var(--ed-sub);text-align:left;padding-top:.6mm;word-break:keep-all}
+.edu-pages.edu-spread .edu-spread-pair{display:flex;gap:0;box-shadow:0 1px 6px rgba(0,0,0,.2)}.edu-pages.edu-spread .edu-spread-pair .ed-page{box-shadow:none}.edu-pages.edu-spread .edu-spread-pair .ed-page:nth-child(2){box-shadow:inset 6px 0 8px -6px rgba(0,0,0,.18)}.edu-spread-gap{flex:none;visibility:hidden}
+/* layout-edit hooks (PA-PRODUCTION-RELEASE-GATE-01): used only when a paper-atelier-layout-edits file sets lc on a block; default rendering is unchanged */
+.ed-lc-tight{letter-spacing:-0.01em}
+.ed-lc-tighter{letter-spacing:-0.02em}
+.ed-lc-kbreak{word-break:normal;line-break:strict}

@@ -1,0 +1,98 @@
+/* PA-BOOK-PACKAGE-AUTO-TYPESETTING-01 — versioned signature scopes. Never edit a released scope; add a new version. */
+
+/* ---- bible-atlas@1.0.0 ---- */
+.ed-sig-bible-atlas-1-0-0{--ed-body:#1d2926;--ed-title:#1d2926;--ed-sub:#68716d;--ed-rule:#c5c9bf;--ed-accent:#2f6b5a;--ed-orn:#2f6b5a}
+.ed-sig-bible-atlas-1-0-0 .ed-para{text-indent:0;padding-bottom:6pt;line-height:1.78}
+.ed-sig-bible-atlas-1-0-0 .ed-chapter{padding-top:14mm}
+.ed-sig-bible-atlas-1-0-0 .ed-chapter .ed-chno{font-family:'Noto Sans KR',sans-serif;font-size:calc(8.5pt*var(--ed-k));letter-spacing:.22em;font-weight:500}
+.ed-sig-bible-atlas-1-0-0 .ed-chapter .ed-chtitle{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:calc(30pt*var(--ed-k));line-height:1.25;letter-spacing:-.01em}
+.ed-sig-bible-atlas-1-0-0 .ed-chapter .ed-chrule{width:100%;border-top:.4pt solid var(--ed-rule)}
+.ed-sig-bible-atlas-1-0-0 .ed-chapter .ed-chsum{font-size:calc(11pt*var(--ed-k));line-height:1.8;color:var(--ed-body)}
+.ed-sig-bible-atlas-1-0-0 .ed-chmethod{margin-top:5mm;padding:2.5mm 3mm;border-left:1mm solid var(--ed-accent);background:#eef1ec;font-family:'Noto Sans KR',sans-serif;font-size:calc(9pt*var(--ed-k));line-height:1.6;color:var(--ed-body)}
+.ed-sig-bible-atlas-1-0-0 .ed-chchips{margin-top:4mm}
+.ed-sig-bible-atlas-1-0-0 .ed-chip{border-color:var(--ed-accent);color:var(--ed-accent)}
+.ed-sig-bible-atlas-1-0-0 .ed-kicker{color:var(--ed-accent)}
+.ed-sig-bible-atlas-1-0-0 .ed-h1{font-weight:700;font-size:calc(16pt*var(--ed-k));color:var(--ed-title)}
+.ed-sig-bible-atlas-1-0-0 .ed-h2{font-weight:700;font-size:calc(11.5pt*var(--ed-k));color:var(--ed-accent)}
+.ed-sig-bible-atlas-1-0-0 .ed-quote{border-left:none;padding:0 0 7pt;font-family:'Noto Sans KR',sans-serif;font-size:calc(11pt*var(--ed-k));line-height:1.75;color:var(--ed-accent)}
+.ed-sig-bible-atlas-1-0-0 .ed-side{border:none;border-top:.4pt solid var(--ed-rule);border-bottom:.4pt solid var(--ed-rule);background:none;font-family:'Noto Sans KR',sans-serif;font-size:calc(8.5pt*var(--ed-k));line-height:1.6;color:var(--ed-sub)}
+.ed-sig-bible-atlas-1-0-0 .ed-box{background:#f3f4ef;border:none;border-left:1mm solid var(--ed-accent)}
+.ed-sig-bible-atlas-1-0-0 .ed-caption{font-size:calc(8pt*var(--ed-k));line-height:1.55;text-align:left;color:var(--ed-sub)}
+.ed-sig-bible-atlas-1-0-0 .ed-figure img{border:.3pt solid var(--ed-rule)}
+.ed-sig-bible-atlas-1-0-0 .ed-li.ed-credits{font-size:calc(7.5pt*var(--ed-k));line-height:1.5;color:var(--ed-sub)}
+
+/* ---- devotional@1.0.0 ---- */
+.ed-sig-devotional-1-0-0{--ed-accent:#8a5a2b;--ed-orn:#b08850}
+.ed-sig-devotional-1-0-0 .ed-para{font-family:'Gowun Batang','Noto Serif KR',serif;line-height:1.95}
+.ed-sig-devotional-1-0-0 .ed-scripture{font-family:'Gowun Batang','Noto Serif KR',serif;color:var(--ed-accent)}
+.ed-sig-devotional-1-0-0 .ed-chapter .ed-chtitle{font-family:'Gowun Batang','Noto Serif KR',serif;text-align:center}
+.ed-sig-devotional-1-0-0 .ed-chapter .ed-chrule{margin-left:auto;margin-right:auto}
+
+/* ---- reading-notes@1.0.0 ---- */
+.ed-sig-reading-notes-1-0-0{--ed-accent:#3b5b8a}
+.ed-sig-reading-notes-1-0-0 .ed-quote{border-left:1.2mm solid var(--ed-accent);background:#f2f4f8;padding:2mm 3mm 2mm 4mm;font-style:normal}
+.ed-sig-reading-notes-1-0-0 .ed-callout.ed-insight{border-left-color:#b07a2a}
+
+/* ---- bible-atlas@1.1.0 (adds mixed 1/2-column layout; 1.0.0 scope above is unchanged) ---- */
+.ed-sig-bible-atlas-1-1-0{--ed-body:#1d2926;--ed-title:#1d2926;--ed-sub:#68716d;--ed-rule:#c5c9bf;--ed-accent:#2f6b5a;--ed-orn:#2f6b5a}
+.ed-sig-bible-atlas-1-1-0 .ed-para{text-indent:0;padding-bottom:5pt;line-height:1.72;text-align:justify}
+.ed-sig-bible-atlas-1-1-0 .ed-para.ed-incol,.ed-sig-bible-atlas-1-1-0 .ed-li.ed-incol{font-size:calc(10pt*var(--ed-k));line-height:1.78}
+.ed-sig-bible-atlas-1-1-0 .ed-chapter{padding-top:0;display:flex;flex-direction:column;justify-content:flex-start}
+.ed-sig-bible-atlas-1-1-0 .ed-chapter.ed-opener{border-top:2.2mm solid var(--ed-accent);padding-top:22mm}
+.ed-sig-bible-atlas-1-1-0 .ed-chapter .ed-chno{font-family:'Noto Sans KR',sans-serif;font-size:calc(8.5pt*var(--ed-k));letter-spacing:.24em;font-weight:500;color:var(--ed-accent)}
+.ed-sig-bible-atlas-1-1-0 .ed-chapter .ed-chtitle{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:calc(34pt*var(--ed-k));line-height:1.22;letter-spacing:-.015em;padding:4mm 0 6mm}
+.ed-sig-bible-atlas-1-1-0 .ed-chapter .ed-chrule{width:100%;border-top:.4pt solid var(--ed-rule);margin-bottom:6mm}
+.ed-sig-bible-atlas-1-1-0 .ed-chapter .ed-chsum{font-size:calc(12pt*var(--ed-k));line-height:1.85;color:var(--ed-body);max-width:120mm}
+.ed-sig-bible-atlas-1-1-0 .ed-chmethod{margin-top:9mm;padding:3.5mm 4mm;border-left:1.2mm solid var(--ed-accent);background:#eef1ec;font-family:'Noto Sans KR',sans-serif;font-size:calc(9.5pt*var(--ed-k));line-height:1.65;color:var(--ed-body);max-width:120mm}
+.ed-sig-bible-atlas-1-1-0 .ed-chchips{margin-top:6mm}
+.ed-sig-bible-atlas-1-1-0 .ed-chip{border-color:var(--ed-accent);color:var(--ed-accent);font-size:calc(8.5pt*var(--ed-k))}
+.ed-sig-bible-atlas-1-1-0 .ed-kicker{color:var(--ed-accent);padding-top:2pt}
+.ed-sig-bible-atlas-1-1-0 .ed-h1{font-weight:700;font-size:calc(18pt*var(--ed-k));line-height:1.35;color:var(--ed-title);padding:1pt 0 4pt}
+.ed-sig-bible-atlas-1-1-0 .ed-h2{font-weight:700;font-size:calc(10.5pt*var(--ed-k));color:var(--ed-accent);padding:5pt 0 2pt}
+.ed-sig-bible-atlas-1-1-0 .ed-h2.ed-incol{font-size:calc(10pt*var(--ed-k))}
+.ed-sig-bible-atlas-1-1-0 .ed-quote{border-left:none;padding:0 0 6pt;font-family:'Noto Sans KR',sans-serif;font-size:calc(11pt*var(--ed-k));line-height:1.72;color:var(--ed-accent)}
+.ed-sig-bible-atlas-1-1-0 .ed-side{border:none;border-top:.4pt solid var(--ed-rule);padding:2mm 0 2.4mm;background:none;font-family:'Noto Sans KR',sans-serif;font-size:calc(8.4pt*var(--ed-k));line-height:1.62;color:var(--ed-sub);margin-bottom:0!important}
+.ed-sig-bible-atlas-1-1-0 .ed-box{background:#f3f4ef;border:none;border-left:1mm solid var(--ed-accent);font-size:calc(9.2pt*var(--ed-k))}
+.ed-sig-bible-atlas-1-1-0 .ed-caption{font-size:calc(7.8pt*var(--ed-k));line-height:1.55;text-align:left;color:var(--ed-sub)}
+.ed-sig-bible-atlas-1-1-0 .ed-figure img{border:.3pt solid var(--ed-rule)}
+.ed-sig-bible-atlas-1-1-0 .ed-figure.ed-incol{text-align:left}
+.ed-sig-bible-atlas-1-1-0 .ed-table{font-size:calc(8.4pt*var(--ed-k))}
+.ed-sig-bible-atlas-1-1-0 .ed-small{font-family:'Noto Sans KR',sans-serif;font-size:calc(7.6pt*var(--ed-k))!important;line-height:1.55!important;text-align:left;color:var(--ed-body)}
+.ed-sig-bible-atlas-1-1-0 .ed-li.ed-small{padding-left:3.5mm;text-indent:-3.5mm}
+/* ---- bible-atlas@1.2.0 (PA-BIBLE-ATLAS-SIGNATURE-V12-01). Pages carry both scopes: 1.1.0 rules apply, 1.2.0 rules below refine them. ---- */
+/* 참고문헌·사진 출처 1단 표준형: no bullet, hanging indent, open spacing between entries, long URL/DOI may break anywhere */
+.ed-sig-bible-atlas-1-2-0 .ed-li.ed-ref-entry{display:block;padding:0 0 2.6pt 5mm;text-indent:-5mm;font-size:calc(9pt*var(--ed-k));line-height:1.62;text-align:left;overflow-wrap:anywhere;word-break:normal;hyphens:none}
+.ed-sig-bible-atlas-1-2-0 .ed-li.ed-ref-entry .ed-mark{display:none}
+.ed-sig-bible-atlas-1-2-0 .ed-li.ed-ref-entry .ed-libody{display:inline}
+.ed-sig-bible-atlas-1-2-0 .ed-para.ed-ref-note{font-size:calc(9pt*var(--ed-k));line-height:1.62;text-align:left;overflow-wrap:anywhere;padding-bottom:4pt}
+.ed-sig-bible-atlas-1-2-0 .ed-m-references .ed-h1,.ed-sig-bible-atlas-1-2-0 .ed-h1+.ed-li.ed-ref-entry{margin-top:0}
+/* 사례 연구 opener: restrained academic layout, one accent rule, no frame */
+.ed-sig-bible-atlas-1-2-0 .ed-chapter.ed-case{border-top:none;padding-top:30mm;display:flex;flex-direction:column}
+.ed-sig-bible-atlas-1-2-0 .ed-case-top{display:flex;align-items:baseline;gap:4mm;padding-bottom:3mm;border-bottom:.5pt solid var(--ed-accent)}
+.ed-sig-bible-atlas-1-2-0 .ed-case-no{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:calc(10pt*var(--ed-k));letter-spacing:.08em;color:#fff;background:var(--ed-accent);padding:1mm 2.6mm}
+.ed-sig-bible-atlas-1-2-0 .ed-case-kicker{font-family:'Noto Sans KR',sans-serif;font-size:calc(8pt*var(--ed-k));letter-spacing:.22em;color:var(--ed-sub)}
+.ed-sig-bible-atlas-1-2-0 .ed-chapter .ed-chtitle.ed-case-title{font-size:calc(30pt*var(--ed-k));padding:9mm 0 7mm}
+.ed-sig-bible-atlas-1-2-0 .ed-chapter .ed-chsum.ed-case-lead{max-width:none;font-size:calc(11.5pt*var(--ed-k));line-height:1.86}
+.ed-sig-bible-atlas-1-2-0 .ed-case-grid{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:8mm;row-gap:5mm;border-top:.4pt solid var(--ed-rule);padding-top:5mm}
+.ed-sig-bible-atlas-1-2-0 .ed-case-cell:first-child:nth-last-child(odd){grid-column:1/-1}
+.ed-sig-bible-atlas-1-2-0 .ed-case-label{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:calc(8pt*var(--ed-k));letter-spacing:.14em;color:var(--ed-accent);padding-bottom:1.6mm}
+.ed-sig-bible-atlas-1-2-0 .ed-case-val{font-family:'Noto Sans KR',sans-serif;font-size:calc(9.4pt*var(--ed-k));line-height:1.7;color:var(--ed-body)}
+.ed-sig-bible-atlas-1-2-0 .ed-case-kw{display:inline-block;margin:0 2.4mm 1.4mm 0;padding:.5mm 2mm;border:.4pt solid var(--ed-rule);border-radius:1mm;font-size:calc(8.4pt*var(--ed-k))}
+/* 연구 질문 grid: a light rule above each cell; question, reference and explanation stay in one cell */
+.ed-sig-bible-atlas-1-2-0 .ed-q-row{padding-bottom:4mm}
+.ed-sig-bible-atlas-1-2-0 .ed-q-cell{border-top:.6pt solid var(--ed-accent);padding-top:2.4mm;break-inside:avoid}
+.ed-sig-bible-atlas-1-2-0 .ed-q-cell .ed-h2{padding:0 0 1.8mm;font-size:calc(10pt*var(--ed-k));line-height:1.5}
+.ed-sig-bible-atlas-1-2-0 .ed-q-cell .ed-para{font-size:calc(9.4pt*var(--ed-k));line-height:1.7;padding-bottom:0;text-align:left}
+/* 다국어 타이포그래피: Korean justification between characters; Latin, Hebrew and Greek words never broken; better last lines */
+.ed-justify-ic.ed-sig-bible-atlas-1-2-0 .ed-para,.ed-sig-bible-atlas-1-2-0.ed-justify-ic .ed-para{text-justify:inter-character}
+.ed-sig-bible-atlas-1-2-0 .ed-latin,.ed-sig-bible-atlas-1-2-0 .ed-heb,.ed-sig-bible-atlas-1-2-0 .ed-grc{word-break:keep-all;overflow-wrap:normal;text-justify:none}
+.ed-sig-bible-atlas-1-2-0.ed-pretty .ed-para,.ed-sig-bible-atlas-1-2-0.ed-pretty .ed-libody{text-wrap:pretty}
+.ed-sig-bible-atlas-1-2-0 .ed-kw{display:inline-block;text-indent:0}
+.ed-sig-bible-atlas-1-2-0 .ed-kw-rtl{unicode-bidi:isolate}
+.ed-sig-bible-atlas-1-2-0 .ed-para.ed-latin-heavy{text-align:left;text-justify:auto}
+/* ---- bible-atlas@1.2.1 (PA-PROFESSIONAL-TYPESETTING-FINALIZATION-01): final design decisions. Pages carry 1.1.0 + 1.2.0 + 1.2.1 scopes. ---- */
+.ed-sig-bible-atlas-1-2-1 .ed-case-top.ed-case-merged{gap:0;justify-content:flex-start;align-items:center}
+.ed-sig-bible-atlas-1-2-1 .ed-case-merged .ed-case-kicker{white-space:pre}
+.ed-sig-bible-atlas-1-2-1 .ed-case-merged .ed-case-no{margin:0 0 0 .4em;font-size:calc(9pt*var(--ed-k))}
+.ed-sig-bible-atlas-1-2-1 .ed-small.ed-split-head,.ed-sig-bible-atlas-1-2-1 .ed-split-head.ed-latin-heavy,.ed-sig-bible-atlas-1-2-1 .ed-ref-entry.ed-split-head{text-align-last:auto!important}
+.ed-sig-bible-atlas-1-2-1 .ed-figcredit .ed-heb,.ed-sig-bible-atlas-1-2-1 .ed-figcredit .ed-grc{font-size:1em}

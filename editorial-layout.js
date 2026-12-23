@@ -11,7 +11,12 @@ const EPS=0.01,MAX_PAGES=5000;
 function paginate(units,env){
  const {contentH,notesMode='footnote',noteGap=3,noteMaxFrac=.6,chapterRecto=true,noteUnit,noteMinH=9}=env,warnings=[];
  const pages=[];let page=null,placedNotes=new Set(),carry=[];const partCache=new WeakMap();
- const newPage=(master)=>{page={units:[],notes:[],used:0,notesH:0,master:master||'body'};pages.push(page);
+ /* PA-BIBLE-ATLAS-SIGNATURE-V11-01: optional column runs. Units with col:2 flow through two frames placed side by side
+    on the page (left frame first). A run is balanced: when everything up to the next full-width unit fits on the page,
+    the left frame takes about half. Units without col behave exactly as before. */
+ let runSeq=0;const gapLine=env.colLine||4.5;
+ const closeRun=()=>{if(page&&page.run){page.used=page.run.y0+Math.max(page.run.used[0],page.run.used[1]);page.run=null}};
+ const newPage=(master)=>{closeRun();if(page&&env.growFill&&page.units.length&&!page.blank){const left=contentH-page.used-page.notesH;if(left>(env.growMin||contentH*.1)){const d=env.growFill(page.units,left);if(d>0)page.used+=d}}page={units:[],notes:[],used:0,notesH:0,master:master||'body'};pages.push(page);
   /* continued footnotes from the previous page go first */
   const c=carry;carry=[];for(const n of c)addNote(n,true);if(pages.length>MAX_PAGES)throw Error('페이지 수 한도 초과 (조판 중단)')};
  const notesHeight=list=>list.length?list.reduce((s,n)=>s+n.h,0)+noteGap:0;
@@ -35,9 +40,27 @@ function paginate(units,env){
   else if(u.breakBefore==='chapter'&&chapterRecto&&pages.length%2===0&&!page.units.length&&pages.length>1){page.blank=true;page.master='blank';newPage(u.master)}
   if(!page.units.length&&u.master)page.master=u.master;
   if(u.kind==='pagebreak'){if(page.units.length)newPage();continue}
+  if(!u.col&&page.run)closeRun();
+  if(u.col){
+   const runLen=()=>{let t=0;const all=[u,...q];for(const x of all){if(x!==u&&(!x.col||x.breakBefore||x.kind==='pagebreak'))break;t+=x.h}return t};
+   if(!page.run){const H=avail();if(H<gapLine*2&&page.units.length){newPage();q.unshift(u);continue}const T=runLen();page.run={id:++runSeq,y0:page.used,H,fi:0,used:[0,0],target:T<=2*H?Math.min(H,T/2+gapLine*0.6):H}}
+   const R=page.run,room=()=>(R.fi===0?R.target:R.H)-R.used[R.fi];
+   const put=x=>{x.col=u.col;x._run=R.id;x._col=R.fi;page.units.push(x);R.used[R.fi]+=x.h;if(R.fi===0&&R.used[0]>=R.target-EPS)R.fi=1;for(const r of newRefs(x)){placedNotes.add(r);const n=noteUnit(r);if(n)addNote(n,false)}if(x.chapterId&&!page.chapterId)page.chapterId=x.chapterId};
+   const nextFrame=()=>{if(R.fi===0){R.fi=1;return true}newPage();return false};
+   if(u.keepWithNext&&q.length&&q[0].col){const nx=q[0],nxMin=nx.keepTogether?nx.h:nx.minH?nx.minH():nx.h;if(R.used[R.fi]>0&&u.h+nxMin>room()+EPS&&u.h+nxMin<=R.H){nextFrame();q.unshift(u);continue}}
+   if(u.h<=room()+EPS){put(u);continue}
+   /* the left frame may run a little past the balance target rather than split a short block */
+   if(R.fi===0&&u.h<=R.H-R.used[0]+EPS&&(u.keepTogether||!u.split||u.h<gapLine*3)&&R.used[0]+u.h<=R.target+gapLine*2){put(u);continue}
+   if(u.split&&!u.keepTogether){const sp=u.split(Math.max(0,room()));if(sp&&sp.head.h>0&&sp.head.h<=room()+EPS){const f0=R.fi;sp.tail.col=u.col;put(sp.head);q.unshift(sp.tail);if(R.fi===f0)nextFrame();continue}}
+   const frameEmpty=R.used[R.fi]===0;
+   if(!frameEmpty||R.fi===0&&R.used[0]>0){nextFrame();q.unshift(u);continue}
+   if(R.fi===0&&frameEmpty){if(u.h<=R.H+EPS){put(u);if(R.fi===0)R.fi=1;continue}}
+   if(u.scalable&&u.h>R.H){u.scale=Math.max(.2,R.H/u.h);u.h=R.H;put(u);warnings.push({code:'SCALED_TO_FIT',id:u.blockId,scale:+u.scale.toFixed(3)});continue}
+   if(page.units.some(x=>x._run!==R.id)||R.used[0]>0||R.used[1]>0){newPage();q.unshift(u);continue}
+   put(u);warnings.push({code:'OVERFLOW',id:u.blockId});newPage();continue}
   const refs=newRefs(u),need=u.h+deltaFor(refs);
   /* keep heading with the start of the next unit */
-  if(u.keepWithNext&&q.length&&page.units.length){const nx=q[0];let nxMin=nx.keepTogether?nx.h:nx.minH?nx.minH():nx.h;if(u.chainKeep&&nx.keepWithNext&&q[1]&&!q[1].breakBefore){const n2=q[1];nxMin=nx.h+(n2.keepTogether?n2.h:n2.minH?n2.minH():n2.h)}if(need+nxMin>avail()+EPS){newPage(u.master&&u.master!=='body'?u.master:undefined);q.unshift(u);continue}}
+  if(u.keepWithNext&&q.length&&page.units.length){const nx=q[0];let nxMin=nx.keepTogether?nx.h:nx.minH?nx.minH():nx.h;if(u.chainKeep&&nx.keepWithNext&&q[1]&&!q[1].breakBefore){const n2=q[1];nxMin=nx.h+(n2.keepTogether?n2.h:n2.minH?n2.minH():n2.h)}if(env.headsOnlyNoBreak&&u.chainKeep){/* 1.1.0: the whole heading group (kicker, heading, lead) goes with the start of what follows */let k=0,sum=0;while(q[k]&&q[k].keepWithNext&&!q[k].breakBefore&&k<(env.keepGroups?14:6)){sum+=q[k].h;k++}if(q[k]&&!q[k].breakBefore&&q[k].kind!=='pagebreak'){const z=q[k];sum+=env.fitFigures&&z.fit?z.fit.minH():z.keepTogether?z.h:z.minH?z.minH():z.h}if(sum<=contentH*.8)nxMin=env.fitFigures?sum:Math.max(nxMin,sum)}if(need+nxMin>avail()+EPS&&!(env.headsOnlyNoBreak&&page.units.every(x=>x.keepWithNext))){const back=[];if(env.keepGroups){/* 1.1.0+: a kicker/heading left at the foot of the page goes over with its heading */while(page.units.length>1){const t=page.units[page.units.length-1];if(!(t.keepWithNext&&t.chainKeep&&!t._run&&!(t.refs&&t.refs.length)))break;page.units.pop();page.used-=t.h;back.unshift(t)}}newPage(u.master&&u.master!=='body'?u.master:undefined);q.unshift(...back,u);continue}}/* a page holding only headings never pushes the next heading away (it would strand them) */
   /* runt look-ahead: u fits, but what follows up to the next forced break (e.g. a closing ornament, a last short
      paragraph) would not, and would be left as a runt page of a few lines. Split u so its last lines go with it,
      or move u whole when it cannot be split. Nothing is shrunk; the 2-line rule is kept by split(). */
@@ -48,9 +71,12 @@ function paginate(units,env){
     if(sp&&sp.head.h>0&&sp.head.h+deltaFor(newRefs(sp.head))<=avail()+EPS&&sp.tail.h+rest<=contentH*.9){place(sp.head);q.unshift(sp.tail);newPage();warnings.push({code:'RUNT_AVOIDED',id:u.blockId});continue}
     if(!sp&&u.h+rest<=contentH*.5&&page.used>contentH*.5){newPage();q.unshift(u);warnings.push({code:'RUNT_AVOIDED',id:u.blockId,moved:true});continue}}}
   if(need<=avail()+EPS){place(u);continue}
+  /* 1.2.0 candidates: a figure that does not fit, on a page with much space left, is re-measured at smaller widths
+     (down to fit.min) and the widest candidate that fits is used; text is never shrunk */
+  if(env.fitFigures&&u.fit&&page.units.length&&avail()>contentH*.3&&!u._run){const f=u.fit;let done=false;for(let w=f.cur-3;w>=f.min-0.01;w-=3){const nu=f.rebuild(w);if(nu&&nu.h+deltaFor(refs)<=avail()+EPS){u.h=nu.h;u.render=nu.render;u.fitted=+(w/f.cur).toFixed(3);warnings.push({code:'FIGURE_FITTED',id:u.blockId,widthMm:+w.toFixed(1)});place(u);done=true;break}}if(done)continue}
   const empty=!page.units.length;
   /* a figure that would leave its heading/chapter opener alone on the page is scaled into the remaining space (>=55%) */
-  if(u.scalable&&!empty&&page.units.every(x=>x.keepWithNext)&&avail()/u.h>=(env.minFigScale??0.55)){u.scale=avail()/u.h;u.h=avail();place(u);warnings.push({code:'SCALED_WITH_HEADING',id:u.blockId,scale:+u.scale.toFixed(3)});continue}
+  if(u.scalable&&!empty&&page.units.every(x=>x.keepWithNext)&&avail()/u.h>=(u.minScale??env.minFigScale??0.55)){u.scale=avail()/u.h;u.h=avail();place(u);warnings.push({code:'SCALED_WITH_HEADING',id:u.blockId,scale:+u.scale.toFixed(3)});continue}
   /* keep-together is soft for splittable blocks: moving them would leave more than softKeep of the page empty */
   if(u.keepTogether&&u.h<=contentH&&!empty&&!(u.split&&avail()>contentH*(env.softKeep??0.3)&&u.h>contentH*0.25)){newPage();q.unshift(u);continue}
   if(u.split){
@@ -74,6 +100,7 @@ function paginate(units,env){
   /* empty page and the unit still does not fit: scale (figures/diagrams) or place with a warning — never drop content */
   if(u.scalable){u.scale=Math.max(.2,avail()/u.h);u.h=avail();place(u);warnings.push({code:'SCALED_TO_FIT',id:u.blockId,scale:+u.scale.toFixed(3)});continue}
   place(u);warnings.push({code:'OVERFLOW',id:u.blockId});newPage()}
+ closeRun();
  /* trailing continued footnotes */
  let g2=0;while(carry.length&&g2++<200)newPage();
  while(pages.length>1&&!pages.at(-1).units.length&&!pages.at(-1).notes.length&&!pages.at(-1).blank)pages.pop();

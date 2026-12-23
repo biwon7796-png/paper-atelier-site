@@ -36,13 +36,20 @@ function newDoc({title='새 성경 연구',subtitle='',researcher='',range='',pr
 /* ---------------- inline markup ----------------
    **굵게**  *기울임*  [^각주id]  {heb|히브리어}  {grc|헬라어}  {tr|음역}   (\ escapes the next character)
    Text is never reversed or normalised: RTL is handled by the renderer (dir/bidi isolation). */
+const WS=/\s/,PU=/[\p{P}\p{S}]/u;
+function flank(s,k,leftSide){const prev=k>0?s[k-1]:' ',next=k+1<s.length?s[k+1]:' ';if(leftSide)return !WS.test(next)&&(!PU.test(next)||WS.test(prev)||PU.test(prev));return !WS.test(prev)&&(!PU.test(prev)||WS.test(next)||PU.test(next))}
+function closesLater(s,k){for(let j=k+1;j<s.length;j++){if(s[j]==='\\'){j++;continue}if(s[j]==='*'){if(s[j+1]==='*'){j++;continue}if(flank(s,j,false))return true}}return false}
 function parseInline(src){
  const out=[];let buf='',b=false,i=false;const s=String(src??'');
  const push=()=>{if(buf){out.push({t:'text',s:buf,b,i});buf=''}};
  for(let k=0;k<s.length;k++){const c=s[k];
   if(c==='\\'&&k+1<s.length){buf+=s[++k];continue}
   if(c==='*'&&s[k+1]==='*'){push();b=!b;k++;continue}
-  if(c==='*'){push();i=!i;continue}
+  if(c==='*'){/* CommonMark flanking rule: '17*–38*' (journal page numbers) stays literal; '*강조*' still italicises */
+   const left=flank(s,k,true),right=flank(s,k,false);
+   if(i&&right){push();i=false;continue}
+   if(!i&&left&&closesLater(s,k)){push();i=true;continue}
+   buf+=c;continue}
   if(c==='['&&s[k+1]==='^'){const e=s.indexOf(']',k+2);if(e>k+2&&/^[\w.-]{1,64}$/.test(s.slice(k+2,e))){push();out.push({t:'fn',id:s.slice(k+2,e)});k=e;continue}}
   if(c==='{'){const m=/^\{(heb|grc|tr)\|/.exec(s.slice(k,k+5));if(m){const e=s.indexOf('}',k+5);if(e>0){push();out.push({t:m[1],s:s.slice(k+5,e),b,i});k=e;continue}}}
   buf+=c}

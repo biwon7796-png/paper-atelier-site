@@ -135,7 +135,7 @@ function stepUnifiedForm(){
  fs.onchange=()=>{S.style=fs.value;if(S.style==='book'){S.cover=S.toc=true;cv.c.checked=tc.c.checked=true}updateStyle()};updateStyle();
  const secondary=el('details','qp-more');secondary.append(el('summary','','기존 전문 문서·템플릿·JSON'),btn('저장된 조판 문서와 템플릿 열기',()=>{closeStudio();NBEdUI.openLibrary()}),btn('기존 줄맞춤 바인더 만들기',()=>window.NBUX?.openLegacyManuscriptFlow?.()));
  cv.c.addEventListener('change',()=>updateStyle());
- body.append(tl,al,count,tools,pane,custom,ol,fl,choices,designBox,desc,goBtn,secondary);
+ body.append(tl,al,count,tools,pane,custom,ol,fl,choices,designBox,desc,goBtn,secondary);window.NBBookPackageUI?.section(body);/* PA-BOOK-PACKAGE: folder · ZIP · several manuscripts */
 }
 function stepContent(){
  const body=frame('① 무엇을 인쇄할까요?','글을 붙여넣거나 파일을 열고, 판형과 디자인만 고르면 인쇄·PDF까지 바로 갑니다. 원고는 요약·수정하지 않습니다.');

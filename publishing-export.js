@@ -33,7 +33,7 @@ function markdown(doc,assetPaths={}){
  return out.join('\n')+'\n';
 }
 function fontPaths(css){const paths=[...new Set([...css.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1].trim().replace(/^['"]|['"]$/g,'')))];if(!paths.length||paths.some(p=>!/^editorial\/[a-z-]+\/[\w.-]+\.woff2$/.test(p)))throw Error('예상하지 못한 서체 경로');return paths}
-function imageType(a){if(a.length>8&&a[0]===137&&a[1]===80&&a[2]===78&&a[3]===71)return 'png';if(a[0]===255&&a[1]===216&&a[2]===255)return 'jpg';if(dec.decode(a.slice(0,4))==='RIFF'&&dec.decode(a.slice(8,12))==='WEBP')return 'webp';if(/^GIF8[79]a$/.test(dec.decode(a.slice(0,6))))return 'gif';throw Error('지원하지 않거나 손상된 이미지입니다. PNG/JPEG/WebP/GIF만 패키지에 포함할 수 있습니다.')}
+function imageType(a){if(a.length>8&&a[0]===137&&a[1]===80&&a[2]===78&&a[3]===71)return 'png';if(a[0]===255&&a[1]===216&&a[2]===255)return 'jpg';if(dec.decode(a.slice(0,4))==='RIFF'&&dec.decode(a.slice(8,12))==='WEBP')return 'webp';if(/^GIF8[79]a$/.test(dec.decode(a.slice(0,6))))return 'gif';{const h=dec.decode(a.slice(0,512)).trim().toLowerCase();if(h.startsWith('<svg')||(h.startsWith('<?xml')&&h.includes('<svg')))return 'svg'}/* PA-BOOK-PACKAGE: diagrams and map label layers */throw Error('지원하지 않거나 손상된 이미지입니다. PNG/JPEG/WebP/GIF/SVG만 패키지에 포함할 수 있습니다.')}
 function localPath(s){return /^(?:\.\/)?assets\/[a-zA-Z0-9_./-]+$/.test(s)&&!s.split('/').includes('..')}
 async function fetchLocal(path){const url=new URL(path,root.location.href);if(url.origin!==root.location.origin)throw Error('외부 파일은 가져오지 않습니다.');const r=await root.fetch(url.href,{credentials:'same-origin',redirect:'error'});if(!r.ok)throw Error('파일 읽기 실패: '+path);return new Uint8Array(await r.arrayBuffer())}
 function pdfOkay(a){return a.length>=8&&dec.decode(a.slice(0,5))==='%PDF-'}
@@ -42,16 +42,21 @@ async function build(doc,{previewPdf=null,outputStyle='original',read=fetchLocal
  const original=d.originalSource&&typeof d.originalSource.text==='string'?d.originalSource:null;
  const files=[],seen=new Set();let total=0;const add=(name,data)=>{data=bytes(data);if(data.length>Z.DEFAULTS.maxEntry)throw Error('파일 하나가 60MB 한도를 초과했습니다: '+name);if(seen.has(name)||Z.safeName(name))throw Error('중복/잘못된 경로: '+name);total+=data.length;if(total>MAX)throw Error('출판 패키지 96MB 한도를 초과했습니다.');seen.add(name);files.push({name,data})};
  const copy=async(path,to=path)=>add(to,await read(path));
- onProgress('이미지 및 원고 보존 중…');const assetPaths=Object.create(null),srcPaths=Object.create(null),assetHashes=new Map();
+ onProgress('이미지 및 원고 보존 중…');const assetPaths=Object.create(null),srcPaths=Object.create(null),assetHashes=new Map();const portable=Object.create(null);
  for(const b of d.blocks.filter(b=>b.type==='figure'&&b.src)){
   const src=text(b.src);let a;
   if(/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(src)){const raw=src.split(',')[1];if(raw.length>MAX*1.4)throw Error('이미지가 너무 큽니다.');a=Uint8Array.from(atob(raw),c=>c.charCodeAt(0))}
+  else if(/^pa-asset:[0-9a-f]{64}$/.test(src)&&root.NBBookAssets){a=await root.NBBookAssets.bytes(src.slice(9));if(!a)throw Error('기기 저장소에서 이미지를 찾지 못했습니다. 블록: '+b.id)}/* PA-BOOK-PACKAGE */
   else if(localPath(src))a=bytes(await read(src.replace(/^\.\//,'')));
   else throw Error('외부·임시·지원하지 않는 이미지가 있습니다. 원본 PNG/JPEG/WebP 파일을 다시 넣어 주세요. 블록: '+b.id);
   const ext=imageType(a),hash=await sha(a),name=assetHashes.get(hash)||'assets/'+hash.slice(0,24)+'.'+ext;
   if(!assetHashes.has(hash)){assetHashes.set(hash,name);add(name,a)}assetPaths[b.id]=name;srcPaths[src]=name;
+  /* PA-BOOK-PACKAGE: device-store images are written as package files; the rendered page uses a blob: URL for them */
+  if(/^pa-asset:/.test(src)){const u=root.NBBookAssets.urlSync(src);if(u)srcPaths[u]=name;(portable[b.id]=portable[b.id]||{}).src=name}
+  if(b.overlay){const o=text(b.overlay);let ob=null;if(/^pa-asset:[0-9a-f]{64}$/.test(o)&&root.NBBookAssets)ob=await root.NBBookAssets.bytes(o.slice(9));if(!ob)throw Error('지도 지명 레이어를 찾지 못했습니다. 블록: '+b.id);if(imageType(ob)!=='svg')throw Error('지명 레이어가 SVG가 아닙니다. 블록: '+b.id);const oh=await sha(ob),on=assetHashes.get(oh)||'assets/'+oh.slice(0,24)+'.svg';if(!assetHashes.has(oh)){assetHashes.set(oh,on);add(on,ob)}(portable[b.id]=portable[b.id]||{}).overlay=on}
+  if(b.legend){const o=text(b.legend);let ob=null;if(/^pa-asset:[0-9a-f]{64}$/.test(o)&&root.NBBookAssets)ob=await root.NBBookAssets.bytes(o.slice(9));if(!ob)throw Error('지도 범례를 찾지 못했습니다. 블록: '+b.id);if(imageType(ob)!=='svg')throw Error('범례가 SVG가 아닙니다. 블록: '+b.id);const lh=await sha(ob),ln=assetHashes.get(lh)||'assets/'+lh.slice(0,24)+'.svg';if(!assetHashes.has(lh)){assetHashes.set(lh,ln);add(ln,ob)}(portable[b.id]=portable[b.id]||{}).legend=ln}
  }
- add('document.json',json(d));add('manuscript.md',markdown(d,assetPaths));
+ add('document.json',json(Object.keys(portable).length?{...d,blocks:d.blocks.map(b=>portable[b.id]?{...b,...portable[b.id]}:b)}:d));/* pa-asset references become package paths */add('manuscript.md',markdown(d,assetPaths));
  const originalPath=original?(original.format==='text'?'manuscript.original.txt':'manuscript.original.md'):null;if(originalPath)add(originalPath,original.text);
  add('layout-settings.json',json({format:'paper-atelier-publishing-layout/1',documentId:d.id,style:d.style,template:d.template||null,page:d.page,numbering:d.numbering,toc:d.toc,output:d.output,previewOutputStyle:outputStyle,assetPaths}));
  onProgress('서체와 라이선스 동봉 중…');const fc=dec.decode(await read('fonts/editorial-fonts.css'));add('fonts/editorial-fonts.css',fc);

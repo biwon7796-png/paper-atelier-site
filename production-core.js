@@ -41,7 +41,7 @@ function inspect(s,o={}){
    const z=pageBlock(s,i,q);
    if(Math.min(z.w,z.h)<3)add(n,'warning','SMALL',name+' 영역의 폭 또는 높이가 3mm 미만입니다.');
    if(Number(q.font||3.5)<2.1&&q.text)add(n,'warning','FONT',name+' 글자 크기가 약 6pt 미만입니다.');
-   if(q.type==='image'&&!q.image)add(n,'error','IMAGE','이미지 미등록');
+   if(q.type==='image'&&!q.image&&!q.imageRef)add(n,'error','IMAGE','이미지 미등록');
    if(q.type==='link'&&!ids.has(q.targetPage)&&!/^https?:\/\//i.test(q.url||''))add(n,'error','LINK','링크 대상 미설정');
   }
  }

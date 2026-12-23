@@ -27,7 +27,7 @@ const PHOTO=/^photo\d?$/;
 function pickPhoto(id){const blk=blockOf(id);if(!blk||!(blk.type==='asset'&&PHOTO.test(blk.field||'')||blk.type==='image'))return;
  const inp=document.createElement('input');inp.type='file';inp.accept='image/png,image/jpeg,image/webp';
  inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;try{const [pw,ph]=dimensions();const r=await NBImagePaste.fitImage(f,{wmm:pw*blk.w/100,hmm:ph*blk.h/100,fit:blk.fit==='contain'?'contain':'cover'});const src=r.src;
-  const old=JSON.parse(JSON.stringify(blk));blk.type='image';blk.image=src;delete blk.asset;blk.fit=blk.fit||'cover';blk.label=blk.label||'사진';
+  const old=JSON.parse(JSON.stringify(blk));blk.type='image';blk.image=src;delete blk.asset;delete blk.imageRef;delete blk.imageMigrated;blk.fit=blk.fit||'cover';blk.label=blk.label||'사진';
   if(!save()){Object.keys(blk).forEach(k=>delete blk[k]);Object.assign(blk,old);toast('저장 공간이 부족해 사진을 바꾸지 못했습니다.');return}renderPaper();if(typeof renderBlockSettings==='function')renderBlockSettings();toast('사진을 바꿨습니다.'+(r.ppi?' ('+NBImagePaste.ppiNote(r.ppi)+')':''))}
   catch(e){toast(e.message||'사진을 읽지 못했습니다.')}};inp.click()}
 const photoEl=t=>{const el=t instanceof Element?t.closest('#paper .block'):null;if(!el)return null;const b=blockOf(el.dataset.id);return b&&(b.type==='asset'&&PHOTO.test(b.field||'')||b.type==='image')?el:null};

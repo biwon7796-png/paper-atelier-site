@@ -103,6 +103,8 @@ if(typeof $==='function'&&$('library'))$('library').onclick=libraryView;
 
 /* ---------- 디자인 만들기 ---------- */
 window.NBUX?.registerDesignSection?.((body,{step,product})=>{
+ /* the design flow calls sections for 'top' and 'products' on the same page: show 내 템플릿 once, after the products (PA-OPERATIONS-RELEASE-APPROVAL-01 fix: it was shown twice with a duplicate id) */
+ if(step==='top')return;
  const list=step==='templates'?T.forProduct(all(),product.id):T.sorted(all());if(!list.length)return;
  const sec=el('section','mytpl-flow');sec.id='mytplFlow';sec.append(el('h3','ux-step',step==='templates'?'내 템플릿 · '+product.title:'내 템플릿에서 시작하기'));
  const grid=el('div','ux-templates mytpl-flowgrid');for(const t of list.slice(0,step==='templates'?12:6)){const c=el('button','ux-card tpl mytpl-pick');c.type='button';c.dataset.tpl=t.id;c.append(previewEl(t),el('strong','',(t.favorite?'★ ':'')+t.name),el('span','',(catName[t.category]||'기타')+' · 내 템플릿'));c.onclick=()=>useTemplate(t);grid.append(c)}
