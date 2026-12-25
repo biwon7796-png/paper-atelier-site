@@ -10,7 +10,7 @@
 'use strict';
 const PLATFORM=Object.freeze({
  kyobo:{name:'교보문고 바로출판 POD',bleed:3,bleedStatus:'VERIFIED',source:'교보 POD 표지 제작 가이드(무선 제본) — 여분 3mm, 책등은 파트너 시스템 가격책정 미리보기 값',spineHow:'파트너 시스템 → POD 등록 → 가격책정 미리보기에서 사양·쪽수 입력 후 예상 책등 두께'},
- bookk:{name:'부크크',bleed:3,bleedStatus:'VERIFY',source:'부크크 표지 규격은 이번 작업에서 공식 문서로 확인하지 못함',spineHow:'부크크 출판 단계의 표지 안내 값'},
+ bookk:{name:'부크크',bleed:3,bleedStatus:'VERIFIED',source:'부크크 규격 체크·FAQ 표지 크기 안내 (2026-12-24 확인) — 여분 3mm',spineHow:'부크크 책만들기에서 쪽수를 입력하면 나오는 「두께」'},
  other:{name:'기타 인쇄소',bleed:3,bleedStatus:'VERIFY',source:'인쇄소 규격 확인 필요',spineHow:'인쇄소가 알려 준 책등 두께'}});
 /* reference paper thickness per sheet (2 pages). Typical published values; real figures vary by mill — estimate only. */
 const PAPER=Object.freeze({'mojo80':{name:'백색 모조 80g',mm:.1},'mojo100':{name:'백색 모조 100g',mm:.12},'ivory80':{name:'미색 모조 80g',mm:.1},'snow100':{name:'스노우 100g',mm:.09},'lite70':{name:'경량지 70g',mm:.11}});
@@ -133,7 +133,8 @@ const lenU=t=>[...String(t||'')].reduce((x,c)=>x+(isWide(c)?1:.6),0);
 function spinePlan(doc,spine){const I=doc.bookInfo||{},H=doc.page.height,title=(I.spineTitle||I.title||doc.title||'').replace(/\n/g,' '),pub=I.publisher||'';
  const a1=(I.author||doc.researcher||'').split(/[,·]/)[0].trim(),meta=[a1,pub].filter(Boolean).join('  ·  ');
  if(!(spine>=6))return {show:false,reason:spine>0?'SPINE_THIN':'SPINE_MISSING',title,meta};
- const L=H-24,mf=Math.min(3,spine*.4),metaLen=lenU(meta)*mf*1.1+(meta?8:0),need=lenU(title)*1.12,tf=Math.min(4.2,spine*.55,(L-metaLen)/Math.max(1,need));
+ /* PA-POD-PREFLIGHT: a user-attached spine logo keeps its own room at the foot of the spine */
+ const lg=doc.pod&&doc.pod.logos&&doc.pod.logos.spine,cut=lg&&Number.isFinite(lg.y)&&lg.y>H*.6?Math.max(0,H-12-lg.y+3):0;const L=H-24-cut,mf=Math.min(3,spine*.4),metaLen=lenU(meta)*mf*1.1+(meta?8:0),need=lenU(title)*1.12,tf=Math.min(4.2,spine*.55,(L-metaLen)/Math.max(1,need));
  const MIN=2.8;return {show:true,title,meta,mf,tf:Math.max(MIN,tf),fits:tf>=MIN,abbreviated:!!I.spineTitle,L}}
 function spineEstimate(pages,paperId='mojo80'){const p=PAPER[paperId];const n=Math.max(0,Math.round(Number(pages)||0));if(!p||!n)return null;return {mm:+(Math.ceil(n/2)*p.mm).toFixed(1),paper:p.name,note:'참고용 추정 — 플랫폼·인쇄소 계산값을 입력하세요'}}
 /* ---- back cover: items keep their order; space is shared, type shrinks at most to 85 % before an overflow is reported ---- */
@@ -294,6 +295,8 @@ function build(doc,designId,opts={}){const D=root.document,d={...(DESIGNS.find(x
  else root_.append(box(B+W-12-38,T+H-12-26,38,26,{border:'0.25mm dashed #b9a98a',background:'rgba(255,255,255,.82)',color:'#9a8f7b',fontFamily:sans,fontSize:mm(2.3),display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',whiteSpace:'pre-line'},'bc-guide',I.isbn?'ISBN 확인 필요\n바코드 미생성':'ISBN 입력 시\n바코드 생성'));
  if(pub)root_.append(box(B+12,T+H-12-12,W*.5,6,{fontFamily:serif,fontSize:mm(3.4),letterSpacing:'.18em',fontWeight:600,color:BK.pubInk||d.accent},'bc-el bc-wordmark',pub));
  if(I.price)root_.append(box(B+12,T+H-12-5,40,5,{fontFamily:sans,fontSize:mm(3)},'bc-el bc-price','값 '+I.price));
+ /* PA-POD-PREFLIGHT: logos are only ever the user's own files (doc.pod.logos); nothing is bundled or drawn */
+ if(doc.pod&&doc.pod.logos&&opts.logos!==false)for(const [k,x0] of [['front',F],['spine',g.spine>0?g.spineX+(g.spine-(opts.spineZoneMm||g.spine))/2:null]]){const l=doc.pod.logos[k];if(!l||x0==null||!/^data:image\/(png|jpeg|webp);base64,/.test(l.src||''))continue;const im=el('img','bc-logo bc-logo-'+k,{position:'absolute',left:mm(x0+Number(l.x||0)),top:mm(T+Number(l.y||0)),height:mm(Number(l.h)||10),width:mm((Number(l.h)||10)*(Number(l.ratio)||1)),objectFit:'contain',zIndex:3});im.src=l.src;im.alt=k==='front'?'앞표지 로고':'책등 로고';root_.append(im)}
  /* trim and spine guides (screen only) */
  const guide=(x,y,w,h,c)=>root_.append(box(x,y,w,h,{border:'0.25mm dashed '+c,pointerEvents:'none'},'bc-guide'));
  guide(g.bleed,g.bleed,g.width-2*g.bleed,g.height-2*g.bleed,'#e0457b');if(g.spine>0)guide(g.spineX,0,g.spine,g.height,'#2fa36b');

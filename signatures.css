@@ -96,3 +96,101 @@
 .ed-sig-bible-atlas-1-2-1 .ed-case-merged .ed-case-no{margin:0 0 0 .4em;font-size:calc(9pt*var(--ed-k))}
 .ed-sig-bible-atlas-1-2-1 .ed-small.ed-split-head,.ed-sig-bible-atlas-1-2-1 .ed-split-head.ed-latin-heavy,.ed-sig-bible-atlas-1-2-1 .ed-ref-entry.ed-split-head{text-align-last:auto!important}
 .ed-sig-bible-atlas-1-2-1 .ed-figcredit .ed-heb,.ed-sig-bible-atlas-1-2-1 .ed-figcredit .ed-grc{font-size:1em}
+
+/* ---- BN-PA-BIBLE-COMMENTARY-EXPORT-01: 성경 주석 시그니처 4종 (JBC). 글자 크기는 본문(문서 bookStyle.size)에 대한 비율(em)이라 본문 크기를 바꾸면 함께 움직인다.
+   색: 본문 검정, 개인 주석 적갈색 #7a3426, 관주 청색 #1f4b8f. jbc-mono 는 주석 · 관주를 검정으로, jbc-ns-s/l 은 주석 크기 한 단계 작게/크게. ---- */
+
+/* ---- jbc-personal@1.0.0 (JBC-SIGNATURE-01 개인 연구성경 — 본문 아래 주석) ---- */
+.ed-sig-jbc-personal-1-0-0{--ed-body:#111;--ed-title:#1a1a1a;--ed-sub:#5b4a42;--ed-accent:#7a3426;--ed-orn:#7a3426;--ed-rule:#cdbfb6;--jbc-note:#7a3426;--jbc-xref:#1f4b8f}
+.ed-sig-jbc-personal-1-0-0 .ed-para.jbc1-v{text-indent:0;color:#111;padding-bottom:1.2pt;margin-top:2.4pt}
+.ed-sig-jbc-personal-1-0-0 .jbc1-v strong{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:.62em;color:var(--ed-accent);vertical-align:.32em;margin-right:.15em}
+.ed-sig-jbc-personal-1-0-0 .ed-para.jbc1-note{text-indent:0;font-size:.7917em;line-height:1.6;color:var(--jbc-note);padding:0 0 1.4pt 3.2mm;text-align:left}
+.ed-sig-jbc-personal-1-0-0 .ed-para.jbc1-xref{text-indent:0;font-family:'Noto Sans KR',sans-serif;font-size:.7083em;line-height:1.55;color:var(--jbc-xref);padding:0 0 1.6pt 3.2mm}
+.ed-sig-jbc-personal-1-0-0 .jbc1-note strong,.ed-sig-jbc-personal-1-0-0 .jbc1-r strong{font-weight:700}
+.ed-sig-jbc-personal-1-0-0 .jbc1-r{color:var(--jbc-note)}
+.ed-sig-jbc-personal-1-0-0 .ed-para.jbc1-r,.ed-sig-jbc-personal-1-0-0 .ed-li.jbc1-r{font-size:.7917em;line-height:1.62;text-indent:0}
+.ed-sig-jbc-personal-1-0-0 .ed-table.jbc1-r{color:#2a2420}
+.ed-sig-jbc-personal-1-0-0 .ed-h1.jbc-rt{font-size:calc(12pt*var(--ed-k));line-height:1.4;color:var(--ed-accent);padding:5pt 0 1pt;border-top:.2mm solid var(--ed-rule);margin-top:3pt}
+.ed-sig-jbc-personal-1-0-0 .ed-h2.jbc1-r,.ed-sig-jbc-personal-1-0-0 .ed-h3.jbc1-r{color:var(--ed-accent);font-size:calc(9.5pt*var(--ed-k));padding:3pt 0 1pt}
+.ed-sig-jbc-personal-1-0-0 .ed-para.jbc-meta,.ed-sig-jbc-personal-1-0-0 .ed-para.jbc-src{font-family:'Noto Sans KR',sans-serif;font-size:.62em;line-height:1.5;color:#6d5d55;text-indent:0;text-align:left}
+
+/* ---- jbc-study@1.0.0 (JBC-SIGNATURE-02 스터디 바이블 — 단락마다 위에 본문 두 단, 아래에 주석 두 단) ---- */
+.ed-sig-jbc-study-1-0-0{--ed-body:#151515;--ed-title:#1d2733;--ed-sub:#4b5a6a;--ed-accent:#7a3426;--ed-orn:#7a3426;--ed-rule:#b9b2aa;--jbc-note:#2b2b2b;--jbc-xref:#1f4b8f}
+.ed-sig-jbc-study-1-0-0 .ed-para.jbc2-unit{text-indent:0;font-family:'Noto Sans KR',sans-serif;font-size:.78em;font-weight:500;letter-spacing:.04em;color:var(--ed-accent);padding:6pt 0 1pt}
+.ed-sig-jbc-study-1-0-0 .ed-para.jbc2-v{text-indent:0;padding-bottom:.8pt}
+.ed-sig-jbc-study-1-0-0 .jbc2-v strong{font-family:'Noto Sans KR',sans-serif;font-size:.62em;color:var(--ed-accent);vertical-align:.32em;margin-right:.12em}
+.ed-sig-jbc-study-1-0-0 .ed-para.jbc2-rule{text-indent:0;font-family:'Noto Sans KR',sans-serif;font-size:.66em;letter-spacing:.08em;color:var(--ed-sub);border-top:.35mm solid var(--ed-title);padding:2pt 0 1.5pt;margin-top:3pt}
+.ed-sig-jbc-study-1-0-0 .ed-para.jbc2-c,.ed-sig-jbc-study-1-0-0 .ed-para.jbc2-r,.ed-sig-jbc-study-1-0-0 .ed-li.jbc2-r{text-indent:0;font-size:.85em;line-height:1.55;color:var(--jbc-note);text-align:justify}
+.ed-sig-jbc-study-1-0-0 .ed-para.jbc2-xref{text-indent:0;font-family:'Noto Sans KR',sans-serif;font-size:.74em;line-height:1.5;color:var(--jbc-xref)}
+.ed-sig-jbc-study-1-0-0 .jbc2-c strong,.ed-sig-jbc-study-1-0-0 .jbc2-xref strong{font-family:'Noto Sans KR',sans-serif;font-weight:700;color:var(--ed-accent)}
+.ed-sig-jbc-study-1-0-0 .ed-h1.jbc-rt{font-size:calc(11pt*var(--ed-k));line-height:1.4;color:var(--ed-title);padding:4pt 0 1pt}
+.ed-sig-jbc-study-1-0-0 .ed-h2.jbc2-r,.ed-sig-jbc-study-1-0-0 .ed-h3.jbc2-r{font-size:calc(9.5pt*var(--ed-k));color:var(--ed-accent);padding:3pt 0 1pt}
+.ed-sig-jbc-study-1-0-0 .ed-para.jbc-meta,.ed-sig-jbc-study-1-0-0 .ed-para.jbc-src{font-family:'Noto Sans KR',sans-serif;font-size:.66em;line-height:1.5;color:#6a6a6a;text-indent:0;text-align:left}
+
+/* ---- jbc-pastor@1.0.0 (JBC-SIGNATURE-03 목회자 연구성경 — 왼쪽 본문 · 오른쪽 주석, 표 줄이 쪽을 넘으면 이어짐) ---- */
+.ed-sig-jbc-pastor-1-0-0{--ed-body:#151515;--ed-title:#232a35;--ed-sub:#56606d;--ed-accent:#7a3426;--ed-orn:#7a3426;--ed-rule:#cfc8c0;--jbc-note:#7a3426;--jbc-xref:#1f4b8f}
+.ed-sig-jbc-pastor-1-0-0 .ed-table.jbc3-par{font-size:calc(10pt*var(--ed-k));line-height:1.62}
+.ed-sig-jbc-pastor-1-0-0 .ed-table.jbc3-par th{font-size:.8em;letter-spacing:.04em;color:var(--ed-accent);border-bottom:.3mm solid var(--ed-title)}
+.ed-sig-jbc-pastor-1-0-0 .ed-table.jbc3-par td:first-child,.ed-sig-jbc-pastor-1-0-0 .ed-table.jbc3-par th:first-child{padding-right:4mm;border-right:.2mm solid var(--ed-rule)}
+.ed-sig-jbc-pastor-1-0-0 .ed-table.jbc3-par td:last-child{color:var(--jbc-note);font-size:.88em;padding-left:4mm}
+.ed-sig-jbc-pastor-1-0-0 .ed-table.jbc3-par td:first-child strong{font-family:'Noto Sans KR',sans-serif;font-size:.65em;color:var(--ed-accent);vertical-align:.3em;margin-right:.12em}
+.ed-sig-jbc-pastor-1-0-0 .ed-h1.jbc-rt{font-size:calc(13pt*var(--ed-k));line-height:1.4;color:var(--ed-title);padding:7pt 0 1pt;border-top:.2mm solid var(--ed-rule);margin-top:4pt}
+.ed-sig-jbc-pastor-1-0-0 .ed-para.jbc3-r,.ed-sig-jbc-pastor-1-0-0 .ed-li.jbc3-r{text-indent:0;line-height:1.66}
+.ed-sig-jbc-pastor-1-0-0 .ed-para.jbc-meta,.ed-sig-jbc-pastor-1-0-0 .ed-para.jbc-src{font-family:'Noto Sans KR',sans-serif;font-size:.7em;line-height:1.5;color:#6a6a6a;text-indent:0;text-align:left}
+
+/* ---- jbc-worbs@1.0.0 (JBC-SIGNATURE-04 WORBS 전문 주석집 — 승인된 WORBS 편집 규칙(worbs-research) 위에 학술 판면만 더함) ---- */
+.ed-sig-jbc-worbs-1-0-0{--ed-body:#1b1b1b;--ed-title:#20304a;--ed-sub:#4a5b70;--ed-accent:#7a3426;--ed-orn:#20304a;--ed-rule:#c3c7cc;--ed-quote:#f3f1ec;--jbc-note:#7a3426;--jbc-xref:#1f4b8f}
+.ed-sig-jbc-worbs-1-0-0 .ed-h1.jbc4-head{font-size:calc(12pt*var(--ed-k));letter-spacing:.03em;color:var(--ed-title);border-bottom:.3mm solid var(--ed-title);padding:6pt 0 2pt;margin-bottom:3pt}
+.ed-sig-jbc-worbs-1-0-0 .ed-h2.jbc4-head{font-size:calc(10.5pt*var(--ed-k));color:var(--ed-sub);padding:5pt 0 1pt}
+.ed-sig-jbc-worbs-1-0-0 .ed-scripture.jbc4-text strong{font-family:'Noto Sans KR',sans-serif;font-size:.62em;color:var(--ed-accent);vertical-align:.32em;margin-right:.12em}
+.ed-sig-jbc-worbs-1-0-0 .ed-para.jbc4-hold{text-indent:0;font-family:'Noto Sans KR',sans-serif;font-size:.72em;color:#6b5a2a;border-left:.6mm solid #b39a4a;padding:1.5mm 2.5mm;background:#f6f1e1}
+.ed-sig-jbc-worbs-1-0-0 .ed-para.jbc4-note{text-indent:0;font-size:.86em;line-height:1.58;color:var(--jbc-note)}
+.ed-sig-jbc-worbs-1-0-0 .ed-para.jbc4-xref{text-indent:0;font-family:'Noto Sans KR',sans-serif;font-size:.76em;color:var(--jbc-xref)}
+.ed-sig-jbc-worbs-1-0-0 .ed-h1.jbc-rt{font-family:'Noto Serif KR','EB Garamond',serif;font-size:calc(17pt*var(--ed-k));line-height:1.4;font-weight:600;color:var(--ed-title);padding:9pt 0 2pt}
+.ed-sig-jbc-worbs-1-0-0 .ed-para.jbc-meta,.ed-sig-jbc-worbs-1-0-0 .ed-para.jbc-src{font-family:'Noto Sans KR',sans-serif;font-size:.68em;line-height:1.5;color:#646464;text-indent:0;text-align:left}
+
+/* 공통 선택: 주석 크기 · 흑백 */
+.ed-para.jbc-ns-s{font-size:.72em!important}
+.ed-para.jbc-ns-l{font-size:.9em!important}
+.jbc-mono,.jbc-mono strong{color:#111!important}
+/* JBC 1.1 원어 본문 (선택) — 히브리어 · 아람어는 오른쪽에서 왼쪽, 헬라어는 본문 서체. 보류 절은 이유만 작게 */
+:is(.ed-sig-jbc-personal-1-0-0,.ed-sig-jbc-study-1-0-0,.ed-sig-jbc-pastor-1-0-0,.ed-sig-jbc-worbs-1-0-0) .ed-para.jbc-o{text-indent:0;margin-top:0;padding-bottom:1.8pt;color:#2a2a2a;word-break:keep-all;overflow-wrap:normal;text-justify:none}
+:is(.ed-sig-jbc-personal-1-0-0,.ed-sig-jbc-study-1-0-0,.ed-sig-jbc-pastor-1-0-0,.ed-sig-jbc-worbs-1-0-0) .ed-para.jbc-o-heb{direction:rtl;text-align:right}
+:is(.ed-sig-jbc-personal-1-0-0,.ed-sig-jbc-study-1-0-0,.ed-sig-jbc-pastor-1-0-0,.ed-sig-jbc-worbs-1-0-0) .ed-para.jbc-o-grc{text-align:left}
+/* JBC 1.2 원어 읽기 도움: 원어 아래 한글 발음 · 학술 음역 — 본문보다 작게, 다른 색, 왼쪽에서 오른쪽(히브리어 RTL 과 분리) */
+:is(.ed-sig-jbc-personal-1-0-0,.ed-sig-jbc-study-1-0-0,.ed-sig-jbc-pastor-1-0-0,.ed-sig-jbc-worbs-1-0-0) .ed-para.jbc-r{direction:ltr;unicode-bidi:isolate;text-align:left;text-indent:0;margin-top:0;padding-bottom:1.2pt;font-size:.72em;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;text-justify:none}
+:is(.ed-sig-jbc-personal-1-0-0,.ed-sig-jbc-study-1-0-0,.ed-sig-jbc-pastor-1-0-0,.ed-sig-jbc-worbs-1-0-0) .ed-para.jbc-r-ko{font-family:'Noto Sans KR',sans-serif;color:#3d5a73}
+:is(.ed-sig-jbc-personal-1-0-0,.ed-sig-jbc-study-1-0-0,.ed-sig-jbc-pastor-1-0-0,.ed-sig-jbc-worbs-1-0-0) .ed-para.jbc-r-tr{color:#6b5a3a}
+.ed-out-grayscale .ed-para.jbc-r-ko,.ed-out-ink .ed-para.jbc-r-ko,.ed-out-grayscale .ed-para.jbc-r-tr,.ed-out-ink .ed-para.jbc-r-tr{color:#444}
+:is(.ed-sig-jbc-personal-1-0-0,.ed-sig-jbc-study-1-0-0,.ed-sig-jbc-pastor-1-0-0,.ed-sig-jbc-worbs-1-0-0) .ed-para.jbc-o-hold,.ed-sig-jbc-worbs-1-0-0 .ed-para.jbc4-ohold{text-indent:0;font-family:'Noto Sans KR',sans-serif;font-size:.68em;color:#7a6a3a}
+:is(.ed-sig-jbc-personal-1-0-0,.ed-sig-jbc-study-1-0-0,.ed-sig-jbc-pastor-1-0-0,.ed-sig-jbc-worbs-1-0-0) .ed-heb,:is(.ed-sig-jbc-personal-1-0-0,.ed-sig-jbc-study-1-0-0,.ed-sig-jbc-pastor-1-0-0,.ed-sig-jbc-worbs-1-0-0) .ed-grc{word-break:keep-all;overflow-wrap:normal}
+.ed-sig-jbc-worbs-1-0-0 .ed-hebrew.jbc4-orig,.ed-sig-jbc-worbs-1-0-0 .ed-greek.jbc4-orig{padding:0 0 2.4pt}
+.ed-sig-jbc-worbs-1-0-0 .ed-greek.jbc4-orig strong{font-family:'Noto Sans KR',sans-serif;font-size:.62em;color:var(--ed-accent);vertical-align:.32em;margin-right:.12em}
+.ed-sig-jbc-worbs-1-0-0 .ed-para.jbc4-credit{text-indent:0;font-family:'Noto Sans KR',sans-serif;font-size:.62em;color:#666;margin-top:1.5pt}
+.ed-sig-jbc-worbs-1-0-0 .jbc4-morph{font-size:.8em}
+/* DR-PA-RESEARCH-EXPORT-01 — 독서 출판 시그니처 6종 (DRX). 공통 요소는 여섯 범위에 같이 쓰고, 범위마다 색과 인용 모양만 다르게 둔다 */
+.ed-sig-dr-notes-1-0-0{--ed-accent:#2f5d62;--ed-orn:#2f5d62;--ed-rule:#c9d3cf;--drx-ai:#8a5a14;--drx-quote:#f1f4f2}
+.ed-sig-dr-binder-1-0-0{--ed-accent:#33507a;--ed-orn:#33507a;--ed-rule:#c7cfdb;--drx-ai:#8a5a14;--drx-quote:#f1f3f7}
+.ed-sig-dr-quotes-1-0-0{--ed-accent:#6b3a2e;--ed-orn:#6b3a2e;--ed-rule:#d8cbc4;--drx-ai:#8a5a14;--drx-quote:transparent}
+.ed-sig-dr-academic-1-0-0{--ed-accent:#1f1f1f;--ed-orn:#444;--ed-rule:#bbb;--drx-ai:#6d4c12;--drx-quote:transparent}
+.ed-sig-dr-topics-1-0-0{--ed-accent:#4a5b2c;--ed-orn:#4a5b2c;--ed-rule:#cfd5c3;--drx-ai:#8a5a14;--drx-quote:#f3f4ee}
+.ed-sig-dr-journal-1-0-0{--ed-accent:#5a4a6b;--ed-orn:#5a4a6b;--ed-rule:#d6cfdc;--drx-ai:#8a5a14;--drx-quote:transparent}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-para.drx-meta{text-indent:0;font-family:'Noto Sans KR',sans-serif;font-size:.78em;line-height:1.55;color:#5c5c5c;text-align:left}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-para.drx-body{text-indent:0}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-para.drx-q{text-indent:0;margin-top:3pt;font-weight:500}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-para.drx-q strong{color:var(--ed-accent)}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-para.drx-q.drx-ai{color:#4a4a4a;font-weight:400}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-para.drx-a{text-indent:0;padding-left:4mm}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-quote.drx-quote{background:var(--drx-quote);border-left:.9mm solid var(--ed-accent);padding:1.2mm 3mm 1.2mm 4mm;font-style:normal;margin:0}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-para.drx-loc{text-indent:0;text-align:right;font-family:'Noto Sans KR',sans-serif;font-size:.74em;color:#6a6a6a;margin-bottom:2pt}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-para.drx-thought-h{text-indent:0;margin-top:2.4pt;font-family:'Noto Sans KR',sans-serif;font-size:.82em;color:var(--ed-accent)}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-para.drx-thought{text-indent:0;padding-left:4mm}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-para.drx-kind{text-indent:0;font-family:'Noto Sans KR',sans-serif;font-size:.72em;color:#555}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-para.drx-kind.drx-k-ai,:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .drx-ai-h{color:var(--drx-ai)}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-para.drx-label{text-indent:0;font-size:.9em;color:#3d3d3d}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .ed-para.drx-src{text-indent:0;font-family:'Noto Sans KR',sans-serif;font-size:.72em;color:#666;text-align:left}
+:is(.ed-sig-dr-notes-1-0-0,.ed-sig-dr-binder-1-0-0,.ed-sig-dr-quotes-1-0-0,.ed-sig-dr-academic-1-0-0,.ed-sig-dr-topics-1-0-0,.ed-sig-dr-journal-1-0-0) .drx-src-t{font-size:.76em}
+.ed-sig-dr-quotes-1-0-0 .ed-quote.drx-quote{border-left:0;padding:1mm 4mm;font-size:1.08em;line-height:1.72;text-align:center}
+.ed-sig-dr-quotes-1-0-0 .ed-para.drx-loc{text-align:center}
+.ed-sig-dr-academic-1-0-0 .ed-quote.drx-quote{border-left:0;padding:0 6mm;font-size:.92em}
+.ed-sig-dr-journal-1-0-0 .drx-day{font-family:'Noto Sans KR',sans-serif;color:var(--ed-accent);letter-spacing:.04em}

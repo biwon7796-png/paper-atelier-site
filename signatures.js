@@ -24,7 +24,20 @@ const DEFS=[
   components:{'chapter-opener':{},'case-study':{mergeKicker:true},'research-questions':{},'references':{style:'standard',imageCredits:'compact'},'academic-table':{},'map-notes':{fitMin:0.9},'photo-text':{fitMin:0.56},'multilingual':{scriptRuns:true},'terrain-diagram':{},'figure-readability':{minScale:0.9},'spread':{}},fonts:[F.serifKR,F.sansKR,F.garamond,F.hebrew],
   basis:'1.2.0 최종 디자인 결정(2026-12-23): 사례 번호·키커 중복 제거, 사진 최소 56% 유지, 지도·도식 90% 미만 축소 금지, 사진 출처 2단 압축형. 참고문헌은 1단.'},
  {id:'devotional',version:'1.0.0',name:'묵상집',genres:['devotional','sermon'],page:{width:128,height:188,margins:{inner:17,outer:14,top:18,bottom:18}},toc:{levels:['chapter']},fonts:[F.batang,F.sansKR,F.garamond,F.hebrew]},
- {id:'reading-notes',version:'1.0.0',name:'독서 연구집',genres:['reading'],page:{width:148,height:210,margins:{inner:19,outer:15,top:20,bottom:20}},fonts:[F.serifKR,F.sansKR,F.garamond]}];
+ {id:'reading-notes',version:'1.0.0',name:'독서 연구집',genres:['reading'],page:{width:148,height:210,margins:{inner:19,outer:15,top:20,bottom:20}},fonts:[F.serifKR,F.sansKR,F.garamond]},
+ /* BN-PA-BIBLE-COMMENTARY-EXPORT-01 — 성경 주석 시그니처 4종 (JBC 가져오기용). 판형은 문서가 고른 것을 그대로 둔다(page:null).
+    design:'pending' — 캡틴 디자인 승인 전 후보. 승인되면 이 필드만 바꾸고 CSS 범위는 그대로 둔다. */
+ {id:'jbc-personal',version:'1.0.0',name:'JBC 개인 연구성경 (본문 아래 주석)',genres:['bible-commentary'],code:'JBC-SIGNATURE-01',design:'pending',layout:{keepGroups:true},page:null,toc:{levels:['chapter','h1']},fonts:[F.serifKR,F.sansKR,F.garamond,F.hebrew]},
+ {id:'jbc-study',version:'1.0.0',name:'JBC 전문 스터디 바이블 (상단 본문 · 하단 주석)',genres:['bible-commentary'],code:'JBC-SIGNATURE-02',design:'pending',layout:{keepGroups:true},page:null,toc:{levels:['chapter','h1']},fonts:[F.serifKR,F.sansKR,F.garamond,F.hebrew]},
+ {id:'jbc-pastor',version:'1.0.0',name:'JBC 목회자 연구성경 (좌우 대조)',genres:['bible-commentary'],code:'JBC-SIGNATURE-03',design:'pending',layout:{keepGroups:true},page:null,toc:{levels:['chapter','h1']},fonts:[F.serifKR,F.sansKR,F.garamond,F.hebrew]},
+ {id:'jbc-worbs',version:'1.0.0',name:'JBC WORBS 전문 주석집 (학술)',genres:['bible-commentary'],code:'JBC-SIGNATURE-04',design:'pending',layout:{keepGroups:true},page:null,toc:{levels:['chapter','h1']},fonts:[F.serifKR,F.sansKR,F.garamond,F.hebrew]},
+ /* DR-PA-RESEARCH-EXPORT-01 — 독서 출판 시그니처 6종 (DeepReading DRX 가져오기용). 판형은 문서가 고른 것 (page:null). design:'pending' — 캡틴 디자인 승인 전 후보 */
+ {id:'dr-notes',version:'1.0.0',name:'DR 깊이 읽는 독서노트',genres:['reading-research'],code:'DR-01',design:'pending',layout:{keepGroups:true},page:null,toc:{levels:['chapter','h1']},fonts:[F.serifKR,F.sansKR,F.garamond]},
+ {id:'dr-binder',version:'1.0.0',name:'DR 심층 독서 연구 바인더',genres:['reading-research'],code:'DR-02',design:'pending',layout:{keepGroups:true},page:null,toc:{levels:['chapter','h1']},fonts:[F.serifKR,F.sansKR,F.garamond]},
+ {id:'dr-quotes',version:'1.0.0',name:'DR 인용과 사유의 서재',genres:['reading-research'],code:'DR-03',design:'pending',layout:{keepGroups:true},page:null,toc:{levels:['chapter']},fonts:[F.serifKR,F.sansKR,F.garamond]},
+ {id:'dr-academic',version:'1.0.0',name:'DR 전문 학술 연구서',genres:['reading-research'],code:'DR-04',design:'pending',layout:{keepGroups:true},page:null,toc:{levels:['chapter','h1']},fonts:[F.serifKR,F.sansKR,F.garamond]},
+ {id:'dr-topics',version:'1.0.0',name:'DR 주제별 지식 총서',genres:['reading-research'],code:'DR-05',design:'pending',layout:{keepGroups:true},page:null,toc:{levels:['chapter','h1']},fonts:[F.serifKR,F.sansKR,F.garamond]},
+ {id:'dr-journal',version:'1.0.0',name:'DR 사유의 기록',genres:['reading-research'],code:'DR-06',design:'pending',layout:{keepGroups:true},page:null,toc:{levels:['chapter','h1']},fonts:[F.serifKR,F.sansKR,F.garamond]}];
 const key=(id,v)=>id+'@'+v;const BY=new Map(DEFS.map(d=>[key(d.id,d.version),Object.freeze(d)]));
 function get(id,version){if(version)return BY.get(key(id,version))||null;const all=DEFS.filter(d=>d.id===id);return all.length?all[all.length-1]:null}
 function className(sig){if(!sig)return '';const id=typeof sig==='string'?sig.split('@')[0]:sig.id;const v=typeof sig==='string'?sig.split('@')[1]:sig.version;const d=get(id,v);if(!d)return 'ed-sig-missing';if(id==='classic-editorial')return '';const base=d.cssExtends?[].concat(d.cssExtends).map(v=>'ed-sig-'+d.id+'-'+v.replace(/\./g,'-')+' ').join(''):'';return base+'ed-sig-'+d.id+'-'+d.version.replace(/\./g,'-')}

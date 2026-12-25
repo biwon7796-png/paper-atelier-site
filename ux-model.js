@@ -59,6 +59,7 @@ const FEATURES=Object.freeze([
  F('reset-binder','현재 바인더 초기화 (새 바인더 버튼)','duplicate','상단','관리 도구 (새 제작물은 홈·내 서재의 보존형 「새 바인더」 사용)','admin','#newBinder'),
  F('system-info','시스템 정보','admin','없음','관리 도구','admin',null),
  F('my-images','내 이미지 등록·내 디자인 내보내기','aux','디자인 라이브러리 도구','디자인 라이브러리 (그대로)','basic',null),
+ F('obsidian','Obsidian 저장 (원고·제작 기록)','aux','없음','전문 편집 「출력」 · 「출력」 메뉴','basic',null),
  F('collect-book','자료 모아 책 만들기','future','없음','노출하지 않음 (NB-KNOWLEDGE-STUDIO-01)','hidden',null),
  F('pro-layout','전문 자동 조판','core','없음','통합 원고 미리보기 → 전문 편집 · 내 서재','basic',null),
  F('pro-templates','전문 조판 템플릿','aux','없음','전문 편집 내 구조 템플릿','basic',null),

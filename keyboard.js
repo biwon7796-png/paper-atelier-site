@@ -23,7 +23,14 @@ document.addEventListener('input',event=>{
  queueMicrotask(()=>{activeGroup=null});
 },true);
 document.addEventListener('focusout',()=>{typingTarget=null;activeGroup=null;hist.breakGroup()},true);
-const modalOpen=()=>document.querySelector('dialog[open]')!==null;
+/* Screens that cover the editor. Only <dialog> used to be checked, so Delete on the home screen removed a page of the
+   binder hidden behind it. While one of these is open the editor shortcuts stay silent. */
+const COVERS='dialog[open],#uxHome:not([hidden]),#uxPreviewView,#eduRoot:not([hidden]),.sig-zoom';
+const modalOpen=()=>document.querySelector(COVERS)!==null;
+const modalKind=()=>{const c=document.querySelector(COVERS);return c?(c.id||'dialog'):''};
+/* A whole page is removed by key only from the canvas or the page list, never from a toolbar button or an empty focus. */
+const pageFocus=()=>{const a=document.activeElement;return a===$('canvas')||!!a?.closest?.('#canvas,#pages')};
+globalThis.NBKeyScope={covered:modalOpen};
 const focusedInput=()=>typing(document.activeElement);
 function snapshotSelection(){return block()?{kind:'block',data:clone(block())}:{kind:'page',data:clone(page())}}
 function serialize(x){return prefix+JSON.stringify(x)}
@@ -63,7 +70,7 @@ function removeSelected(){
  hist.breakGroup();
  if(block()){page().blocks=page().blocks.filter(q=>q.id!==selected);selected=null;render();focusCanvas();toast('영역 삭제');return true}
  if(state.pages.length===1){toast('최소 한 페이지가 필요합니다.');return false}
- let i=state.pages.indexOf(page());state.pages.splice(i,1);state.active=state.pages[Math.min(i,state.pages.length-1)].id;selected=null;render();focusCanvas();toast('페이지 삭제');return true;
+ let i=state.pages.indexOf(page());state.pages.splice(i,1);state.active=state.pages[Math.min(i,state.pages.length-1)].id;selected=null;render();focusCanvas();toast('페이지 삭제 · 실행 취소(Ctrl+Z)로 되돌릴 수 있습니다.');return true;
 }
 function capture(){copied=snapshotSelection();refreshButtons();toast(copied.kind==='block'?'영역 복사됨':'페이지 복사됨');return copied}
 function toolbarCopy(){const item=capture();if(navigator.clipboard?.writeText)navigator.clipboard.writeText(serialize(item)).catch(()=>{});focusCanvas()}
@@ -85,6 +92,7 @@ document.addEventListener('copy',e=>{
 });
 document.addEventListener('cut',e=>{
  if(modalOpen()||typing(e.target)||focusedInput()||window.getSelection()?.toString()||!e.clipboardData)return;
+ if(!block()&&!pageFocus())return;
  if(!block()&&state.pages.length===1){e.preventDefault();toast('최소 한 페이지가 필요합니다.');return}
  const item=capture();e.clipboardData.setData('text/plain',serialize(item));e.preventDefault();removeSelected();
 });
@@ -98,8 +106,12 @@ document.addEventListener('paste',e=>{
  else if(text.trim()){e.preventDefault();pasteText(text)}
 });
 document.addEventListener('keydown',e=>{
- if(e.defaultPrevented||e.isComposing||e.keyCode===229||modalOpen()||typing(e.target)||focusedInput())return;
+ if(e.defaultPrevented||e.isComposing||e.keyCode===229||typing(e.target)||focusedInput())return;
  const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+ if(modalOpen()){
+  /* Preview shows this binder: saving and printing it stay available. On home only saving does. */
+  const kind=modalKind();if(!(mod&&!e.altKey&&(k==='s'&&['uxHome','uxPreviewView'].includes(kind)||k==='p'&&kind==='uxPreviewView')))return;
+ }
  if(mod&&!e.altKey){
   if(k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
   if(k==='y'){e.preventDefault();redo();return}
@@ -109,14 +121,14 @@ document.addEventListener('keydown',e=>{
   // Copy, cut and paste use the native ClipboardEvent to access the system clipboard.
  }
  if(!mod&&!e.altKey){
-  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected();return}
+  if(e.key==='Delete'||e.key==='Backspace'){if(!block()&&(!pageFocus()||e.repeat))return;e.preventDefault();removeSelected();return}
   if(e.key==='Escape'){selected=null;renderPaper();renderBlockSettings();focusCanvas();return}
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)&&block()){e.preventDefault();nudge(e.key,e.shiftKey)}
  }
 });
 $('shortcutHelp').onclick=()=>{
  const body=openStudio('편집 단축키','텍스트 입력 중에는 브라우저의 기본 편집 단축키가 유지됩니다.',false);
- const rows=[['Ctrl / ⌘ + C','선택 영역 또는 현재 페이지 복사'],['Ctrl / ⌘ + V','디자인 붙여넣기 · 이미지 박스에 이미지 · 일반 텍스트는 새 영역'],['Ctrl / ⌘ + X','잘라내기'],['Ctrl / ⌘ + D','복제'],['Ctrl / ⌘ + Z','실행 취소 (최대 50회, 메모리 한도 내)'],['Ctrl / ⌘ + Y · Shift + Z','다시 실행'],['Delete / Backspace','선택 영역 또는 현재 페이지 삭제'],['방향키 · Shift + 방향키','선택 영역 이동 (1% · 5%)'],['Esc','영역 선택 해제'],['Ctrl / ⌘ + S','현재 바인더 저장'],['Ctrl / ⌘ + P','바로 인쇄']];
+ const rows=[['Ctrl / ⌘ + C','선택 영역 또는 현재 페이지 복사'],['Ctrl / ⌘ + V','디자인 붙여넣기 · 이미지 박스에 이미지 · 일반 텍스트는 새 영역'],['Ctrl / ⌘ + X','잘라내기'],['Ctrl / ⌘ + D','복제'],['Ctrl / ⌘ + Z','실행 취소 (최대 50회, 메모리 한도 내)'],['Ctrl / ⌘ + Y · Shift + Z','다시 실행'],['Delete / Backspace','선택 영역 또는 현재 페이지 삭제'],['방향키 · Shift + 방향키','선택 영역 이동 (1% · 5%)'],['Esc','영역 선택 해제']];
  for(const [key,desc] of rows){const row=el('div','shortcut-row');row.append(el('kbd','',key),el('span','',desc));body.append(row)}
  body.append(el('p','hint','작업 기록은 현재 바인더의 편집 세션에만 보관되며, 페이지 새로고침 또는 다른 바인더 전환 시 초기화됩니다. 상품 버전 기록과는 별개입니다.'));
 };

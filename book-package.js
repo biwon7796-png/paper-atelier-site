@@ -202,6 +202,21 @@ async function restorePublication(plan){const d=plan.doc;if(!d)return {doc:null,
  for(const b of d.blocks||[])if(b.type==='figure'){for(const key of ['src','overlay','legend']){const v=b[key];if(!v||/^data:|^pa-asset:/.test(v))continue;const p=norm(v);const u=plan.files.get(p);if(!u){plan.errors.push({code:'FILE_MISSING',text:'이미지 없음: '+p});b.error='FILE_MISSING';continue}const h=await sha256(u);assets.set(h,{sha256:h,type:magic(u)||IMG[ext(p)],bytes:u,name:p});b[key]='pa-asset:'+h}}
  return {doc:d,assets:[...assets.values()],errors:plan.errors,warnings:plan.warnings,publishReady:false}}
 function summary(plan){const c=x=>x.reduce((a,e)=>(a[e.code]=(a[e.code]||0)+1,a),{});return {chapters:plan.chapters.length,assets:plan.assets?plan.assets.size:0,errors:plan.errors.length,warnings:plan.warnings.length,errorCodes:c(plan.errors),warningCodes:c(plan.warnings),blocked:plan.errors.length>0||plan.warnings.some(w=>w.block)}}
-const api={FORMAT,SCHEMA,ENGINE,LIMITS,pixelsOf,badPath,resolveRel,sha256,magic,fromZip,fromFileList,fromTexts,inspect,toDoc,parseChapter,markupOf,summary,signatureRecord};
+/* manifest.json (+ SHA256SUMS.txt) of a content package: safe paths, every listed file present with the same size and SHA-256.
+   Shared by the JBC (BibleNote) and DRX (DeepReading) importers; err(code,text) builds their report entries. */
+async function verifyManifest(F,format,err){const errors=[],warnings=[];let man=null;
+ for(const p of F.keys()){const why=badPath(p);if(why)errors.push(err('PATH_OUTSIDE_PACKAGE','안전하지 않은 경로: '+p+' ('+why+')'))}
+ const mf=F.get('manifest.json');
+ if(!mf){errors.push(err('MANIFEST_INVALID','manifest.json 이 없습니다 — 지문 확인을 할 수 없습니다.'));return {manifest:null,errors,warnings}}
+ try{man=JSON.parse(dec.decode(mf))}catch(e){errors.push(err('MANIFEST_INVALID','manifest.json 을 읽지 못했습니다.'));return {manifest:null,errors,warnings}}
+ if(man.format!==format)errors.push(err('MANIFEST_INVALID','패키지 형식이 '+format+' 이 아닙니다: '+man.format));
+ const listed=new Set(['manifest.json']);
+ for(const f of Array.isArray(man.files)?man.files:[]){const p=String(f.path||'');listed.add(p);if(badPath(p)){errors.push(err('PATH_OUTSIDE_PACKAGE','안전하지 않은 경로: '+p));continue}
+  const u=F.get(p);if(!u){errors.push(err('FILE_MISSING','파일 없음: '+p));continue}
+  if(u.length!==f.bytes)errors.push(err('SIZE_MISMATCH','크기 불일치: '+p));if(await sha256(u)!==f.sha256)errors.push(err('SHA_MISMATCH','SHA-256 불일치 (손상 또는 변조): '+p))}
+ for(const p of F.keys())if(!listed.has(p))warnings.push(err('FILE_UNLISTED','목록에 없는 파일 (쓰지 않음): '+p));
+ const sums=F.get('SHA256SUMS.txt');if(sums){for(const l of dec.decode(sums).split('\n')){const m=/^([0-9a-f]{64})\s+\*?(.+)$/.exec(l.trim());if(!m)continue;const e=(man.files||[]).find(x=>x.path===m[2]);if(!e||e.sha256!==m[1])errors.push(err('SHA_MISMATCH','SHA256SUMS.txt 와 manifest 가 다름: '+m[2]))}}
+ return {manifest:man,errors,warnings}}
+const api={FORMAT,SCHEMA,ENGINE,LIMITS,pixelsOf,badPath,resolveRel,sha256,magic,fromZip,fromFileList,fromTexts,inspect,toDoc,parseChapter,markupOf,summary,signatureRecord,verifyManifest};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NBBookPackage=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -70,7 +70,7 @@ function card(t,after,{compact=false}={}){
  c.append(a);return c}
 
 /* ---------- backup / restore (templates only; the platform backup also contains them) ---------- */
-function backupTemplates(){const list=all();if(!list.length){toast('백업할 개인 템플릿이 없습니다.');return}download('NoteBinder_My_Templates_'+fmtDate()+'.json',JSON.stringify(T.exportPack(list),null,2));toast('개인 템플릿 '+list.length+'개를 파일로 백업했습니다.')}
+function backupTemplates(){const list=all();if(!list.length){toast('백업할 개인 템플릿이 없습니다.');return}download(NBFileName.backup('내템플릿','json'),JSON.stringify(T.exportPack(list),null,2));toast('개인 템플릿 '+list.length+'개를 파일로 백업했습니다.')}
 const restoreInput=el('input');restoreInput.type='file';restoreInput.accept='.json,application/json';restoreInput.hidden=true;restoreInput.id='mytplRestoreFile';document.body.append(restoreInput);
 restoreInput.onchange=async()=>{try{const f=restoreInput.files[0];if(!f)return;const pack=JSON.parse(await f.text());const r=T.importPack(pack,all(),{uid,validBinder:valid});if(!r.added){toast('복원할 수 있는 템플릿이 없습니다'+(r.skipped?' ('+r.skipped+'개 형식 오류)':'')+'.');return}
  if(commit(n=>{n.templates=r.list})){toast('개인 템플릿 '+r.added+'개를 복원했습니다'+(r.skipped?' · '+r.skipped+'개 건너뜀':'')+'. 기존 템플릿은 그대로입니다.');manager()}}

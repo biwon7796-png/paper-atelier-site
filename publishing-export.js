@@ -2,13 +2,13 @@
 (function(root){
 'use strict';
 const M=root.NBEdModel||(typeof require==='function'&&require('./editorial-model.js'));
+const F=root.NBFileName||(typeof require==='function'&&require('./filename.js'));
 const Z=root.NBZip||(typeof require==='function'&&require('./zip-reader.js'));
 const enc=new TextEncoder(), dec=new TextDecoder(), MAX=96*1024*1024;
 const bytes=x=>typeof x==='string'?enc.encode(x):x instanceof Uint8Array?x:new Uint8Array(x);
 const json=x=>JSON.stringify(x,null,2)+'\n';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const text=x=>String(x??'');
-const safeTitle=x=>text(x).replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,70).trim()||'Publication';
 async function sha(data){const c=root.crypto||(typeof require==='function'&&require('node:crypto').webcrypto);return Array.from(new Uint8Array(await c.subtle.digest('SHA-256',bytes(data))),v=>v.toString(16).padStart(2,'0')).join('')}
 function markdown(doc,assetPaths={}){
  const out=['# '+text(doc.title)], add=(...s)=>out.push(...s.filter(x=>x!==undefined&&x!==null).map(text)), table=(h,rs)=>{const row=a=>'| '+a.map(x=>text(x).replace(/\|/g,'\\|').replace(/\n/g,' ')).join(' | ')+' |';if(h.length)add(row(h),row(h.map(()=> '---')),...rs.map(row));};
@@ -22,6 +22,7 @@ function markdown(doc,assetPaths={}){
  case 'word-study':add('### '+text(b.lemma),...['translit','pos','gloss','number','frequency'].map(k=>b[k]),...(b.senses||[]),...(b.related||[]),b.notes);break;
  case 'relation':case 'history-flow':case 'timeline':add('### '+text(b.title),...(b.nodes||[]).map(n=>'- '+[n.label,n.text].filter(Boolean).join(': ')));break;
  case 'figure':add(assetPaths[b.id]?'!['+text(b.alt).replace(/[\[\]]/g,'')+']('+assetPaths[b.id]+')':'[이미지: '+text(b.alt)+']',b.caption);break;
+ case 'diagram':{const src=text(b.source).replace(/^\n+|\s+$/g,'');if(b.kind==='svg')add(src,b.caption);else if(b.kind==='unsupported'&&/^</.test(src))add(src,b.caption);else add('```'+(b.kind==='unsupported'?text(b.what).replace(/ 다이어그램$/,''):b.kind),...src.split('\n'),'```',b.caption);}break;
  case 'bibliography': add('## '+(b.title||'참고문헌'),...M.sortBib(doc.bibliography||[]).map(x=>'- '+M.formatBib(x).map(y=>y.s).join('')+(x.status?' ['+x.status+']':'')));break;
  case 'abbreviations':add('## '+(b.title||'약어'),...(doc.abbreviations||[]).map(x=>'- '+Object.values(x).map(text).join(' · ')));break;
  case 'toc':case 'scripture-index':case 'endnotes':add('<!-- 자동 생성: '+b.type+'; document.json 및 layout.html 참조 -->');break;
@@ -37,7 +38,7 @@ function imageType(a){if(a.length>8&&a[0]===137&&a[1]===80&&a[2]===78&&a[3]===71
 function localPath(s){return /^(?:\.\/)?assets\/[a-zA-Z0-9_./-]+$/.test(s)&&!s.split('/').includes('..')}
 async function fetchLocal(path){const url=new URL(path,root.location.href);if(url.origin!==root.location.origin)throw Error('외부 파일은 가져오지 않습니다.');const r=await root.fetch(url.href,{credentials:'same-origin',redirect:'error'});if(!r.ok)throw Error('파일 읽기 실패: '+path);return new Uint8Array(await r.arrayBuffer())}
 function pdfOkay(a){return a.length>=8&&dec.decode(a.slice(0,5))==='%PDF-'}
-async function build(doc,{previewPdf=null,outputStyle='original',read=fetchLocal,render=null,onProgress=()=>{}}={}){
+async function build(doc,{previewPdf=null,outputStyle='original',read=fetchLocal,render=null,extraFiles=[],onProgress=()=>{}}={}){
  const d=M.clone(doc),errors=M.validate(d);if(errors.length)throw Error(errors.join(' / '));if(![d.page.width,d.page.height].every(x=>Number.isFinite(Number(x))&&Number(x)>=50&&Number(x)<=420))throw Error('지원하는 판형 범위를 확인해 주세요.');
  const original=d.originalSource&&typeof d.originalSource.text==='string'?d.originalSource:null;
  const files=[],seen=new Set();let total=0;const add=(name,data)=>{data=bytes(data);if(data.length>Z.DEFAULTS.maxEntry)throw Error('파일 하나가 60MB 한도를 초과했습니다: '+name);if(seen.has(name)||Z.safeName(name))throw Error('중복/잘못된 경로: '+name);total+=data.length;if(total>MAX)throw Error('출판 패키지 96MB 한도를 초과했습니다.');seen.add(name);files.push({name,data})};
@@ -56,7 +57,9 @@ async function build(doc,{previewPdf=null,outputStyle='original',read=fetchLocal
   if(b.overlay){const o=text(b.overlay);let ob=null;if(/^pa-asset:[0-9a-f]{64}$/.test(o)&&root.NBBookAssets)ob=await root.NBBookAssets.bytes(o.slice(9));if(!ob)throw Error('지도 지명 레이어를 찾지 못했습니다. 블록: '+b.id);if(imageType(ob)!=='svg')throw Error('지명 레이어가 SVG가 아닙니다. 블록: '+b.id);const oh=await sha(ob),on=assetHashes.get(oh)||'assets/'+oh.slice(0,24)+'.svg';if(!assetHashes.has(oh)){assetHashes.set(oh,on);add(on,ob)}(portable[b.id]=portable[b.id]||{}).overlay=on}
   if(b.legend){const o=text(b.legend);let ob=null;if(/^pa-asset:[0-9a-f]{64}$/.test(o)&&root.NBBookAssets)ob=await root.NBBookAssets.bytes(o.slice(9));if(!ob)throw Error('지도 범례를 찾지 못했습니다. 블록: '+b.id);if(imageType(ob)!=='svg')throw Error('범례가 SVG가 아닙니다. 블록: '+b.id);const lh=await sha(ob),ln=assetHashes.get(lh)||'assets/'+lh.slice(0,24)+'.svg';if(!assetHashes.has(lh)){assetHashes.set(lh,ln);add(ln,ob)}(portable[b.id]=portable[b.id]||{}).legend=ln}
  }
- add('document.json',json(Object.keys(portable).length?{...d,blocks:d.blocks.map(b=>portable[b.id]?{...b,...portable[b.id]}:b)}:d));/* pa-asset references become package paths */add('manuscript.md',markdown(d,assetPaths));
+ /* PA-POD-PREFLIGHT: the user's own cover logos are drawn on the front cover page */
+ for(const l of Object.values(d.pod?.logos||{})){const src=l&&text(l.src);if(!src||!/^data:image\/(?:png|jpeg|webp);base64,/.test(src)||srcPaths[src])continue;const a=Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0)),hash=await sha(a),name=assetHashes.get(hash)||'assets/'+hash.slice(0,24)+'.'+imageType(a);if(!assetHashes.has(hash)){assetHashes.set(hash,name);add(name,a)}srcPaths[src]=name}
+ {const ds=M.toStored(d);add('document.json',json(Object.keys(portable).length?{...ds,blocks:ds.blocks.map(b=>portable[b.id]?{...b,...portable[b.id]}:b)}:ds))}/* pa-asset references become package paths */add('manuscript.md',markdown(d,assetPaths));
  const originalPath=original?(original.format==='text'?'manuscript.original.txt':'manuscript.original.md'):null;if(originalPath)add(originalPath,original.text);
  add('layout-settings.json',json({format:'paper-atelier-publishing-layout/1',documentId:d.id,style:d.style,template:d.template||null,page:d.page,numbering:d.numbering,toc:d.toc,output:d.output,previewOutputStyle:outputStyle,assetPaths}));
  onProgress('서체와 라이선스 동봉 중…');const fc=dec.decode(await read('fonts/editorial-fonts.css'));add('fonts/editorial-fonts.css',fc);
@@ -66,18 +69,23 @@ async function build(doc,{previewPdf=null,outputStyle='original',read=fetchLocal
  onProgress('페이지 조판 및 검사 중…');
  const renderer=render||((doc,opts)=>root.NBEdRender.render(doc,null,opts));
  const r=await renderer(d,{outputStyle,measureHost:root.document?.body});
- let html='',checks=r.checks||[];
+ let html='',checks=r.checks||[],types=null;
  if(r.pages?.length){
-  if(root.document&&!render){const h=root.document.createElement('div');Object.assign(h.style,{position:'fixed',left:'-30000px',top:'0',visibility:'hidden'});root.document.body.append(h);try{h.append(...r.pages);checks=root.NBEdRender.checkPages(r.pages)}finally{h.remove()}}
+  if(root.document&&!render){const h=root.document.createElement('div');Object.assign(h.style,{position:'fixed',left:'-30000px',top:'0',visibility:'hidden'});root.document.body.append(h);try{h.append(...r.pages);checks=root.NBEdRender.checkPages(r.pages);types=root.NBEdRender.typeCheck(r.pages,d)}finally{h.remove()}}
   html=r.pages.map(p=>{const n=p.cloneNode(true);for(const img of n.querySelectorAll('img')){const s=img.getAttribute('src');if(!Object.hasOwn(srcPaths,s))throw Error('페이지에 미등록 이미지가 있습니다.');img.setAttribute('src',srcPaths[s])}return n.outerHTML}).join('\n');
  }else throw Error('조판한 페이지가 없습니다.');
- add('layout.html','<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data:; font-src \'self\'; base-uri \'none\'; form-action \'none\'"><title>'+esc(d.title)+'</title><link rel="stylesheet" href="fonts/editorial-fonts.css"><link rel="stylesheet" href="typography.css"></head><body><main>'+html+'</main></body></html>');
- for(const p of ['editorial-model.js','editorial-layout.js','editorial-render.js'])await copy(p,'engine/'+p);
+ add('layout.html','<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data:; font-src \'self\'; base-uri \'none\'; form-action \'none\'"><title>'+esc(M.titleText?M.titleText(d.title):d.title)+'</title><link rel="stylesheet" href="fonts/editorial-fonts.css"><link rel="stylesheet" href="typography.css"></head><body><main>'+html+'</main></body></html>');
+ /* diagrams: the source as written, next to its state; the drawing itself is in layout.html under the same block id */
+ {const list=d.blocks.filter(b=>b.type==='diagram');if(list.length){const ext={mermaid:'mmd',svg:'svg'},idx=[];list.forEach((b,i)=>{const file='diagrams/'+String(i+1).padStart(2,'0')+'.'+(ext[b.kind]||'txt');add(file,text(b.source));const h=M.semanticOf(b);idx.push({blockId:b.id,kind:b.kind,source:file,layoutElement:'blk-'+b.id,meaning:h?'HOLD':b.semantic?.state==='CONFIRMED'?'CONFIRMED':'not-reviewed',...(h&&h.note?{note:h.note}:{})})});add('diagrams/index.json',json(idx))}}
+ for(const p of ['editorial-model.js','editorial-diagram.js','editorial-layout.js','editorial-render.js'])await copy(p,'engine/'+p);
  if(previewPdf){const a=bytes(previewPdf);if(!pdfOkay(a))throw Error('PDF 파일 형식이 아닙니다.');add('preview.pdf',a)}
+ for(const x of extraFiles)add(x.name,x.data);/* PA-POD-PREFLIGHT: verified preflight files (pod/…) */
  add('README.md','# 출판 편집 인계 패키지\n\n- document.json: 현재 전문 조판 구조의 정본(원문·각주·참고문헌·이미지 데이터 포함).\n- manuscript.md: 현재 내용의 편집용 Markdown 표현. 자동 생성 블록·모든 구조 정보는 JSON을 기준으로 하십시오.\n- '+(originalPath||'원본 입력 미확보: 기존 문서에서 원본을 추정하지 않음')+'\n- layout.html: 출력 당시 실제 페이지 HTML. CSS 수정 후 페이지 넘침 검수 필요. 로컬 HTTP 서버에서 열면 동봉 서체를 안정적으로 로드할 수 있습니다.\n- engine/: 기존 조판 코드, 재조판 개발 참고용(실행 앱 아님).\n- PDF: '+(previewPdf?'사용자가 첨부한 파일. 현재 조판과 일치 여부는 확인되지 않음.':'브라우저의 인쇄 / PDF 저장에서 직접 저장하십시오. 자동 PDF 생성은 지원하지 않음.')+'\n- 서체: 각 fonts/editorial 하위 LICENSE 포함. 서체 단독 판매 금지. 이미지 이용 권리는 별도 확인.\n- 검증: SHA-256은 manifest.json의 files 목록으로 확인. 전문 출판, 실물 인쇄, 권리 검증은 별도 수행.\n');
  const entries=[];for(const f of files)entries.push({path:f.name,bytes:f.data.length,sha256:await sha(f.data)});entries.sort((a,b)=>a.path.localeCompare(b.path));
- const manifest={format:'paper-atelier-publication-package/1',createdAt:new Date().toISOString(),documentId:d.id,documentVersion:d.version,originalSource:originalPath?{status:'captured-text',path:originalPath,format:original.format}: {status:'unavailable'},previewPdf:previewPdf?'user-attached-unverified':'not-included',pageCount:r.pageCount||r.pages.length,outputStyle,warnings:r.warnings||[],layoutChecks:checks,rights:'font licenses included; image rights not verified',files:entries};
- add('manifest.json',json(manifest));onProgress('ZIP 생성 중…');return {zip:Z.write(files),manifest,filename:safeTitle(d.title)+'-Publication.zip'};
+ const manifest={format:'paper-atelier-publication-package/1',createdAt:new Date().toISOString(),documentId:d.id,documentVersion:d.version,originalSource:originalPath?{status:'captured-text',path:originalPath,format:original.format}: {status:'unavailable'},previewPdf:previewPdf?'user-attached-unverified':'not-included',pageCount:r.pageCount||r.pages.length,outputStyle,warnings:r.warnings||[],layoutChecks:checks,...(types?{typeCheck:types}:{}),rights:'font licenses included; image rights not verified',files:entries};
+ add('manifest.json',json(manifest));
+ if(extraFiles.length){const sums=[];for(const f of files)sums.push(await sha(f.data)+'  '+f.name);add('SHA256SUMS',sums.sort((a,b)=>a.slice(66).localeCompare(b.slice(66))).join('\n')+'\n')}
+onProgress('ZIP 생성 중…');return {zip:Z.write(files),manifest,filename:F.file(M.titleText(d.title),'출판패키지','zip',extraFiles.length?'검수완료':''),files};
 }
 function panel(doc,{outputStyle='original'}={}){
  const D=root.document,box=D.createElement('details');box.className='qp-more';const summary=D.createElement('summary');summary.textContent='전문 출판용 내보내기 (ZIP)';box.append(summary);

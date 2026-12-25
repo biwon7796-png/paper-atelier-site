@@ -17,9 +17,9 @@ async function run({scope,fmt,quality},status){
  if(typeof NBCommercial==='undefined')throw Error('이미지 출력 모듈을 찾을 수 없습니다.');
  const st=clone(state),dpi=QUALITY[quality][0],ext=fmt==='jpg'?'jpg':'png',base=safe(state.name);
  const idx=scope==='all'?st.pages.map((_,i)=>i):[state.pages.indexOf(page())];
- if(idx.length===1){status('이미지를 만드는 중…');const p=await pageImage(st,idx[0],dpi,fmt);save(p.blob,base+'_'+(idx[0]+1)+'p.'+ext);return p.w+' × '+p.h+' px 저장'}
+ if(idx.length===1){status('이미지를 만드는 중…');const p=await pageImage(st,idx[0],dpi,fmt);save(p.blob,NBFileName.file(state.name,'이미지',ext,(idx[0]+1)+'쪽'));return p.w+' × '+p.h+' px 저장'}
  const files=[];for(let k=0;k<idx.length;k++){status('이미지를 만드는 중… '+(k+1)+' / '+idx.length);const p=await pageImage(st,idx[k],dpi,fmt);files.push({name:base+'_'+String(idx[k]+1).padStart(3,'0')+'p.'+ext,data:new Uint8Array(await p.blob.arrayBuffer())})}
- status('ZIP으로 묶는 중…');save(new Blob([NBZip.write(files)],{type:'application/zip'}),base+'_images.zip');return idx.length+'장을 ZIP으로 저장';
+ status('ZIP으로 묶는 중…');save(new Blob([NBZip.write(files)],{type:'application/zip'}),NBFileName.file(state.name,'이미지','zip',ext));return idx.length+'장을 ZIP으로 저장';
 }
 function open(){
  const body=openStudio('이미지로 저장','지금 작업을 PNG 또는 JPG 그림 파일로 저장합니다. SNS·메신저 공유나 미리보기용으로 좋습니다.');

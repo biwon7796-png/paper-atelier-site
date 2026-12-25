@@ -7,11 +7,34 @@ const FORMAT='notebinder-editorial/1',STYLE={id:'sacred-scripture',version:'1.0.
 let seq=0;const uid=(p='b')=>p+'-'+Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,6);
 const clone=x=>JSON.parse(JSON.stringify(x));
 /* block types the engine understands (components.json ids + word-study + pagebreak + endnotes placement) */
-const TYPES=Object.freeze(['cover','title-page','chapter','toc','h1','h2','h3','numbered-heading','para','emphasis','list','scripture','hebrew','greek','translit','morph','quote','endnotes','bibliography','research-question','thesis','insight','application','table','relation','history-flow','timeline','figure','abbreviations','scripture-index','divider','pagebreak','word-study','colophon','half-title','dedication','part','about-author']);
+const TYPES=Object.freeze(['cover','title-page','chapter','toc','h1','h2','h3','numbered-heading','para','emphasis','list','scripture','hebrew','greek','translit','morph','quote','endnotes','bibliography','research-question','thesis','insight','application','table','relation','history-flow','timeline','figure','abbreviations','scripture-index','divider','pagebreak','word-study','colophon','half-title','dedication','part','about-author','diagram']);
+/* PA-COMPLEX-CONTENT-TYPESETTING-01: optional table styles (doc.tableStyle, or block.tableStyle for one table). Absent or
+   'default' keeps the original table exactly; an unknown value is drawn as default and reported by the renderer. */
+const TABLE_STYLES=Object.freeze([['default','기본 표'],['academic-classic','Academic Classic'],['modern-blue','Modern Blue'],['editorial-minimal','Editorial Minimal'],['study-bible','Study Bible'],['atlas-premium','Atlas Premium'],['knowledge-binder','Knowledge Binder'],['executive-report','Executive Report']].map(Object.freeze));
+function tableStyleOf(doc,b){const id=(b&&b.tableStyle)||(doc&&doc.tableStyle)||'default';return TABLE_STYLES.some(x=>x[0]===id)?{id}:{id:'default',unknown:String(id)}}
+/* page flow for new manuscripts: a heading travels with its first substantial content, long tables may start on the
+   page of their heading (rows never split, header repeated). Documents without these fields paginate as before. */
+/* PA-COMPLEX-CONTENT-TYPESETTING-FINAL-QA-01 STEP 01: readable type. Values in pt; doc.typeRules (or a signature's
+   typeRules) overrides them. diagram = preferred main size, diagramMin/table/note/caption/body = smallest accepted size.
+   These are quality-check candidates: they only produce warnings and never restyle an existing document. */
+const TYPE_RULES=Object.freeze({diagram:10,diagramMin:8,table:8,note:7.5,caption:7.5,body:8.5});
+function typeRules(doc,base){const w=(doc&&doc.page&&doc.page.width)||182,out={...TYPE_RULES,diagram:w>=170?10:w>=140?9.5:9},lim={diagram:[9,14],diagramMin:[7,11],table:[6,12],note:[6,12],caption:[6,12],body:[7,14]};for(const o of [base,doc&&doc.typeRules])for(const k in lim){const v=Number(o&&o[k]);if(v)out[k]=Math.min(lim[k][1],Math.max(lim[k][0],v))}return out}
+/* STEP 02: state of a diagram's meaning. HOLD until a person confirms it (block.semantic); a note in the source also holds it. */
+function semanticOf(b){const s=b&&b.semantic;if(s&&s.state==='CONFIRMED')return null;if(s&&s.state==='HOLD')return {note:String(s.note||'')};const D=Dg(),n=D&&b?D.holdNote(b.source):null;return n===null?null:{note:n}}
+/* STEP 04: stored form. Schema 1 = documents of the earlier versions (field absent). Schema 2 adds the diagram block.
+   In storage, JSON backups and packages a diagram is written as a preformatted quotation holding its source, which every
+   earlier version opens, shows, prints and saves; paDiagram carries the rest. Reading turns it back into a diagram, and a
+   source edited in an earlier version is kept. Documents without diagrams are written exactly as before. */
+const SCHEMA=2;
+function toStored(doc){if(!doc||!Array.isArray(doc.blocks)||!doc.blocks.some(b=>b&&b.type==='diagram'))return doc;const d={...doc,blocks:doc.blocks.map(b=>{if(!b||b.type!=='diagram')return b;const {id,type,source,...rest}=b;return {id,type:'quote',pre:true,lang:rest.kind,text:String(source??''),paDiagram:rest}})};d.schema=Math.max(SCHEMA,Number(doc.schema)||0);return d}
+function fromStored(doc){if(!doc||!Array.isArray(doc.blocks)||!doc.blocks.some(b=>b&&b.paDiagram))return doc;return {...doc,blocks:doc.blocks.map(b=>{if(!b||!b.paDiagram||b.type!=='quote')return b;const {id,type,pre,lang,text,paDiagram,...other}=b;return {...other,...paDiagram,id,type:'diagram',source:String(text??'')}})}}
+const newerSchema=doc=>Number(doc&&doc.schema)>SCHEMA;
+const FLOW_LAYOUT=Object.freeze({headFlow:true,tableSplit:Object.freeze({minRows:5,minEachSide:2})});
+function applyFlow(doc,on=true){const l={...(doc.layout||{})};if(on){l.headFlow=true;l.tableSplit={...FLOW_LAYOUT.tableSplit}}else{delete l.headFlow;delete l.tableSplit}if(Object.keys(l).length)doc.layout=l;else delete doc.layout;return doc}
 const BIB_TYPES=Object.freeze(['book','translation','commentary','article','dictionary','edition','web']);
-const PRESETS={A4:[210,297,{inner:28,outer:21,top:24,bottom:26}],'jis-b5':[182,257,{inner:26,outer:19,top:22,bottom:24}],'iso-b5':[176,250,{inner:25,outer:18,top:21,bottom:23}],A5:[148,210,{inner:22,outer:16,top:19,bottom:21}],'kb-a4':[210,297,{inner:30,outer:22,top:25,bottom:28}],'kb-b5':[188,254,{inner:27,outer:20,top:22,bottom:24}],'kb-crown':[176,248,{inner:25,outer:18,top:21,bottom:23}],'kb-square':[210,210,{inner:30,outer:22,top:18,bottom:20}],'kb-landscape':[254,188,{inner:36,outer:27,top:16,bottom:18}],'kb-sinkuk':[152,225,{inner:22,outer:16,top:19,bottom:21}],'kb-sinkuk-v':[152,210,{inner:22,outer:16,top:18,bottom:20}],'kb-kuk':[148,210,{inner:21,outer:15,top:18,bottom:20}],'kb-46':[128,188,{inner:18,outer:13,top:16,bottom:18}],'kb-kukban':[105,148,{inner:15,outer:11,top:13,bottom:14}],'bk-46':[128,188,{inner:18,outer:13,top:16,bottom:18}],'bk-a5':[148,210,{inner:21,outer:15,top:18,bottom:20}],'bk-b5':[182,257,{inner:26,outer:19,top:22,bottom:24}],'bk-a4':[210,297,{inner:30,outer:22,top:25,bottom:28}]};
+const PRESETS={A4:[210,297,{inner:28,outer:21,top:24,bottom:26}],'jis-b5':[182,257,{inner:26,outer:19,top:22,bottom:24}],'iso-b5':[176,250,{inner:25,outer:18,top:21,bottom:23}],A5:[148,210,{inner:22,outer:16,top:19,bottom:21}],'kb-a4':[210,297,{inner:30,outer:22,top:25,bottom:28}],'kb-b5':[188,254,{inner:27,outer:20,top:22,bottom:24}],'kb-crown':[176,248,{inner:25,outer:18,top:21,bottom:23}],'kb-square':[210,210,{inner:30,outer:22,top:18,bottom:20}],'kb-landscape':[254,188,{inner:36,outer:27,top:16,bottom:18}],'kb-sinkuk':[152,225,{inner:22,outer:16,top:19,bottom:21}],'kb-sinkuk-v':[152,210,{inner:22,outer:16,top:18,bottom:20}],'kb-kuk':[148,210,{inner:21,outer:15,top:18,bottom:20}],'kb-46':[128,188,{inner:18,outer:13,top:16,bottom:18}],'kb-kukban':[105,148,{inner:15,outer:11,top:13,bottom:14}],'bk-46':[127,188,{inner:18,outer:13,top:16,bottom:18}],'bk-a5':[148,210,{inner:21,outer:15,top:18,bottom:20}],'bk-b5':[182,257,{inner:26,outer:19,top:22,bottom:24}],'bk-a4':[210,297,{inner:30,outer:22,top:25,bottom:28}]};
 /* PA-POD-TRIM-SIZES-01: platform trim sizes (교보문고 바로출판 POD 10종, 부크크 4종); margins scaled from the JIS B5 base */
-const PRESET_GROUPS=[["교보문고 바로출판 POD", [["kb-a4", "교보 · A4 국배판 (210×297)"], ["kb-b5", "교보 · B5 46배판 (188×254)"], ["kb-crown", "교보 · 크라운판 (176×248)"], ["kb-square", "교보 · 정사각판 (210×210)"], ["kb-landscape", "교보 · 가로판 (254×188)"], ["kb-sinkuk", "교보 · 신국판 (152×225)"], ["kb-sinkuk-v", "교보 · 변형신국판 (152×210)"], ["kb-kuk", "교보 · 국판 (148×210)"], ["kb-46", "교보 · 46판 (128×188)"], ["kb-kukban", "교보 · 국반판(포켓북) (105×148)"]]], ["부크크 POD", [["bk-46", "부크크 · 46판 (128×188)"], ["bk-a5", "부크크 · A5 (148×210)"], ["bk-b5", "부크크 · B5 (182×257)"], ["bk-a4", "부크크 · A4 (210×297)"]]]];
+const PRESET_GROUPS=[["교보문고 바로출판 POD", [["kb-a4", "교보 · A4 국배판 (210×297)"], ["kb-b5", "교보 · B5 46배판 (188×254)"], ["kb-crown", "교보 · 크라운판 (176×248)"], ["kb-square", "교보 · 정사각판 (210×210)"], ["kb-landscape", "교보 · 가로판 (254×188)"], ["kb-sinkuk", "교보 · 신국판 (152×225)"], ["kb-sinkuk-v", "교보 · 변형신국판 (152×210)"], ["kb-kuk", "교보 · 국판 (148×210)"], ["kb-46", "교보 · 46판 (128×188)"], ["kb-kukban", "교보 · 국반판(포켓북) (105×148)"]]], ["부크크 POD", [["bk-46", "부크크 · 46판 (127×188)"], ["bk-a5", "부크크 · A5 (148×210)"], ["bk-b5", "부크크 · B5 (182×257)"], ["bk-a4", "부크크 · A4 (210×297)"]]]];
 
 /* PA-BOOK-TEMPLATE-LIBRARY-01: book-wide style (전역 스타일). Every value is optional; an absent bookStyle keeps the
    original editorial look exactly. Values become CSS variables on .ed-page/.ed-measure, so pagination re-measures. */
@@ -39,10 +62,11 @@ function newDoc({title='새 성경 연구',subtitle='',researcher='',range='',pr
 const WS=/\s/,PU=/[\p{P}\p{S}]/u;
 function flank(s,k,leftSide){const prev=k>0?s[k-1]:' ',next=k+1<s.length?s[k+1]:' ';if(leftSide)return !WS.test(next)&&(!PU.test(next)||WS.test(prev)||PU.test(prev));return !WS.test(prev)&&(!PU.test(prev)||WS.test(next)||PU.test(next))}
 function closesLater(s,k){for(let j=k+1;j<s.length;j++){if(s[j]==='\\'){j++;continue}if(s[j]==='*'){if(s[j+1]==='*'){j++;continue}if(flank(s,j,false))return true}}return false}
-function parseInline(src){
+function parseInline(src,{literal=false}={}){
  const out=[];let buf='',b=false,i=false;const s=String(src??'');
  const push=()=>{if(buf){out.push({t:'text',s:buf,b,i});buf=''}};
  for(let k=0;k<s.length;k++){const c=s[k];
+  if(literal&&(c==='\\'||c==='*')){buf+=c;continue}/* fenced code: the author's own symbols are content */
   if(c==='\\'&&k+1<s.length){buf+=s[++k];continue}
   if(c==='*'&&s[k+1]==='*'){push();b=!b;k++;continue}
   if(c==='*'){/* CommonMark flanking rule: '17*–38*' (journal page numbers) stays literal; '*강조*' still italicises */
@@ -55,6 +79,9 @@ function parseInline(src){
   buf+=c}
  push();return out}
 const plain=tokens=>tokens.map(t=>t.t==='fn'?'':t.s).join('');
+/* a title as shown outside the text (running head, document list, file and PDF metadata): inline marks are removed for
+   display only. The source title and the manuscript keep their Markdown. */
+function titleText(src){return plain(parseInline(String(src??'').replace(/\r?\n/g,' '))).replace(/!?\[([^\]]*)\]\([^)\s]*\)/g,'$1').replace(/`+([^`]*)`+/g,'$1').replace(/~~(.+?)~~/g,'$1').replace(/(^|[^\p{L}\p{N}_])__(.+?)__(?![\p{L}\p{N}_])/gu,'$1$2').replace(/^\s*#{1,6}\s+/,'').replace(/\s+/g,' ').trim()}
 const refsIn=src=>parseInline(src).filter(t=>t.t==='fn').map(t=>t.id);
 /* fields of a block that carry inline text, in reading order (footnote refs are collected from these) */
 function textsOf(b){switch(b.type){
@@ -62,7 +89,7 @@ function textsOf(b){switch(b.type){
  case 'list':return b.items||[];case 'table':case 'morph':return [b.caption,...(b.header||[]),...(b.rows||[]).flat()];
  case 'word-study':return [b.gloss,...(b.senses||[]),...(b.related||[]),b.notes];
  case 'relation':case 'history-flow':case 'timeline':return [b.title,...(b.nodes||[]).flatMap(n=>[n.label,n.text])];
- case 'figure':return [b.caption];default:return [b.title,b.text,b.reference]}}
+ case 'figure':return [b.caption];case 'diagram':return [b.caption];default:return [b.title,b.text,b.reference]}}
 function refsOfBlock(b){const r=[];for(const t of textsOf(b))if(t)r.push(...refsIn(t));return r}
 /* footnote numbering: document-continuous or per chapter; first reference decides the number */
 function numberNotes(doc){const mode=doc.numbering?.footnotes||'document',map={},order=[];let n=0,chapter=null;
@@ -109,10 +136,11 @@ function syncBookInfo(doc,info){const I=cleanInfo(info===undefined?doc.bookInfo:
 /* ---------------- validation ---------------- */
 function validate(doc){const e=[];if(!doc||doc.format!==FORMAT)return ['형식이 '+FORMAT+'이 아닙니다.'];
  if(!Array.isArray(doc.blocks))e.push('blocks가 없습니다.');const ids=new Set();
- for(const b of doc.blocks||[]){if(!b||typeof b.id!=='string'||!b.id)e.push('id 없는 블록');else if(ids.has(b.id))e.push('중복 블록 id: '+b.id);else ids.add(b.id);if(!TYPES.includes(b.type))e.push('알 수 없는 블록 유형: '+b.type)}
+ for(const b of doc.blocks||[]){if(!b||typeof b.id!=='string'||!b.id)e.push('id 없는 블록');else if(ids.has(b.id))e.push('중복 블록 id: '+b.id);else ids.add(b.id);if(!TYPES.includes(b.type)&&!newerSchema(doc))e.push('알 수 없는 블록 유형: '+b.type)}
  if(!doc.footnotes||typeof doc.footnotes!=='object')e.push('footnotes 객체가 없습니다.');
  for(const x of doc.bibliography||[]){if(!x.id||!BIB_TYPES.includes(x.type))e.push('참고문헌 형식 오류: '+(x.id||'?'))}
- if(!doc.page||!(doc.page.width>50&&doc.page.height>50))e.push('판형이 올바르지 않습니다.');return e}
+ if(!doc.page||!(doc.page.width>50&&doc.page.height>50))e.push('판형이 올바르지 않습니다.');
+ if(doc.pod!==undefined&&(doc.pod===null||typeof doc.pod!=='object'||Array.isArray(doc.pod)))e.push('출판 규격(pod) 설정 형식이 올바르지 않습니다.');/* PA-POD-PREFLIGHT: optional; values are cleaned by NBPodPreflight.clean */return e}
 /* ---------------- import: text / Markdown / JSON (no HTML is ever interpreted) ---------------- */
 const HEB=/[\u0590-\u05FF]/g,GRK=/[\u0370-\u03FF\u1F00-\u1FFF]/g;
 const share=(s,re)=>{const t=s.replace(/\s/g,'');return t?((s.match(re)||[]).length/t.length):0};
@@ -141,26 +169,46 @@ function koreanFootnotes(doc){const isDef=b=>/^h[123]$/.test(b.type)&&/^\[주(\d
  const ref=s=>typeof s==='string'?s.replace(/\[주(\d+)\]/g,(m,n)=>defs[n]!=null?'[^ko'+n+']':m):s;
  doc.blocks=doc.blocks.filter(b=>!drop.has(b.id));for(const b of doc.blocks){for(const k of ['text','title','caption'])if(b[k])b[k]=ref(b[k]);if(b.items)b.items=b.items.map(ref)}
  for(const [n,t] of Object.entries(defs))if(!doc.footnotes['ko'+n])doc.footnotes['ko'+n]={text:t}}
+/* PA-COMPLEX-CONTENT-TYPESETTING-01: content the text parser cannot carry is lifted out before tags are stripped, so an
+   <svg>, an HTML table or a video never collapses into a run-on paragraph. Fenced code is left alone. Returns the text
+   with placeholder lines and the list of diagram blocks. */
+const HTML_KEEP=[['table','HTML 표'],['math','MathML 수식'],['iframe','삽입된 웹 화면(iframe)'],['video','동영상'],['audio','소리'],['canvas','캔버스 그림'],['object','삽입된 개체'],['picture','HTML 그림']];
+const Dg=()=>root.NBEdDiagram||(typeof require==='function'?require('./editorial-diagram.js'):null);
+function liftComplex(src){const held=[],dropped={};const inert=s=>s.replace(/<script[\s\S]*?<\/script\s*>/gi,'').replace(/<script\b[^>]*>/gi,'').replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,'');const put=b=>{b.source=inert(b.source);held.push(b);return '\n\n\uE0F0'+(held.length-1)+'\uE0F1\n\n'};
+ const lift=t=>{t=t.replace(/<!--[\s\S]*?-->/g,'').replace(/<svg\b[\s\S]*?<\/svg\s*>/gi,m=>put({type:'diagram',kind:'svg',source:m}));for(const [tag,what] of HTML_KEEP)t=t.replace(new RegExp('<'+tag+'\\b[\\s\\S]*?<\\/'+tag+'\\s*>','gi'),m=>put({type:'diagram',kind:'unsupported',what,source:m}));
+  for(const m of t.matchAll(/<(img|embed|input|select|textarea|button)\b/gi)){const w=/img|embed/i.test(m[1])?'HTML 그림':'HTML 입력 요소';dropped[w]=(dropped[w]||0)+1}return stripTags(t)};
+ src=src.replace(/(^```[^\n]*\n[\s\S]*?^```[^\n]*$)|<!--[\s\S]*?-->/gm,(m,f)=>f||'');
+ /* split on fences first */const out=[];let buf=[],fence=null;const flush=()=>{if(buf.length){out.push(lift(buf.join('\n')));buf=[]}};
+ for(const l of src.split('\n')){if(/^```/.test(l)){if(fence){fence.push(l);out.push(fence.join('\n'));fence=null}else{flush();fence=[l]}continue}(fence||buf).push(l)}
+ if(fence)out.push(fence.join('\n'));flush();return {text:out.join('\n'),held,dropped}}
+function fenceBlock(lang,text){const D=Dg(),k=D&&D.kindOfFence(lang);if(!k)return {type:'quote',pre:true,lang:lang||undefined,text};return k==='unsupported'?{type:'diagram',kind:k,what:lang.split(/[\s{]/)[0]+' 다이어그램',source:text}:{type:'diagram',kind:k,source:text}}
 function fromMarkdown(md){
- const fm=splitFrontMatter(String(md).replace(/\r\n?/g,'\n'));
- const doc=newDoc(),lines=stripTags(fm.body.replace(/<!--[\s\S]*?-->/g,'')).split('\n'),add=(b)=>{if(!b.pre)for(const k of ['text','title'])if(typeof b[k]==='string')b[k]=b[k].replace(/`([^`\n]+)`/g,'$1');if(b.items)b.items=b.items.map(x=>x.replace(/`([^`\n]+)`/g,'$1'));if(b.rows)b.rows=b.rows.map(r=>r.map(x=>x.replace(/`([^`\n]+)`/g,'$1')));if(b.header)b.header=b.header.map(x=>x.replace(/`([^`\n]+)`/g,'$1'));doc.blocks.push({id:uid(),...b})};let para=[],list=null,quote=[],table=null,fence=false,fenceBuf=[],fenceLang='';
- const flush=()=>{if(para.length){const s=para.join(' ').trim();add({type:classify(s),text:s});para=[]}if(list){add({type:'list',ordered:list.ordered,items:list.items});list=null}if(quote.length){add({type:'quote',text:quote.join(' ').trim()});quote=[]}if(table){add({type:'table',header:table.header,rows:table.rows,repeatHeader:true});table=null}};
- let firstH1=true;
- for(const raw of lines){const l=raw.replace(/\s+$/,'');
-  if(/^```/.test(l)){if(fence){add({type:'quote',pre:true,lang:fenceLang||undefined,text:fenceBuf.join('\n')});fenceBuf=[];fence=false}else{flush();fence=true;fenceLang=l.replace(/^```/,'').trim()}continue}if(fence){fenceBuf.push(raw);continue}
+ const fm=splitFrontMatter(String(md).replace(/\r\n?/g,'\n'));const lifted=liftComplex(fm.body);
+ const doc=newDoc(),lines=lifted.text.split('\n'),add=(b)=>{if(!b.pre)for(const k of ['text','title'])if(typeof b[k]==='string')b[k]=b[k].replace(/`([^`\n]+)`/g,'$1');if(b.items)b.items=b.items.map(x=>x.replace(/`([^`\n]+)`/g,'$1'));if(b.rows)b.rows=b.rows.map(r=>r.map(x=>x.replace(/`([^`\n]+)`/g,'$1')));if(b.header)b.header=b.header.map(x=>x.replace(/`([^`\n]+)`/g,'$1'));doc.blocks.push({id:uid(),...b})};let para=[],list=null,quote=[],table=null,fence=false,fenceBuf=[],fenceLang='';
+ const flush=()=>{if(para.length){const s=para.join(' ').trim();add({type:classify(s),text:s});para=[]}if(list){add({type:'list',ordered:list.ordered,items:list.items});list=null}if(quote.length){add({type:'quote',text:quote.join(' ').trim()});quote=[]}if(table){add({type:'table',header:table.header,rows:table.rows,repeatHeader:true,...(table.align?{align:table.align}:{})});table=null}};
+ let firstH1=true,bare=false,li=-1;
+ for(const raw of lines){li++;const l=raw.replace(/\s+$/,'');
+  if(/^```/.test(l)){if(fence){add(fenceBlock(fenceLang,fenceBuf.join('\n')));fenceBuf=[];fence=false}else{flush();fence=true;fenceLang=l.replace(/^```/,'').trim()}continue}if(fence){fenceBuf.push(raw);continue}
   let m;
   if((m=/^\[\^([\w.-]{1,64})\]:\s*(.*)$/.exec(l))){flush();doc.footnotes[m[1]]={text:m[2]};continue}
-  if(!l.trim()){flush();continue}
+  if(!l.trim()){flush();bare=false;continue}
+  if((m=/^\uE0F0(\d+)\uE0F1$/.exec(l.trim()))){flush();add({...lifted.held[+m[1]]});continue}
+  /* a Mermaid chart pasted without its fence: header line, then its statements up to an empty line */
+  if(bare){const d=doc.blocks[doc.blocks.length-1];d.source+='\n'+raw;continue}
+  if(!para.length&&!list&&!quote.length&&!table&&Dg()&&Dg().isBareMermaid(l)&&/(--|==|-\.|~~~|\[|\()/.test(lines[li+1]||'')){add({type:'diagram',kind:'mermaid',source:raw});bare=true;continue}
+  if((m=/^!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"([^"]*)")?\s*\)$/.exec(l.trim()))){flush();const ok=/^data:image\/(png|jpeg|webp|gif);base64,/i.test(m[2]);add(ok?{type:'figure',src:m[2],alt:m[1],caption:m[3]||m[1]}:{type:'figure',error:'IMAGE_NOT_INCLUDED',errorText:m[2].slice(0,200),alt:m[1],caption:m[3]||m[1]});continue}
   if((m=/^(#{1,6})\s+(.*)$/.exec(l))){flush();const lv=m[1].length,t=m[2].trim();if(lv===1&&firstH1&&!doc.blocks.length){doc.title=t;firstH1=false;continue}add(lv===1?{type:'chapter',title:t}:{type:'h'+Math.min(3,lv-1),text:t});continue}
   if(/^(-{3,}|\*{3,})$/.test(l)){flush();add({type:'divider'});continue}
   if((m=/^\s*([-*+]|\d+[.)])\s+(.*)$/.exec(l))){if(para.length||quote.length||table){const keep=list;list=null;flush();list=keep}const ord=/\d/.test(m[1]);if(!list||list.ordered!==ord){if(list){const k=list;list=null;add({type:'list',ordered:k.ordered,items:k.items})}list={ordered:ord,items:[]}}list.items.push(m[2]);continue}
   if((m=/^>\s?(.*)$/.exec(l))){if(para.length||list||table){flush()}quote.push(m[1]);continue}
-  if(/^\|.*\|$/.test(l.trim())){const cells=splitRow(l.trim().slice(1,-1));if(cells.every(c=>/^:?-{2,}:?$/.test(c)))continue;if(!table){flush();table={header:cells,rows:[]}}else table.rows.push(cells);continue}
+  if(/^\|.*\|$/.test(l.trim())){const cells=splitRow(l.trim().slice(1,-1));if(cells.every(c=>/^:?-{2,}:?$/.test(c))){if(table&&cells.some(c=>/:$/.test(c)))table.align=cells.map(c=>/^:.*:$/.test(c)?'center':/:$/.test(c)?'right':'');continue}if(!table){flush();table={header:cells,rows:[]}}else table.rows.push(cells);continue}
   if(list){const k=list;list=null;add({type:'list',ordered:k.ordered,items:k.items})}
    if(table||quote.length)flush();
   para.push(l.trim())}
- flush();if(fence&&fenceBuf.length)add({type:'quote',pre:true,text:fenceBuf.join('\n')});if(fm.meta)doc.meta=fm.meta;koreanFootnotes(doc);return doc}
-function fromJSON(obj){if(obj&&obj.format===FORMAT){const d=clone(obj);const e=validate(d);if(e.length)throw Error(e.slice(0,5).join(' / '));return d}
+ flush();if(fence&&fenceBuf.length)add(fenceBlock(fenceLang,fenceBuf.join('\n')));if(fm.meta)doc.meta=fm.meta;{const w=Object.entries(lifted.dropped);if(w.length)doc.importWarnings=w.map(([what,count])=>({code:'HTML_DROPPED',what,count}))}
+ /* formulas are not typeset: the source stays as written and the user is told */
+ {const n=doc.blocks.reduce((a,b)=>a+(/^(para|quote)$/.test(b.type)?(String(b.text||'').match(/\$\$[^$]+\$\$|\\\([^)]+\\\)|\\\[[\s\S]+?\\\]|\\(?:frac|sqrt|sum|int)\b/g)||[]).length:0),0);if(n)doc.importWarnings=[...(doc.importWarnings||[]),{code:'MATH_UNSUPPORTED',what:'LaTeX 수식',count:n}]}koreanFootnotes(doc);return doc}
+function fromJSON(obj){if(obj&&obj.format===FORMAT){const d=clone(fromStored(obj));const e=validate(d);if(e.length)throw Error(e.slice(0,5).join(' / '));return d}
  if(obj&&Array.isArray(obj.blocks)){const d=newDoc({title:obj.title||'가져온 원고'});for(const b of obj.blocks){if(!TYPES.includes(b.type))throw Error('알 수 없는 블록 유형: '+b.type);d.blocks.push({...clone(b),id:b.id&&typeof b.id==='string'?b.id:uid()})}d.footnotes=clone(obj.footnotes||{});d.bibliography=clone(obj.bibliography||[]);const e=validate(d);if(e.length)throw Error(e.slice(0,5).join(' / '));return d}
  throw Error('지원하지 않는 JSON 구조입니다 ('+FORMAT+' 또는 {blocks:[...]}).')}
 
@@ -215,7 +263,7 @@ function applyWorbs(doc,{frontMatter=false,copy=false}={}){
 
 /* Shared entry adapter: plain note paths remain independent. */
 function hasMarkdown(text){
- return /^(?: {0,3}#{1,6}\s+|\s*\|[^\n]+\|\s*$|\s*>\s|\s*[-*+]\s+|\s*\[\^[\w.-]+\]:)/m.test(String(text||''))||/\*\*[^*\n]+\*\*|(?:^|\s)\*[^*\n]+\*(?=\s|[.,!?]|$)/m.test(String(text||''));
+ return /^(?: {0,3}#{1,6}\s+|\s*\|[^\n]+\|\s*$|\s*>\s|\s*[-*+]\s+|\s*\[\^[\w.-]+\]:)/m.test(String(text||''))||/^```|^\s*(?:flowchart|graph)\s+(?:TB|TD|BT|LR|RL)\s*;?\s*$|<(?:svg|table)\b/mi.test(String(text||''))||/\*\*[^*\n]+\*\*|(?:^|\s)\*[^*\n]+\*(?=\s|[.,!?]|$)/m.test(String(text||''));
 }
 function fromManuscript(text,{title='',book=false,cover=book,toc=book,width=148,height=210,margin=12,numbering=true,worbs='auto'}={}){
  const raw=String(text||'');if(!raw.trim())throw Error('원고를 입력하세요.');
@@ -226,7 +274,7 @@ function fromManuscript(text,{title='',book=false,cover=book,toc=book,width=148,
  // fromMarkdown consumes the first H1 only when it is the opening block.
  const consumed=first&&d.title===first[1].trim();
  const originalTitle=consumed?d.title:'';
- d.title=String(title||'').trim()||originalTitle||'나의 원고';
+ d.title=titleText(title||'')||titleText(originalTitle)||'나의 원고';applyFlow(d);
  d.page=pageFor('custom','simplex',{width,height,margins:{inner:margin,outer:margin,top:margin,bottom:margin}});
  d.numbering.chapterRecto=false;d.numbering.showPage=!!numbering;d.numbering.showHead=margin>=12;
  if(!book)for(const b of d.blocks)if(b.type==='chapter'){b.type='h1';b.text=b.title;b.entryTitle=true;delete b.title;}
@@ -234,7 +282,7 @@ function fromManuscript(text,{title='',book=false,cover=book,toc=book,width=148,
  if(toc)d.blocks.splice(cover?1:0,0,{id:uid(),type:'toc',title:'차례'});
  const at=(cover?1:0)+(toc?1:0);
  // Do not lose a source heading when the user supplies a different book name.
- if(!cover||originalTitle&&originalTitle!==d.title)d.blocks.splice(at,0,{id:uid(),type:'h1',text:originalTitle||d.title,entryTitle:true,inToc:false});
+ if(!cover||originalTitle&&titleText(originalTitle)!==d.title)d.blocks.splice(at,0,{id:uid(),type:'h1',text:originalTitle||d.title,entryTitle:true,inToc:false});
  if(!d.blocks.length)throw Error('조판할 본문이 없습니다.');
  if(worbs===true||worbs==='auto'&&detectWorbs(d)){const styled=applyWorbs(d);styled.blocks=styled.blocks.filter(b=>!b.worbsGenerated);return styled;}
  return d;
@@ -244,6 +292,6 @@ function fromManuscript(text,{title='',book=false,cover=book,toc=book,width=148,
 function addFootnote(doc,blockId,text){const id='fn-'+Math.random().toString(36).slice(2,8);doc.footnotes[id]={text};const b=doc.blocks.find(x=>x.id===blockId);if(b){b.text=(b.text||'')+'[^'+id+']'}return id}
 function removeFootnote(doc,id){delete doc.footnotes[id];const re=new RegExp('\\[\\^'+id.replace(/[.-]/g,'\\$&')+'\\]','g');for(const b of doc.blocks)for(const k of ['text','title','summary','gloss','notes'])if(typeof b[k]==='string')b[k]=b[k].replace(re,'')}
 function moveBlock(doc,id,delta){const i=doc.blocks.findIndex(b=>b.id===id),j=i+delta;if(i<0||j<0||j>=doc.blocks.length)return false;const [b]=doc.blocks.splice(i,1);doc.blocks.splice(j,0,b);return true}
-const api={duplicateHeadingIds,FORMAT,STYLE,TYPES,BIB_TYPES,PRESETS,PRESET_GROUPS,BOOK_INFO_FIELDS,syncBookInfo,cleanInfo,BOOK_FONTS,BOOK_DEFAULT,OPENERS,bookStyleOf,bookStyleVars,uid,clone,pageFor,newDoc,parseInline,plain,refsIn,textsOf,refsOfBlock,numberNotes,formatBib,sortBib,bibVerified,tocEntries,validate,classify,fromText,fromMarkdown,fromJSON,hasMarkdown,fromManuscript,WORBS_ROLES,worbsSection,detectWorbs,applyWorbs,addFootnote,removeFootnote,moveBlock};
+const api={SCHEMA,TYPE_RULES,typeRules,semanticOf,toStored,fromStored,newerSchema,TABLE_STYLES,tableStyleOf,FLOW_LAYOUT,applyFlow,titleText,duplicateHeadingIds,FORMAT,STYLE,TYPES,BIB_TYPES,PRESETS,PRESET_GROUPS,BOOK_INFO_FIELDS,syncBookInfo,cleanInfo,BOOK_FONTS,BOOK_DEFAULT,OPENERS,bookStyleOf,bookStyleVars,uid,clone,pageFor,newDoc,parseInline,plain,refsIn,textsOf,refsOfBlock,numberNotes,formatBib,sortBib,bibVerified,tocEntries,validate,classify,fromText,fromMarkdown,fromJSON,hasMarkdown,fromManuscript,WORBS_ROLES,worbsSection,detectWorbs,applyWorbs,addFootnote,removeFootnote,moveBlock};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NBEdModel=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

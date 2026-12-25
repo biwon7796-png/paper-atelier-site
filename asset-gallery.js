@@ -144,7 +144,7 @@ async function exportPersonal(){
  const mine=S.list({source:'user',hidden:true});if(!mine.length){toast('내보낼 개인 이미지가 없습니다.');return}
  const files=[],man=[];for(const m of mine){const r=await S.originalBytes(m.id);if(!r)continue;const name='images/'+m.id+'.'+S.FORMATS[m.mime];files.push({name,data:r.bytes});man.push({id:m.id,file:name,name:m.name,category:m.category,collection:m.collection||'',tags:m.tags||[],mime:m.mime,width:m.width,height:m.height,sha256:m.sha256||'',license:m.license,userStatus:m.status,hidden:!!m.hidden,addedAt:m.addedAt||''})}
  files.unshift({name:'personal-manifest.json',data:new TextEncoder().encode(JSON.stringify({app:'NoteBinder Studio',kind:'personal-design-export',note:'개인 이미지입니다. 공식 승인·권리 검증 정보가 아닙니다.',exportedAt:new Date().toISOString(),assets:man},null,2))});
- const zip=NBZip.write(files),u=URL.createObjectURL(new Blob([zip],{type:'application/zip'})),a=el('a');a.href=u;a.download='notebinder-my-designs-'+new Date().toISOString().slice(0,10)+'.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),15000);toast('개인 이미지 '+man.length+'개를 내보냈습니다.');
+ const zip=NBZip.write(files),u=URL.createObjectURL(new Blob([zip],{type:'application/zip'})),a=el('a');a.href=u;a.download=NBFileName.backup('내디자인','zip');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),15000);toast('개인 이미지 '+man.length+'개를 내보냈습니다.');
 }
 window.NBAssetGallery={toggle,draw,detail,place,placeAt,openImport,exportPersonal,touchRecent,state:()=>({filters:{...f},shown,total:current.length,index:index.length})};
 })();

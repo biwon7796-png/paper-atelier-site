@@ -8,8 +8,8 @@ const M=window.NBEdModel,R=window.NBEdRender,T=window.NBEdTemplates,KEY='nb-edit
 if(!M||!R)return;
 const $=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const btn=(text,fn,cls='')=>{const b=$('button','edu-btn '+cls,text);b.type='button';b.onclick=fn;return b};
-const LABEL={cover:'표지','title-page':'속표지','half-title':'반표제지',colophon:'판권면',dedication:'헌사',part:'부 시작','about-author':'지은이 소개',chapter:'장 시작',toc:'차례',h1:'대단원',h2:'중단원',h3:'소단원','numbered-heading':'번호 제목',para:'본문',emphasis:'강조 문단',list:'목록',scripture:'성경 인용',hebrew:'히브리어 원문',greek:'헬라어 원문',translit:'음역',morph:'형태 분석표',quote:'긴 인용',endnotes:'미주',bibliography:'참고문헌','research-question':'연구 질문',thesis:'핵심 논지',insight:'신학적 통찰',application:'적용',table:'표',relation:'관계도','history-flow':'흐름도',timeline:'연대표',figure:'그림',abbreviations:'약어표','scripture-index':'색인',divider:'구분 장식',pagebreak:'쪽 나눔','word-study':'원어 연구 카드'};
-const GROUPS=[['구조',['cover','title-page','chapter','toc','h1','h2','h3','numbered-heading','pagebreak','divider']],['본문',['para','emphasis','list','quote','scripture']],['원어',['hebrew','greek','translit','word-study','morph']],['학술',['research-question','thesis','insight','application','table','relation','history-flow','timeline','figure']],['참고',['endnotes','bibliography','abbreviations','scripture-index']]];
+const LABEL={cover:'표지','title-page':'속표지','half-title':'반표제지',colophon:'판권면',dedication:'헌사',part:'부 시작','about-author':'지은이 소개',chapter:'장 시작',toc:'차례',h1:'대단원',h2:'중단원',h3:'소단원','numbered-heading':'번호 제목',para:'본문',emphasis:'강조 문단',list:'목록',scripture:'성경 인용',hebrew:'히브리어 원문',greek:'헬라어 원문',translit:'음역',morph:'형태 분석표',quote:'긴 인용',endnotes:'미주',bibliography:'참고문헌','research-question':'연구 질문',thesis:'핵심 논지',insight:'신학적 통찰',application:'적용',table:'표',relation:'관계도','history-flow':'흐름도',timeline:'연대표',figure:'그림',diagram:'다이어그램',abbreviations:'약어표','scripture-index':'색인',divider:'구분 장식',pagebreak:'쪽 나눔','word-study':'원어 연구 카드'};
+const GROUPS=[['구조',['cover','title-page','chapter','toc','h1','h2','h3','numbered-heading','pagebreak','divider']],['본문',['para','emphasis','list','quote','scripture']],['원어',['hebrew','greek','translit','word-study','morph']],['학술',['research-question','thesis','insight','application','table','relation','history-flow','timeline','figure','diagram']],['참고',['endnotes','bibliography','abbreviations','scripture-index']]];
 /* field schema per block type */
 const F={cover:[['title','제목'],['subtitle','부제'],['range','본문 범위'],['researcher','연구자'],['date','날짜']],'title-page':[['title','제목'],['subtitle','부제']],
  chapter:[['number','장 번호','num'],['title','장 제목'],['summary','장 요약','area']],toc:[['title','제목']],h1:[['text','제목']],h2:[['text','제목']],h3:[['text','제목']],'numbered-heading':[['number','번호'],['text','제목'],['level','단계(1~3)','num']],
@@ -19,13 +19,16 @@ const F={cover:[['title','제목'],['subtitle','부제'],['range','본문 범위
  'word-study':[['lang','언어','lang'],['lemma','표제어'],['translit','음역'],['pos','품사'],['gloss','기본 뜻'],['number','사전 번호'],['frequency','빈도'],['senses','의미 (한 줄에 하나)','lines'],['related','관련어 (한 줄에 하나)','lines'],['notes','해설','area']],
  'research-question':[['text','내용','area']],thesis:[['text','내용','area']],insight:[['text','내용','area']],application:[['text','내용','area']],
  relation:[['title','제목'],['nodes','항목: 이름 | 설명 (첫 줄이 중심)','nodes']],'history-flow':[['title','제목'],['nodes','단계: 이름 | 설명','nodes']],timeline:[['title','제목'],['nodes','시기 | 내용','nodes']],
+ diagram:[['kind','종류','dkind'],['source','다이어그램 원문','area'],['caption','설명']],
  figure:[['src','이미지 (파일 선택)','image'],['alt','대체 텍스트'],['caption','설명'],['widthMm','너비(mm)','num']],endnotes:[['title','제목']],bibliography:[['title','제목'],['markUnverified','미검증 표시','bool']],abbreviations:[['title','제목']],
  'scripture-index':[['title','제목'],['kind','종류','kind']],divider:[],pagebreak:[]};
 let outputPrefs=null;
 let state=null,root=null,sel=null,undo=[],redo=[],renderTimer=null,saveTimer=null,lastRender=null,tab='edit';
 /* ---------- storage ---------- */
-function loadStore(){try{return JSON.parse(localStorage.getItem(KEY)||'null')||{docs:{},current:null}}catch{return {docs:{},current:null}}}
-function saveStore(s,o={}){try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch(e){if(!o.quiet)toast('저장 공간이 부족해 자동 저장하지 못했습니다. JSON 백업을 내려받아 주세요.');return false}}
+/* stored form ↔ working form: see NBEdModel.toStored (diagrams stay readable for earlier versions) */
+const readable=s=>{if(s&&s.docs)for(const k in s.docs)s.docs[k]=M.fromStored(s.docs[k]);return s},storable=s=>({...s,docs:Object.fromEntries(Object.entries(s.docs||{}).map(([k,d])=>[k,M.toStored(d)]))});
+function loadStore(){try{return readable(JSON.parse(localStorage.getItem(KEY)||'null'))||{docs:{},current:null}}catch{return {docs:{},current:null}}}
+function saveStore(s,o={}){try{localStorage.setItem(KEY,JSON.stringify(storable(s)));return true}catch(e){if(!o.quiet)toast('저장 공간이 부족해 자동 저장하지 못했습니다. JSON 백업을 내려받아 주세요.');return false}}
 function persist(){const s=loadStore();state.modified=new Date().toISOString();s.docs[state.id]=state;s.current=state.id;
  /* keep the previous saved version as a one-step backup */
  try{const prev=localStorage.getItem(KEY);if(prev)localStorage.setItem(BACKUP,prev)}catch{}
@@ -37,7 +40,7 @@ function hasEmbeddedImages(d){return !!(d&&(d.blocks||[]).some(b=>b.type==='figu
 let migrating=false;
 async function moveImagesAndRetry(){if(migrating)return;migrating=true;const id=state.id;try{const r=await window.NBBookAssets.migrateDoc(state);if(r.moved&&state.id===id){state.blocks=r.doc.blocks;const s=loadStore();s.docs[state.id]=state;s.current=state.id;if(saveStore(s)){status('저장됨');toast('사진 '+r.moved+'개를 기기 저장소(IndexedDB)로 옮겨 저장했습니다.')}}}
  catch(e){toast('저장 공간이 부족합니다. 사진을 기기 저장소로 옮기지도 못했습니다('+(e&&e.message||e)+'). JSON 백업을 내려받아 주세요.')}finally{migrating=false}}
-function schedule(o={}){status('저장 대기…');clearTimeout(saveTimer);saveTimer=setTimeout(persist,700);if(o.noRender)return;clearTimeout(renderTimer);renderTimer=setTimeout(preview,650)}
+function schedule(o={}){status('저장 대기…');clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;persist()},700);if(o.noRender)return;clearTimeout(renderTimer);renderTimer=setTimeout(preview,650)}
 function commit(fn,o={}){undo.push(JSON.stringify(state));if(undo.length>100)undo.shift();redo=[];fn();schedule(o);drawNav();updateUndo()}
 function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(state));state=JSON.parse(undo.pop());afterLoad()}
 function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(state));state=JSON.parse(redo.pop());afterLoad()}
@@ -47,6 +50,9 @@ let statusEl,undoB,redoB,navEl,edEl,pvEl,warnEl;
 const status=t=>{if(statusEl)statusEl.textContent=t};
 function toast(t){const n=document.getElementById('toast');if(n){n.textContent=t;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),2600)}else status(t)}
 function flushPending(){if(saveTimer&&state){clearTimeout(saveTimer);saveTimer=null;persist()}}
+/* closing, reloading or leaving the app within the 0.7 s wait: save what is still waiting (nothing waiting → nothing is written,
+   so an idle window never overwrites what another window saved) */
+window.addEventListener('pagehide',flushPending);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushPending()});
 function open(docId,library=false){flushPending();outputPrefs=null;const s=loadStore();state=docId&&s.docs[docId]||s.current&&s.docs[s.current]||null;
  if(!root){build()}root.querySelectorAll('.edu-dlg').forEach(d=>d.remove());root.hidden=false;document.body.classList.add('edu-open');if(!state){showStart();return}sel=state.blocks[0]?.id||null;undo=[];redo=[];drawAll();preview();if(library)showStart()}
 function openLibrary(){open(undefined,true)}
@@ -55,8 +61,8 @@ function build(){root=$('div','edu');root.id='eduRoot';root.setAttribute('role',
  const top=$('header','edu-top');const back=btn('← 나가기',close,'ghost');back.id='eduClose';
  const title=$('input','edu-title');title.id='eduTitle';title.setAttribute('aria-label','문서 제목');title.oninput=()=>{if(!state)return;commit(()=>{state.title=title.value})};
  statusEl=$('span','edu-status','');undoB=btn('↶',doUndo,'icon');undoB.title='되돌리기 (Ctrl+Z)';undoB.setAttribute('aria-label','되돌리기');redoB=btn('↷',doRedo,'icon');redoB.title='다시 실행';redoB.setAttribute('aria-label','다시 실행');
- const docs=btn('문서',showStart,'ghost');docs.id='eduDocs';const out=btn('출력',showOutput,'primary');out.id='eduOutput';
- top.append(back,title,statusEl,undoB,redoB,docs,out);
+ const docs=btn('문서',showStart,'ghost');docs.id='eduDocs';const podB=btn('출판 검수',()=>window.NBPodUI&&window.NBPodUI.open(),'ghost');podB.id='eduPod';const out=btn('출력',showOutput,'primary');out.id='eduOutput';
+ top.append(back,title,statusEl,undoB,redoB,docs,podB,out);
  const tabs=$('nav','edu-tabs');tabs.setAttribute('aria-label','화면 전환');for(const [k,l] of [['nav','구조'],['edit','편집'],['preview','미리보기']]){const b=btn(l,()=>setTab(k),'tab');b.dataset.tab=k;tabs.append(b)}
  const body=$('div','edu-body');navEl=$('aside','edu-nav');edEl=$('section','edu-edit');pvEl=$('section','edu-preview');body.append(navEl,edEl,pvEl);
  root.append(top,tabs,body);document.body.append(root);setTab('edit');
@@ -67,13 +73,13 @@ function drawAll(){root.querySelector('#eduTitle').value=state.title||'';drawNav
 /* ---------- start / documents ---------- */
 function dialog(titleText,bodyNodes,actions){const d=$('div','edu-dlg');d.setAttribute('role','dialog');d.setAttribute('aria-label',titleText);const box=$('div','edu-dlgbox');box.append($('h2',null,titleText),...bodyNodes);const act=$('div','edu-dlgact');for(const a of actions)act.append(a);box.append(act);d.append(box);root.append(d);const x=()=>d.remove();d.addEventListener('click',e=>{if(e.target===d)x()});return x}
 function showStart(){const s=loadStore(),list=$('div','edu-doclist');
- for(const d of Object.values(s.docs).sort((a,b)=>(b.modified||'').localeCompare(a.modified||''))){const row=$('div','edu-docrow');const o=btn(d.title||'(제목 없음)',()=>{x();flushPending();state=d;sel=d.blocks[0]?.id;undo=[];redo=[];s.current=d.id;saveStore(s);drawAll();preview()},'ghost wide');row.append(o,$('span','edu-muted',(d.blocks?.length||0)+'블록'));list.append(row)}
+ for(const d of Object.values(s.docs).sort((a,b)=>(b.modified||'').localeCompare(a.modified||''))){const row=$('div','edu-docrow');const o=btn(M.titleText(d.title)||'(제목 없음)',()=>{x();flushPending();state=d;sel=d.blocks[0]?.id;undo=[];redo=[];s.current=d.id;saveStore(s);drawAll();preview()},'ghost wide');row.append(o,$('span','edu-muted',(d.blocks?.length||0)+'블록'));list.append(row)}
  if(!list.children.length)list.append($('p','edu-muted','저장된 전문 편집 문서가 없습니다.'));
  const blank=btn('빈 문서',()=>{x();newDoc(M.newDoc({title:'새 문서'}))});const tpl=T?btn('Sacred Scripture 성경 연구 템플릿',()=>{x();newDoc(T.instantiate(M,'sacred-scripture-study'))},'primary'):null;
  const imp=btn('파일 가져오기 (텍스트·Markdown·JSON)',()=>{x();importFlow()});
  const worbs=btn('WORBS 연구 원고 가져오기',()=>{x();importFlow(true)},'primary');
  const convert=state?btn('현재 문서를 WORBS 스타일로 복제',()=>{x();const d=M.applyWorbs(state,{copy:true});newDoc(d);toast('원본은 보존하고 별도 WORBS 문서를 만들었습니다.')},'ghost'):null;
- const restore=btn('이전 저장본 복구',()=>{const b=localStorage.getItem(BACKUP);if(!b)return toast('복구할 이전 저장본이 없습니다.');try{const old=JSON.parse(b);x();const cur=localStorage.getItem(KEY);localStorage.setItem(KEY,b);if(cur)localStorage.setItem(BACKUP,cur);state=old.docs[old.current]||Object.values(old.docs)[0];if(state){sel=state.blocks[0]?.id;drawAll();preview()}toast('이전 저장본으로 되돌렸습니다. (되돌리기 전 상태는 다시 이전 저장본으로 남아 있습니다)')}catch{toast('이전 저장본을 읽지 못했습니다.')}},'ghost');
+ const restore=btn('이전 저장본 복구',()=>{const b=localStorage.getItem(BACKUP);if(!b)return toast('복구할 이전 저장본이 없습니다.');try{const old=readable(JSON.parse(b));x();const cur=localStorage.getItem(KEY);localStorage.setItem(KEY,b);if(cur)localStorage.setItem(BACKUP,cur);state=old.docs[old.current]||Object.values(old.docs)[0];if(state){sel=state.blocks[0]?.id;drawAll();preview()}toast('이전 저장본으로 되돌렸습니다. (되돌리기 전 상태는 다시 이전 저장본으로 남아 있습니다)')}catch{toast('이전 저장본을 읽지 못했습니다.')}},'ghost');
  const x=dialog('전문 편집 문서',[$('p','edu-muted','전문 편집 모드는 자유 배치 편집기와 따로 저장됩니다. 기존 작업에는 영향을 주지 않습니다.'),list],[T&&T.SAMPLES?btn('견본 도서로 시작하기',()=>{x();openSampleFlow()},'primary'):null,T&&T.BOOKS?btn('책 템플릿 라이브러리 (12종)',()=>{x();bookLibrary()},'ghost'):null,worbs,tpl,blank,imp,convert,restore,state?btn('닫기',()=>x(),'ghost'):btn('나가기',()=>{x();close()},'ghost')].filter(Boolean))}
 /* PA-BOOK-TEMPLATE-LIBRARY-01: 책 한 권의 편집 디자인(판형·여백·글꼴·행간·제목 위계·각주·머리말·쪽번호·이미지 규칙)을 한 번에 */
 function bookCard(t,onPick){const pg=M.pageFor(t.page.preset);const c=$('button','edu-bookcard');c.type='button';const sw=$('span','edu-bookswatch');const bs=t.bookStyle||{};
@@ -83,12 +89,17 @@ function bookLibrary(){const grid=$('div','edu-bookgrid');for(const id of T.BOOK
  const x=dialog('책 템플릿 라이브러리',[$('p','edu-muted','책 전체의 편집 규칙(판형·여백·글꼴·행간·제목 위계·각주·머리말·판권·쪽번호·이미지 배치)이 들어 있는 템플릿입니다. 이미 쓰는 원고에는 문서 설정의 "책 디자인 적용"으로 디자인만 입힐 수 있습니다.'),grid],[btn('닫기',()=>x(),'ghost')])}
 
 /* ---------- PA-COMPLETE-TEMPLATE-AND-SIMPLE-UX-01: 기본 설정 · 도서 정보 · 표지 · 견본 도서 ---------- */
+function tableStyleSelect(cur,empty){const s=$('select');if(empty){const o=$('option',null,empty);o.value='';s.append(o)}for(const [v,l] of M.TABLE_STYLES){const o=$('option',null,l);o.value=v;s.append(o)}s.value=cur;return s}
 function docBasic(reopen){const box=$('div','edu-form edu-basic');const row=(label,node)=>{const r=$('label','edu-field');r.append($('span',null,label),node);box.append(r)};
  if(T&&T.BOOKS){const s=$('select');const cur=state.template?.design||state.template?.id||'';for(const [v,l] of [['','지금 디자인 유지'],...T.BOOKS.map(id=>[id,T.TEMPLATES[id].name+' · '+T.TEMPLATES[id].nameEn])]){const o=$('option',null,l);o.value=v;s.append(o)}s.value=T.BOOKS.includes(cur)?cur:'';
   s.onchange=()=>{if(!s.value)return;commit(()=>{T.applyDesign(M,state,s.value)});toast(T.TEMPLATES[s.value].name+' 디자인으로 바꿨습니다. 원고 내용은 그대로입니다.');reopen()};row('책 디자인',s)}
  const tid=state.template?.design||state.template?.id,base=(T&&T.TEMPLATES[tid]?.bookStyle?.size)||10.5,cur=M.bookStyleOf(state)?.size||base;
  const fs=$('select');for(const [v,l] of [[-0.5,'작게'],[0,'보통 (디자인 기본)'],[0.5,'조금 크게'],[1,'크게']]){const o=$('option',null,l+' · '+(base+Number(v))+'pt');o.value=v;fs.append(o)}fs.value=String([-0.5,0,0.5,1].reduce((a,v)=>Math.abs(base+v-cur)<Math.abs(base+a-cur)?v:a,0));
  fs.onchange=()=>commit(()=>{state.bookStyle={...(state.bookStyle||M.BOOK_DEFAULT),size:base+Number(fs.value)}});row('글자 크기',fs);
+ const tst=tableStyleSelect(M.tableStyleOf(state).id);tst.id='eduTableStyle';tst.onchange=()=>commit(()=>{if(tst.value==='default')delete state.tableStyle;else state.tableStyle=tst.value});row('표 스타일',tst);
+ const fl=$('select');fl.id='eduFlow';for(const [v,l] of [['0','기존 방식'],['1','제목과 첫 내용을 함께 배치']]){const o=$('option',null,l);o.value=v;fl.append(o)}fl.value=state.layout?.headFlow?'1':'0';fl.onchange=()=>commit(()=>M.applyFlow(state,fl.value==='1'));if(!state.signature)row('쪽 흐름',fl);
+ {const base=state.signature&&window.NBSignatures?.get(state.signature.id,state.signature.version)?.typeRules,auto=M.typeRules({page:state.page},base),pick=(id,label,key,vals)=>{const s=$('select');s.id=id;const o0=$('option',null,'자동 · '+auto[key]+'pt');o0.value='';s.append(o0);for(const v of vals){const o=$('option',null,v+'pt');o.value=v;s.append(o)}s.value=state.typeRules?.[key]??'';s.onchange=()=>commit(()=>{const t={...(state.typeRules||{})};if(s.value)t[key]=Number(s.value);else delete t[key];if(Object.keys(t).length)state.typeRules=t;else delete state.typeRules});row(label,s)};
+  pick('eduDgSize','다이어그램 글자','diagram',[9,9.5,10,10.5,11]);pick('eduDgMin','다이어그램 최소 글자','diagramMin',[7.5,8,8.5,9])}
  box.append($('p','edu-muted','판형·글꼴·행간 같은 세부 값은 디자인에 이미 들어 있습니다. 필요할 때만 아래 「전문 설정」을 여세요.'));return box}
 function bookInfoDialog(){const I={...(state.bookInfo||{})};const form=$('div','edu-form');const inputs={};
  for(const [k,l] of M.BOOK_INFO_FIELDS){const r=$('label','edu-field');r.append($('span',null,l+(k==='isbn'||k==='date'||k==='price'?' (미정이면 비워 두세요)':'')));const long=k==='blurb'||k==='authorBio'||k==='colophonNote';const i=$(long?'textarea':'input');if(long)i.rows=4;i.value=I[k]||(k==='title'?state.title:k==='subtitle'?state.subtitle||'':'');inputs[k]=i;r.append(i);form.append(r)}
@@ -114,7 +125,7 @@ function coverDialog(){const C=window.NBBookCover;if(!C)return toast('표지 기
  const form=$('div','edu-form');const f=(label,node,parent=form)=>{const r=$('label','edu-field');r.append($('span',null,label),node);parent.append(r);return node};
  const plat=f('인쇄처',$('select'));for(const [k,p] of Object.entries(C.PLATFORM)){const o=$('option',null,p.name);o.value=k;plat.append(o)}plat.value=opts.platform;
  const spine=f('책등 두께 (mm)',$('input'));spine.type='number';spine.min=0;spine.max=80;spine.step=0.1;spine.value=opts.spineMm;spine.placeholder='인쇄처 계산값을 입력';
- const pages=$('p','edu-muted','본문 쪽수 확인 중…');form.append(pages);R.render(R.podBody?R.podBody(state):M.clone(state),null,{measureHost:root}).then(r=>{opts.pages=r.pageCount;const e=C.spineEstimate&&C.spineEstimate(r.pageCount,'mojo80');pages.textContent='POD 본문 '+r.pageCount+'쪽(겉표지 제외) · 책등 두께는 이 쪽수와 종이·제본 방식으로 인쇄처가 계산합니다.'+(e?' (참고 추정: '+e.paper+' 기준 약 '+e.mm+'mm — 버튼을 눌러야 입력됩니다)':'');if(e){const use=btn('추정값 '+e.mm+'mm 넣기',()=>{spine.value=e.mm;draw()},'ghost');pages.append(' ',use)}draw()}).catch(()=>{pages.textContent=''});
+ const pages=$('p','edu-muted','본문 쪽수 확인 중…');form.append(pages);R.render(R.podBody?R.podBody(state):M.clone(state),null,{measureHost:root}).then(r=>{opts.pages=r.pageCount;const official=!!(window.NBPodSpecs&&NBPodSpecs.get(plat.value));const e=!official&&C.spineEstimate&&C.spineEstimate(r.pageCount,'mojo80');pages.textContent='POD 본문 '+r.pageCount+'쪽(겉표지 제외) · 책등 두께는 이 쪽수와 종이·제본 방식으로 인쇄처가 계산합니다.'+(e?' (참고 추정: '+e.paper+' 기준 약 '+e.mm+'mm — 버튼을 눌러야 입력됩니다)':'');if(e){const use=btn('추정값 '+e.mm+'mm 넣기',()=>{spine.value=e.mm;draw()},'ghost');pages.append(' ',use)}if(official&&window.NBPodUI)pages.append(' ',btn('공식 규격으로 책등 정하기',()=>{keep();x();NBPodUI.open()},'ghost'));draw()}).catch(()=>{pages.textContent=''});
  /* unified edits for all 48 designs (stored per book; designs and earlier saved settings are not changed).
     Controls that a design cannot use are disabled with the reason shown. */
  const info={...(state.bookInfo||{})};const pvDoc=()=>({...state,bookInfo:{...(state.bookInfo||{}),...info}});
@@ -169,13 +180,14 @@ function coverDialog(){const C=window.NBBookCover;if(!C)return toast('표지 기
   const out=C.build(pvDoc(),opts.design,opts);pv.replaceChildren();const wrap=$('div','edu-cover-scale');wrap.append(out.el);pv.append(wrap);const avail=Math.max(240,(pv.getBoundingClientRect().width||540)-24),natural=out.el.getBoundingClientRect().width||out.geometry.width*3.7795;wrap.style.zoom=Math.min(1,avail/natural);
   ppiCheck(out).catch(()=>{});const s=C.status(pvDoc(),opts);st.replaceChildren($('p',null,'전개도 '+out.geometry.width+'×'+out.geometry.height+'mm (재단 여분 '+out.geometry.bleed+'mm 포함) · '+s.platform.source));for(const i of s.issues)st.append($('p',i.level==='VERIFY'?'edu-warn':'edu-muted',(i.level==='VERIFY'?'확인 필요 · ':'')+i.text));
   st.append($('p','edu-muted','점선 안내 상자와 편집용 안내선은 화면에만 보이고 PDF·인쇄에는 나오지 않습니다. 고른 표지와 편집 내용은 바로 책에 적용되고 자동 저장됩니다.'));applySoon()};
+ if(state.pod){plat.value=state.pod.platform;plat.disabled=true;spine.readOnly=true;spine.title='「출판 검수」에서 정한 공식 규격입니다'}
  plat.onchange=spine.oninput=draw;body.append(tabs,pick,pv,st,ed,pr,form);
  /* PA-COVER-APPLICATION-HOTFIX-01: every choice or edit applies to the book at once (autosaved, undoable); the preview's
     outer cover page is swapped in place, the body is not typeset again (book-info text changes do re-typeset). */
  const sig=()=>JSON.stringify([opts.design,opts.override,opts.front,Number(opts.spineMm)||0,opts.platform,['subtitle','author','publisher','blurb'].map(k=>info[k]||'')]);const sig0=sig();let lastSig=sig0,applyT=0;
  const applySoon=()=>{const now=sig();if(now===lastSig)return;clearTimeout(applyT);applyT=setTimeout(()=>{const textChanged=['subtitle','author','publisher','blurb'].some(k=>(info[k]||'')!==((state.bookInfo||{})[k]||''));lastSig=sig();keep({noRender:!textChanged});if(textChanged){drawAll();preview()}else refreshCoverPreview()},300)};
  const keep=(o={})=>commit(()=>{const changed=['subtitle','author','publisher','blurb'].some(k=>(info[k]||'')!==((state.bookInfo||{})[k]||''));if(changed)M.syncBookInfo(state,{...(state.bookInfo||{}),...info});state.coverSpec={design:opts.design,spineMm:Number(opts.spineMm)||0,platform:opts.platform,bleed:opts.bleed,override:opts.override,front:opts.front}},o);
- const x=dialog('표지 (앞표지 · 책등 · 뒤표지)',[body],[btn('표지 PDF 저장 / 인쇄',()=>{keep();const s=C.status(state,opts);if(!s.ok&&!confirm('책등 두께 등 확인할 항목이 남아 있습니다. 교정용으로 출력할까요?'))return;printCover(opts)},'primary'),btn('도서 정보',()=>{keep();x();bookInfoDialog()},'ghost'),btn('닫기',()=>x(),'ghost')]);
+ const x=dialog('표지 (앞표지 · 책등 · 뒤표지)',[body],[btn('표지 PDF 저장 / 인쇄',()=>{keep();if(state.pod&&window.NBPodUI){x();NBPodUI.open();return}const s=C.status(state,opts);if(!s.ok&&!confirm('책등 두께 등 확인할 항목이 남아 있습니다. 교정용으로 출력할까요?'))return;printCover(opts)},'primary'),btn('도서 정보',()=>{keep();x();bookInfoDialog()},'ghost'),btn('닫기',()=>x(),'ghost')]);
  requestAnimationFrame(draw)}
 async function frontPNG(doc,dpi=300){const C=window.NBBookCover,cs=doc.coverSpec||{};const o=C.build(doc,cs.design,{spineMm:Number(cs.spineMm)||0,bleed:0,override:cs.override});o.el.querySelectorAll('.bc-guide').forEach(x=>x.remove());
  const g=o.geometry,host=$('div');Object.assign(host.style,{position:'fixed',left:'-30000px',top:0,width:g.trimW+'mm',height:g.trimH+'mm',overflow:'hidden'});Object.assign(o.el.style,{position:'absolute',left:-g.frontX+'mm',top:-g.top+'mm',margin:0});host.append(o.el);document.body.append(host);
@@ -190,10 +202,11 @@ async function frontPNG(doc,dpi=300){const C=window.NBBookCover,cs=doc.coverSpec
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();await new Promise(r=>setTimeout(r,200));
   const k=dpi/96,cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
   return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('PNG를 만들지 못했습니다.')),'image/png'))}finally{host.remove()}}
-async function printCover(opts){const C=window.NBBookCover,out=C.build(state,opts.design,opts);const D=document;let box=D.getElementById('edPrint');if(!box){box=$('div');box.id='edPrint';D.body.appendChild(box)}box.replaceChildren(out.el);
+async function printCover(opts){const C=window.NBBookCover,out=C.build(state,opts.design,opts);return printSpread(out.el,out.geometry,state.title)}
+async function printSpread(node,geometry,title){const out={el:node,geometry};const D=document,oldTitle=D.title,newTitle=title?NBFileName.base(M.titleText(title),'표지'):'';let box=D.getElementById('edPrint');if(!box){box=$('div');box.id='edPrint';D.body.appendChild(box)}box.replaceChildren(out.el);
  let stl=D.getElementById('edPageSize');if(!stl){stl=$('style');stl.id='edPageSize';D.head.appendChild(stl)}stl.textContent='@page{size:'+out.geometry.width+'mm '+out.geometry.height+'mm;margin:0}#edPrint .bc-guide{display:none!important}';
- D.body.classList.add('ed-printing');const done=()=>{D.body.classList.remove('ed-printing');stl.remove();box.replaceChildren();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
- try{const pr=window.NBPrintFidelity?await window.NBPrintFidelity.ready(box):null;window.__paLastPrintReport=pr;if(pr&&pr.missing.length)toast('불러오지 못한 이미지 '+pr.missing.length+'개가 있습니다. 인쇄 미리보기에서 확인해 주세요.');window.print();return pr}catch(e){done();throw e}}
+ D.body.classList.add('ed-printing');const done=()=>{D.body.classList.remove('ed-printing');stl.remove();box.replaceChildren();if(newTitle&&D.title===newTitle)D.title=oldTitle;window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+ try{const pr=window.NBPrintFidelity?await window.NBPrintFidelity.ready(box):null;window.__paLastPrintReport=pr;if(pr&&pr.missing.length)toast('불러오지 못한 이미지 '+pr.missing.length+'개가 있습니다. 인쇄 미리보기에서 확인해 주세요.');if(newTitle)D.title=newTitle;window.print();return pr}catch(e){done();throw e}}
 function openSampleFlow(pre){if(!T||!T.SAMPLES)return;if(!root)build();root.hidden=false;document.body.classList.add('edu-open');window.NBUX?.hideHome?.();
  const ids=Object.keys(T.SAMPLES).filter(id=>T.TEMPLATES[T.SAMPLES[id].template]?.review!=='PENDING');let chosen=pre&&T.SAMPLES[pre]?pre:ids[0];const grid=$('div','edu-bookgrid');
  const drawGrid=()=>{grid.replaceChildren();for(const id of ids){const s=T.SAMPLES[id],t=T.TEMPLATES[s.template];const c=bookCard(t,()=>{chosen=id;drawGrid()});c.classList.toggle('on',id===chosen);c.querySelector('.edu-bookname').textContent=s.info.title;c.querySelector('.edu-bookswatch b').textContent=s.info.title;grid.append(c)}};drawGrid();
@@ -213,7 +226,7 @@ function importFlow(preferWorbs=false){const inp=$('input');inp.type='file';inp.
    const choice=$('label','edu-field');choice.append($('span',null,'조판 템플릿'));const mode=$('select');for(const [val,label] of [['standard','기존 전문 조판'],['worbs','WORBS 연구 전용']]){const o=$('option',null,label);o.value=val;mode.append(o)}mode.value=preferWorbs||suggested?'worbs':'standard';choice.append(mode);
    const front=$('label','edu-field');const fc=$('input');fc.type='checkbox';fc.checked=false;front.append($('span',null,'표지와 자동 목차 추가 (긴 연구서용)'),fc);front.hidden=mode.value!=='worbs';mode.onchange=()=>front.hidden=mode.value!=='worbs';
    const x=dialog('가져오기 미리보기 — '+f.name,[$('p',null,'블록 '+doc.blocks.length+'개 · 각주 '+Object.keys(doc.footnotes||{}).length+'개'+(v.length?' · 확인 필요 '+v.length:'')),choice,front,ul,sample,$('p','edu-muted','원본 파일은 변경하지 않습니다. 저장하면 새 전문 편집 문서로 만들어집니다.')],
-   [btn('새 문서로 저장',()=>{x();newDoc(mode.value==='worbs'?M.applyWorbs(doc,{frontMatter:fc.checked,copy:/\.json$/i.test(f.name)}):doc);toast('가져온 원고를 새 문서로 저장했습니다.')},'primary'),btn('취소',()=>x(),'ghost')])};
+   [btn('새 문서로 저장',()=>{x();const nd=mode.value==='worbs'?M.applyWorbs(doc,{frontMatter:fc.checked,copy:/\.json$/i.test(f.name)}):doc;if(!/\.json$/i.test(f.name)){nd.title=M.titleText(nd.title);M.applyFlow(nd)}newDoc(nd);toast('가져온 원고를 새 문서로 저장했습니다.')},'primary'),btn('취소',()=>x(),'ghost')])};
  inp.click()}
 /* ---------- structure navigator ---------- */
 function drawNav(){navEl.textContent='';const add=btn('+ 블록 추가',()=>addMenu(),'primary wide');add.id='eduAdd';navEl.append(add);
@@ -225,7 +238,7 @@ function drawNav(){navEl.textContent='';const add=btn('+ 블록 추가',()=>addM
  const tools=$('div','edu-navtools');tools.append(btn('도서 정보',bookInfoDialog,'ghost'),btn('표지',coverDialog,'ghost'),btn('각주 관리',footnoteManager,'ghost'),btn('참고문헌 관리',bibManager,'ghost'),btn('문서 설정',docSettings,'ghost'));navEl.append(tools)}
 function addMenu(){const wrap=$('div','edu-addgrid');for(const [g,types] of GROUPS){wrap.append($('h3',null,g));const row=$('div','edu-addrow');for(const t of types)row.append(btn(LABEL[t],()=>{x();insertBlock(t)},'ghost'));wrap.append(row)}
  const x=dialog('블록 추가',[wrap],[btn('닫기',()=>x(),'ghost')])}
-function blankBlock(t){const b={id:M.uid(),type:t};for(const [k,,kind] of F[t]||[]){if(kind==='lines'||kind==='csv')b[k]=[];else if(kind==='rows')b[k]=[];else if(kind==='nodes')b[k]=[];else if(kind==='bool')b[k]=k==='markUnverified';else if(kind==='lang')b[k]='heb';else if(kind==='kind')b[k]='scripture';else if(kind!=='num'&&kind!=='image'&&kind!=='pipe')b[k]=''}if(t==='h1'||t==='h2'||t==='h3'||t==='para')b.text='';return b}
+function blankBlock(t){const b={id:M.uid(),type:t};for(const [k,,kind] of F[t]||[]){if(kind==='lines'||kind==='csv')b[k]=[];else if(kind==='rows')b[k]=[];else if(kind==='nodes')b[k]=[];else if(kind==='bool')b[k]=k==='markUnverified';else if(kind==='lang')b[k]='heb';else if(kind==='kind')b[k]='scripture';else if(kind!=='num'&&kind!=='image'&&kind!=='pipe')b[k]=''}if(t==='h1'||t==='h2'||t==='h3'||t==='para')b.text='';if(t==='diagram'){b.kind='mermaid';b.source='flowchart TD\n  A[시작] --> B[다음 단계]'}return b}
 function insertBlock(t){const b=blankBlock(t);commit(()=>{const i=state.blocks.findIndex(x=>x.id===sel);state.blocks.splice(i<0?state.blocks.length:i+1,0,b);sel=b.id});drawEditor()}
 /* ---------- block editor ---------- */
 function drawEditor(){edEl.textContent='';const b=state.blocks.find(x=>x.id===sel);if(!b){edEl.append($('p','edu-muted','왼쪽 구조에서 블록을 고르거나 새 블록을 추가하세요.'));return}
@@ -242,6 +255,7 @@ function drawEditor(){edEl.textContent='';const b=state.blocks.find(x=>x.id===se
    inp.oninput=()=>{const v=inp.value;set(kind==='lines'?v.split('\n').filter(s=>s.trim()):kind==='rows'?v.split('\n').filter(s=>s.trim()).map(s=>s.split('|').map(c=>c.trim())):kind==='nodes'?v.split('\n').filter(s=>s.trim()).map(s=>{const [l,...r]=s.split('|');return {label:l.trim(),text:r.join('|').trim()}}):v)}}
   else if(kind==='bool'){inp=$('input');inp.type='checkbox';inp.checked=!!b[k];inp.onchange=()=>set(inp.checked)}
   else if(kind==='lang'||kind==='kind'){inp=$('select');for(const [v,l] of kind==='lang'?[['heb','히브리어'],['grc','헬라어']]:[['scripture','성구 색인'],['lemma','원어 색인']]){const o=$('option',null,l);o.value=v;inp.append(o)}inp.value=b[k]||'';inp.onchange=()=>set(inp.value)}
+  else if(kind==='dkind'){inp=$('select');for(const [v,l] of Object.entries(window.NBEdDiagram?.KINDS||{})){const o=$('option',null,l);o.value=v;inp.append(o)}inp.value=b[k]||'mermaid';inp.onchange=()=>set(inp.value)}
   else if(kind==='image'){inp=$('input');inp.type='file';inp.accept='image/png,image/jpeg,image/webp';inp.onchange=()=>{const f=inp.files[0];if(!f)return;if(f.size>6*1024*1024)return toast('6MB 이하 이미지만 넣을 수 있습니다.');const r=new FileReader();r.onload=()=>set(r.result);r.readAsDataURL(f)}}
   else{inp=$('input');inp.type=kind==='num'?'number':'text';inp.value=kind==='pipe'?(b[k]||[]).join(' | '):kind==='csv'?(b[k]||[]).join(', '):(b[k]??'');if(b.type==='word-study'&&k==='lemma'&&b.lang==='heb'){inp.dir='rtl';inp.lang='he'}
    inp.oninput=()=>{const v=inp.value;set(kind==='num'?(v===''?undefined:+v):kind==='pipe'?v.split('|').map(s=>s.trim()).filter(Boolean):kind==='csv'?v.split(',').map(s=>s.trim()).filter(Boolean):v)}}
@@ -250,6 +264,11 @@ function drawEditor(){edEl.textContent='';const b=state.blocks.find(x=>x.id===se
   const row=$('label','edu-field');row.append($('span',null,'WORBS 디자인 역할'));const s=$('select');for(const [v,l] of Object.entries(M.WORBS_ROLES)){const o=$('option',null,l);o.value=v;s.append(o)}s.value=b.worbsRole||'body';s.onchange=()=>commit(()=>{b.worbsRole=s.value});row.append(s);form.append(row);
   if(b.type==='table'&&b.header?.length===2){const row=$('label','edu-field');row.append($('span',null,'첫 열 너비 (%) · 0 = 자동'));const n=$('input');n.type='number';n.min=0;n.max=42;n.value=b.worbsRefWidth||0;n.onchange=()=>commit(()=>{const v=+n.value;if(v===0)delete b.worbsRefWidth;else b.worbsRefWidth=Math.max(18,Math.min(42,v))});row.append(n);form.append(row)}
  }
+ if(b.type==='table'||b.type==='morph'){const row=$('label','edu-field');row.append($('span',null,'이 표의 스타일'));const s=tableStyleSelect(b.tableStyle||'','문서 설정 따름');s.onchange=()=>commit(()=>{if(s.value)b.tableStyle=s.value;else delete b.tableStyle});row.append(s);form.append(row)}
+ if(b.type==='diagram'){const pick=(id,label,opts,val,fn)=>{const r=$('label','edu-field');r.append($('span',null,label));const s=$('select');s.id=id;for(const [v,l] of opts){const o=$('option',null,l);o.value=v;s.append(o)}s.value=val;s.onchange=()=>commit(()=>fn(s.value));r.append(s);form.append(r)};
+  pick('eduDgFit','배치',[['auto','자동 (한 쪽 → 가로 → 나누기)'],['page','세로 한 쪽'],['rotate','가로 한 쪽'],['split','여러 그림으로 나누기']],b.fit||'auto',v=>{if(v==='auto')delete b.fit;else b.fit=v});
+  pick('eduDgSemantic','의미 검증',[['','표시 없음'],['HOLD','보류 — 원본 확인 전'],['CONFIRMED','원본과 대조해 확인함']],b.semantic?.state||(M.semanticOf(b)?'HOLD':''),v=>{if(v)b.semantic={...(b.semantic||{}),state:v,at:new Date().toISOString()};else delete b.semantic})}
+ if(b.type==='diagram')form.append($('p','edu-muted','흐름도: Mermaid flowchart · 조직도: 들여쓴 목록 · 관계도: 「가 -> 나 : 관계」를 한 줄에 하나씩. 그리지 못하면 경고와 원문이 함께 표시됩니다.'));
  edEl.append(form);
  if(M.textsOf(b).length&&!['cover','pagebreak','divider','toc','bibliography','abbreviations','scripture-index','endnotes'].includes(b.type)){
   const fn=$('div','edu-fnbar');fn.append(btn('각주 추가',()=>{const t=prompt('각주 내용을 입력하세요.');if(!t)return;commit(()=>M.addFootnote(state,b.id,t));drawEditor()},'ghost'));
@@ -309,12 +328,14 @@ async function preview(){if(!state||!pvEl)return;if(rendering){again=true;return
   bar.append($('span',null,r.pageCount+'쪽 · '+Math.round(r.ms)+'ms'),st,vw);pvEl.append(bar);setSpread(host);
   const ws=r.warnings.filter(w=>w.code!=='UNUSED_FOOTNOTE'&&w.code!=='DPI'&&!NOTE_ONLY.has(w.code)),notes=r.warnings.filter(w=>NOTE_ONLY.has(w.code));if(ws.length){const w=$('details','edu-warn');w.append($('summary',null,'확인할 점 '+ws.length+'건'));for(const x of ws.slice(0,30)){const d=$('div',null,warnText(x));if(x.id){d.style.cursor='pointer';d.title='해당 위치로 이동';d.onclick=()=>scrollPreviewTo(x.id)}w.append(d)}pvEl.append(w)}
   if(notes.length){const n=$('details','edu-muted');n.append($('summary',null,'자동 조정 '+notes.length+'건 (문제 아님)'));const seen=new Set();for(const x of notes){if(seen.has(x.code))continue;seen.add(x.code);n.append($('div',null,warnText(x)+' · '+notes.filter(y=>y.code===x.code).length+'곳'))}pvEl.append(n)}
-  pvEl.append(host);fitPreview(host)}
+  pvEl.append(host);fitPreview(host);
+  /* STEP 01: type size check, shown apart from layout problems (existing designs are reported, never changed) */
+  {const tc=R.typeCheck([...host.querySelectorAll('.ed-page')],state);lastRender.typeCheck=tc;if(tc.findings.length){const w=$('details','edu-warn');w.id='eduTypeCheck';w.append($('summary',null,'글자 크기 확인 '+tc.findings.length+'건 (출판 전 검수)'));for(const f of tc.findings.slice(0,30)){const d=$('div',null,f.text);if(f.id){d.style.cursor='pointer';d.onclick=()=>document.getElementById(f.id)?.scrollIntoView({block:'center'})}w.append(d)}pvEl.insertBefore(w,host)}}}
  catch(e){pvEl.textContent='';pvEl.append($('p','edu-warn','미리보기를 만들지 못했습니다: '+e.message))}
  finally{rendering=false;if(again){again=false;preview()}}}
-const NOTE_ONLY=new Set(['RUNT_AVOIDED','FONT_RELAYOUT','DUP_HEADING_HIDDEN','BINDING_CREEP']);
-const WT={RUNT_AVOIDED:'짧은 끝부분이 다음 쪽에 홀로 남지 않도록 쪽 나눔을 자동 조정했습니다',FONT_RELAYOUT:'글꼴을 다 불러온 뒤 한 번 더 조판했습니다',DUP_HEADING_HIDDEN:'겹치는 제목 하나를 표시하지 않았습니다',BINDING_CREEP:'두꺼운 책이라 안쪽 여백을 조금 보정했습니다',COVER_DESIGN:'선택한 표지를 그리지 못했습니다. 표지 창에서 다시 골라 주세요',FLOW_OVERFLOW:'본문 칸을 넘친 내용이 있습니다',H_CLIP:'가로 폭을 넘쳐 잘릴 수 있는 내용이 있습니다',NOTES_OVERLAP:'각주와 본문이 겹칠 수 있는 쪽이 있습니다',ROW_AS_TEXT:'표의 한 줄을 일반 글로 바꿔 배치했습니다',SCALED_WITH_HEADING:'제목과 함께 두려고 그림/도표를 조금 줄였습니다',UNUSED_FOOTNOTE:'본문에서 쓰지 않은 각주가 있습니다',OVERFLOW:'한 페이지보다 큰 블록이 있습니다',FORCED_SPLIT:'최소 줄 규칙을 지키지 못하고 나눈 블록',SCALED_TO_FIT:'페이지에 맞춰 축소된 그림/도표',NOTE_TOO_TALL:'페이지 아래 영역보다 긴 각주',MISSING_FOOTNOTE:'내용 없는 각주 참조',LOW_DPI:'인쇄 해상도가 낮은 그림 (150dpi 미만)',UNKNOWN_BLOCK:'알 수 없는 블록'};
-const warnText=w=>(WT[w.code]||'조판 확인 사항')+(w.dpi?' ('+w.dpi+'dpi)':'')+(w.mm?' ('+w.mm+'mm)':'');
+const NOTE_ONLY=new Set(['RUNT_AVOIDED','FONT_RELAYOUT','DUP_HEADING_HIDDEN','BINDING_CREEP','DIAGRAM_ROTATED','DIAGRAM_SPLIT']);
+const WT={RUNT_AVOIDED:'짧은 끝부분이 다음 쪽에 홀로 남지 않도록 쪽 나눔을 자동 조정했습니다',FONT_RELAYOUT:'글꼴을 다 불러온 뒤 한 번 더 조판했습니다',DUP_HEADING_HIDDEN:'겹치는 제목 하나를 표시하지 않았습니다',BINDING_CREEP:'두꺼운 책이라 안쪽 여백을 조금 보정했습니다',COVER_DESIGN:'선택한 표지를 그리지 못했습니다. 표지 창에서 다시 골라 주세요',FLOW_OVERFLOW:'본문 칸을 넘친 내용이 있습니다',H_CLIP:'가로 폭을 넘쳐 잘릴 수 있는 내용이 있습니다',NOTES_OVERLAP:'각주와 본문이 겹칠 수 있는 쪽이 있습니다',ROW_AS_TEXT:'표의 한 줄을 일반 글로 바꿔 배치했습니다',SCALED_WITH_HEADING:'제목과 함께 두려고 그림/도표를 조금 줄였습니다',UNUSED_FOOTNOTE:'본문에서 쓰지 않은 각주가 있습니다',OVERFLOW:'한 페이지보다 큰 블록이 있습니다',FORCED_SPLIT:'최소 줄 규칙을 지키지 못하고 나눈 블록',SCALED_TO_FIT:'페이지에 맞춰 축소된 그림/도표',NOTE_TOO_TALL:'페이지 아래 영역보다 긴 각주',MISSING_FOOTNOTE:'내용 없는 각주 참조',LOW_DPI:'인쇄 해상도가 낮은 그림 (150dpi 미만)',UNKNOWN_BLOCK:'알 수 없는 블록',DIAGRAM_UNSUPPORTED:'지원하지 않는 다이어그램·콘텐츠라 원문을 표시했습니다',DIAGRAM_SYNTAX:'다이어그램 문법을 해석하지 못해 원문을 표시했습니다',DIAGRAM_EMPTY:'다이어그램 내용이 비어 있습니다',DIAGRAM_TOO_LARGE:'다이어그램이 너무 커서 원문을 표시했습니다',DIAGRAM_SMALL_TEXT:'다이어그램 글자가 작습니다. 나누거나 가로 판형을 권합니다',DIAGRAM_GROUP_OVERLAP:'다이어그램 묶음 상자가 다른 항목과 겹칩니다',MATH_UNSUPPORTED:'수식 조판은 지원하지 않아 원문 그대로 표시했습니다',DIAGRAM_ROTATED:'글자 크기를 지키기 위해 다이어그램을 한 쪽에 가로로 배치했습니다',DIAGRAM_SPLIT:'글자 크기를 지키기 위해 다이어그램을 구조에 따라 여러 그림으로 나눴습니다',DIAGRAM_SEMANTIC_HOLD:'의미 검증 보류: 다이어그램의 연결 관계를 원본과 대조해야 합니다',DIAGRAM_INCOMPLETE:'그림이 원문과 달라 원문을 표시했습니다',TYPE_SMALL:'글자가 기준보다 작습니다',NEWER_DOCUMENT:'더 새로운 버전에서 만든 문서입니다. 모르는 블록은 원문 그대로 표시하고 저장할 때도 보존합니다',UNKNOWN_BLOCK_SHOWN:'이 버전에서 다루지 못하는 블록이라 내용을 원문으로 표시했습니다',DIAGRAM_STYLE_IGNORED:'다이어그램의 개별 색상·링크·묶음 방향 지정은 적용하지 않았습니다. 색에 뜻이 있다면 확인해 주세요',SVG_UNSAFE:'안전하지 않은 SVG라 원문을 표시했습니다',SVG_UNSUPPORTED:'SVG에 지원하지 않는 요소가 있어 원문을 표시했습니다',SVG_PARSE:'SVG를 해석하지 못해 원문을 표시했습니다',SVG_SIZE:'SVG 크기 정보가 없어 원문을 표시했습니다',SVG_EMPTY:'SVG에 그릴 내용이 없습니다',SVG_PART_DROPPED:'SVG의 일부 요소를 안전을 위해 뺐습니다',TABLE_STYLE_UNKNOWN:'알 수 없는 표 스타일이라 기본 표로 그렸습니다',HTML_DROPPED:'원고의 HTML 요소를 넣지 못했습니다',FIGURE_ERROR:'그림을 넣지 못했습니다'};
+const warnText=w=>w.code==='TYPE_SMALL'?w.text:(WT[w.code]||'조판 확인 사항')+(w.dpi?' ('+w.dpi+'dpi)':'')+(w.mm?' ('+w.mm+'mm)':'')+(w.pt?' ('+w.pt+'pt)':'')+(w.what?' ('+w.what+(w.count?' '+w.count+'개':'')+')':'')+(w.text&&/^(DIAGRAM|SVG|UNKNOWN)_/.test(w.code)?' — '+w.text:'')+(w.line?' ('+w.line+'번째 줄)':'');
 /* 펼침면 보기: pages side by side as they face each other in the book (page 1 alone on the right, then 2|3, 4|5 …);
    preview only — the print copy and PDF are not affected */
 function setSpread(host){const on=pvEl&&pvEl.dataset.view==='spread';host.classList.toggle('edu-spread',on);host.querySelectorAll('.edu-spread-pair,.edu-spread-gap').forEach(x=>{if(x.classList.contains('edu-spread-pair'))x.replaceWith(...x.childNodes);else x.remove()});
@@ -341,15 +362,15 @@ async function showOutput(){
  const recount=async()=>{if(['pod-cover','front-png'].includes(purpose.value)){readyCount=1;status.textContent=purpose.value==='pod-cover'?'표지 창에서 책등 두께를 확인한 뒤 펼침 표지 PDF를 저장합니다 (책등 참고값은 POD 본문 쪽수 기준).':'앞표지를 재단 크기 300dpi PNG로 저장합니다.';print.disabled=false;return}try{const r=await R.render(docFor(),null,{outputStyle:style.value,measureHost:root});readyCount=(await withBack(r.pages)).length;update()}catch(e){status.textContent='조판 실패: '+e.message}};
  const remember=()=>{outputPrefs={style:style.value,mode:mode.value,range:range.value,copies:copies.value,purpose:purpose.value};update()};mode.onchange=range.oninput=copies.oninput=style.onchange=remember;purpose.onchange=()=>{remember();recount()};
  const print=btn('인쇄 / PDF 저장',async()=>{print.disabled=true;try{
-  if(purpose.value==='pod-cover'){x();coverDialog();return}
-  if(purpose.value==='front-png'){const blob=await frontPNG(doc,300);const a=$('a');a.href=URL.createObjectURL(blob);a.download=(doc.title||'표지').replace(/[^\w가-힣 .-]/g,'')+'-앞표지-300dpi.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);status.textContent='앞표지 PNG를 내려받았습니다 (재단 크기, 300dpi, 편집 안내선 제외).';return}
+  if(purpose.value==='pod-cover'){x();if(doc.pod&&window.NBPodUI)NBPodUI.open();else coverDialog();return}
+  if(purpose.value==='front-png'){const blob=await frontPNG(doc,300);const a=$('a');a.href=URL.createObjectURL(blob);a.download=NBFileName.file(M.titleText(doc.title),'앞표지','png','300dpi');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);status.textContent='앞표지 PNG를 내려받았습니다 (재단 크기, 300dpi, 편집 안내선 제외).';return}
   const r=await R.render(docFor(),null,{outputStyle:purpose.value==='ebook'?'original':style.value,measureHost:root});r.pages=await withBack(r.pages);r.pageCount=r.pages.length;readyCount=r.pageCount;const p=plan();if(p.error){status.textContent=p.error;return}
   const host=$('div');Object.assign(host.style,{position:'fixed',left:'-30000px',top:0,visibility:'hidden'});document.body.append(host);host.append(...r.pages);const bad=R.checkPages(r.pages);host.remove();
-  if((bad.length||r.warnings.some(w=>['OVERFLOW','NOTE_TOO_TALL','MISSING_FOOTNOTE'].includes(w.code)))&&!confirm('조판 확인 사항이 있습니다. 계속 출력할까요?'))return;
-  x();Promise.resolve(R.printPages(p.order.map(i=>r.pages[i]),doc.page)).catch(e=>toast('인쇄 준비 실패: '+e.message));
+  if((bad.length||r.warnings.some(w=>['OVERFLOW','NOTE_TOO_TALL','MISSING_FOOTNOTE','DIAGRAM_SEMANTIC_HOLD'].includes(w.code)))&&!confirm(r.warnings.some(w=>w.code==='DIAGRAM_SEMANTIC_HOLD')?'의미 검증이 보류된 다이어그램이 있습니다. 교정용으로 출력할까요?':'조판 확인 사항이 있습니다. 계속 출력할까요?'))return;
+  x();Promise.resolve(R.printPages(p.order.map(i=>r.pages[i]),doc.page,{title:doc.title,...(purpose.value==='pod-body'?{type:'본문'}:purpose.value==='ebook'?{detail:'전자책'}:{}),...(purpose.value==='pod-body'&&doc.pod&&window.NBPodSpecs?.get(doc.pod.platform)?{bleed:NBPodSpecs.get(doc.pod.platform).body.bleed}:{})})).catch(e=>toast('인쇄 준비 실패: '+e.message));
  }catch(e){status.textContent='출력 실패: '+e.message}finally{update()}},'primary');print.disabled=true;
- const backup=btn('JSON 백업 내려받기',()=>{const blob=new Blob([JSON.stringify(doc,null,1)],{type:'application/json'});const a=$('a');a.href=URL.createObjectURL(blob);a.download=(doc.title||'문서').replace(/[^\w가-힣 .-]/g,'')+'.nb-editorial.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'ghost');
- const x=dialog('출력',[$('p',null,'인쇄 창에서 PDF로 저장을 고르면 검색·복사 가능한 PDF가 만들어집니다. '+doc.page.width+'×'+doc.page.height+'mm.'),field('출력 목적',purpose),field('색상',style),field('출력 범위',mode),rangeField,field('출력 수량',copies),status,...(window.NBPublishing?[NBPublishing.panel(doc,{outputStyle:()=>style.value})]:[])],[print,backup,btn('닫기',()=>x(),'ghost')]);
+ const backup=btn('JSON 백업 내려받기',()=>{const blob=new Blob([JSON.stringify(M.toStored(doc),null,1)],{type:'application/json'});const a=$('a');a.href=URL.createObjectURL(blob);a.download=NBFileName.file(M.titleText(doc.title),'편집원고','json');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'ghost');
+ const x=dialog('출력',[$('p',null,'인쇄 창에서 PDF로 저장을 고르면 검색·복사 가능한 PDF가 만들어집니다. '+doc.page.width+'×'+doc.page.height+'mm.'),field('출력 목적',purpose),field('색상',style),field('출력 범위',mode),rangeField,field('출력 수량',copies),status,...(window.NBPublishing?[NBPublishing.panel(doc,{outputStyle:()=>style.value})]:[])],[print,backup,...(window.NBObsidian?[btn('Obsidian 저장',()=>{x();NBObsidian.saveManuscript(doc)},'ghost')]:[]),btn('닫기',()=>x(),'ghost')]);
  recount();
 }
 function saveImported(doc){
@@ -358,7 +379,10 @@ function saveImported(doc){
  return saveStore(s)
 }
 function openImported(doc,view='preview',prefs=null){flushPending();outputPrefs=prefs;if(!root)build();pvEl.dataset.style=prefs?.style||'original';root.querySelectorAll('.edu-dlg').forEach(d=>d.remove());root.hidden=false;document.body.classList.add('edu-open');window.NBUX?.hideHome?.();newDoc(doc);setTab(view)}
-window.NBEdUI={coverFront,frontPNG,open,openLibrary,openSampleFlow,bookInfoDialog,coverDialog,openImported,saveImported,close,get state(){return state},preview,_store:loadStore};
+/* PA-POD-PREFLIGHT: entry points for the publishing check panel (same document, same undo history) */
+function goPage(n){setTab('preview');const go=k=>{const l=pvEl.querySelectorAll('.edu-pages .ed-page:not(.ed-outer-cover)')[n-1];if(l)l.scrollIntoView({block:'center',behavior:'smooth'});else if(k)setTimeout(()=>go(k-1),400)};setTimeout(()=>go(20),300)}
+function goBlock(id){const b=state.blocks.find(x=>x.id===id);if(b){sel=b.id;drawAll()}setTab('preview');const go=k=>{if(pvEl.querySelector('#blk-'+CSS.escape(id)))scrollPreviewTo(id);else if(k)setTimeout(()=>go(k-1),400)};setTimeout(()=>go(20),300)}
+window.NBEdUI={edit:(fn,o)=>{commit(()=>fn(state),o);if(o&&o.noRender)refreshCoverPreview()},dialog,printSpread,goPage,goBlock,warnText,coverFront,frontPNG,open,openLibrary,openSampleFlow,bookInfoDialog,coverDialog,openImported,saveImported,close,flush:flushPending,get state(){return state},preview,_store:loadStore};
 /* ---------- registration (additive) ---------- */
 function register(){if(window.NBUX&&!register.done){register.done=true;
   try{window.NBUX.registerAdmin({id:'editorial',title:'전문 조판 문서 열기',run:()=>openLibrary()})}catch{}

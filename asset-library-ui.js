@@ -72,7 +72,7 @@ renderBlockSettings=function(){
  const act=el('div','rowbtn');act.append(btn('복제',()=>{const c=NoteBinderHistory.duplicateBlock(q,uid);edit(p=>{p.blocks.push(c)},c.id)}),btn('삭제',()=>edit(p=>{p.blocks=p.blocks.filter(b=>b.id!==q.id)},null),'danger'));pane.append(layers,act,btn('선택 해제',()=>{selected=null;renderPaper();renderBlockSettings()},'full'));
 };
 /* backup includes original bytes of user assets used by the binder; restore re-imports them first */
-$('backup').onclick=async()=>{try{const pack=await S.exportPack(state);const data=pack.length?{...state,assetPack:pack}:state;download((state.name||'notebinder').replace(/[\\/:*?"<>|]/g,'_')+'.json',JSON.stringify(data,null,2));if(pack.length)toast('디자인 자산 '+pack.length+'개 원본을 백업에 포함했습니다.')}catch(e){toast('백업을 만들지 못했습니다: '+(e.message||''))}};
+$('backup').onclick=async()=>{try{const pack=await S.exportPack(state);const data=pack.length?{...state,assetPack:pack}:state;download(NBFileName.file(state.name,'바인더','json'),JSON.stringify(data,null,2));if(pack.length)toast('디자인 자산 '+pack.length+'개 원본을 백업에 포함했습니다.')}catch(e){toast('백업을 만들지 못했습니다: '+(e.message||''))}};
 document.addEventListener('change',async e=>{
  const input=e.target;if(!input||input.id!=='file'||input.__assetPass)return;const f=input.files?.[0];if(!f)return;e.stopImmediatePropagation();e.stopPropagation();
  let out=f;try{const data=JSON.parse(await f.text());if(data&&data.assetPack){const n=await S.importPack(data.assetPack);delete data.assetPack;out=new File([JSON.stringify(data)],f.name,{type:'application/json'});if(n)toast('디자인 자산 '+n+'개를 복원했습니다.')}}catch(err){if(err?.message&&/자산/.test(err.message))toast(err.message)}

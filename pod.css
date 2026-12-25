@@ -1,0 +1,19 @@
+/* PA-POD-PREFLIGHT-AND-COMPLIANCE-01 — 출판 규격·검수 */
+.edu-dlgbox.pod-box{max-width:920px}
+.pod{display:flex;flex-direction:column;gap:12px}.pod p{margin:4px 0;line-height:1.55}
+.pod-sec{border:1px solid #E0DACE;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:0}
+.pod-sec>h3{margin:0;font-size:15px;color:#23364D}.pod-sec>.edu-btn{align-self:flex-start}
+.pod-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}.pod-row>*{min-width:0}.pod-row input[type=file],.pod-sec input[type=file]{max-width:100%}
+.pod-big{font-size:16px;font-weight:600;color:#23364D}.pod-big.HOLD{color:#A3262C}.pod-big.VERIFY{color:#7A5200}.pod-big.PASS,.pod-ok{color:#1F6B3B}
+.pod-tag{display:inline-block;flex:none;font-size:12px;font-weight:600;border-radius:5px;padding:2px 7px;background:#E8ECF1;color:#23364D}
+.pod-tag.HOLD{background:#F9E1E1;color:#8E1C22}.pod-tag.VERIFY{background:#FBEFD0;color:#6B4700}.pod-tag.PASS{background:#DDF0E3;color:#1B5E33}
+.pod-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #EFEAE0}.pod-ft{flex:1 1 220px;font-size:14px;line-height:1.5}
+.pod-check{border:1px solid #E8E2D6;border-radius:8px;padding:6px 10px;margin:6px 0}.pod-check>summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:8px;font-size:14px}
+.pod-more>summary{cursor:pointer;min-height:36px;font-size:14px;color:#45617C}.pod-diff{background:#F7F4EC;border-radius:8px;padding:8px 12px;font-size:14px;white-space:pre-line}
+.pod-cover{overflow:hidden;background:#EDE9E0;border-radius:8px;padding:2px;min-height:80px}.pod-scale{width:max-content}
+.pod-line{position:absolute;box-sizing:border-box;border:.4mm dashed;pointer-events:none;z-index:5}
+.pod-mark{position:absolute;box-sizing:border-box;border:.8mm solid #D9960B;background:rgba(217,150,11,.14);z-index:6}.pod-mark.HOLD{border-color:#C8262D;background:rgba(200,38,45,.18)}.pod-mark.on{outline:1.4mm solid #2E6BD6}
+.pod-flash{outline:3px solid #2E6BD6;outline-offset:3px;border-radius:6px}
+.pod-sha{font-size:12px;overflow-wrap:anywhere;color:#45617C}
+@media print{.pod-line,.pod-mark{display:none!important}}
+.pod-basis{color:#6b7280;font-weight:400}

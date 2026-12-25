@@ -63,7 +63,7 @@ document.addEventListener('click',ev=>{if(swallowClick){swallowClick=false;if(!e
 /* ---------- keyboard ---------- */
 const typingNow=()=>{const a=document.activeElement;return a&&(a.closest?.('input,textarea,select,[contenteditable]')||a.isContentEditable)};
 document.addEventListener('keydown',ev=>{
- if(typingNow()||document.querySelector('dialog[open]'))return;syncSel();const list=selBlocks();
+ if(typingNow()||(typeof NBKeyScope!=='undefined'?NBKeyScope.covered():document.querySelector('dialog[open]')))return;syncSel();const list=selBlocks();
  const mine=list.length>1||list.some(b=>b.locked);/* single unlocked selection: keep the existing keyboard handlers */
  if((ev.key==='Delete'||ev.key==='Backspace')&&list.length&&mine){ev.preventDefault();ev.stopImmediatePropagation();const ok=list.filter(b=>!b.locked);if(!ok.length){toast('잠긴 요소는 지울 수 없습니다.');return}const ids=new Set(ok.map(b=>b.id));page().blocks=page().blocks.filter(b=>!ids.has(b.id));sel.clear();selected=null;commit(ok.length+'개 삭제'+(list.length>ok.length?' · 잠긴 요소 '+(list.length-ok.length)+'개 유지':''));return}
  if(ev.key.startsWith('Arrow')&&list.length&&mine){ev.preventDefault();ev.stopImmediatePropagation();const ok=list.filter(b=>!b.locked);if(!ok.length){toast('잠긴 요소는 움직일 수 없습니다.');return}const st=ev.shiftKey?5:1,g=G(),dx=ev.key==='ArrowLeft'?-st:ev.key==='ArrowRight'?st:0,dy=ev.key==='ArrowUp'?-st:ev.key==='ArrowDown'?st:0,bb=S.union(ok.map(b=>S.toMM(b,g))),c=S.clampPage({...bb,x:bb.x+dx,y:bb.y+dy},g);S.moveUnit(ok,c.x-bb.x,c.y-bb.y,g);commit();return}

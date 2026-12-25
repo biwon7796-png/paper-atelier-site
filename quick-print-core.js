@@ -27,7 +27,7 @@ const SIZE_CHOICES=Object.freeze([
  {id:'kb-kuk',label:'교보 · 국판',w:148,h:210,size:'custom',group:'교보문고 바로출판 POD'},
  {id:'kb-46',label:'교보 · 46판',w:128,h:188,size:'custom',group:'교보문고 바로출판 POD'},
  {id:'kb-kukban',label:'교보 · 국반판(포켓북)',w:105,h:148,size:'custom',group:'교보문고 바로출판 POD'},
- {id:'bk-46',label:'부크크 · 46판',w:128,h:188,size:'custom',group:'부크크 POD'},
+ {id:'bk-46',label:'부크크 · 46판',w:127,h:188,size:'custom',group:'부크크 POD'},
  {id:'bk-a5',label:'부크크 · A5',w:148,h:210,size:'custom',group:'부크크 POD'},
  {id:'bk-b5',label:'부크크 · B5',w:182,h:257,size:'custom',group:'부크크 POD'},
  {id:'bk-a4',label:'부크크 · A4',w:210,h:297,size:'custom',group:'부크크 POD'},

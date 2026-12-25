@@ -22,7 +22,7 @@ function pngSection(body){
  const [dl,ds]=selector('해상도',[['300','300 DPI · 인쇄'],['600','600 DPI · 고해상도']],'300'),status=el('p','premium-note','');
  const ex=btn('현재 페이지 PNG 저장',async()=>{if(typeof NBCommercial==='undefined'){toast('이미지 출력 모듈을 찾을 수 없습니다.');return}ex.disabled=true;status.textContent='이미지를 만드는 중…';
   try{const i=state.pages.indexOf(page()),r=await NBCommercial.paint(clone(state),i,{dpi:Number(ds.value),bleed:0,crop:false});const blob=await new Promise((res,rej)=>r.canvas.toBlob(b=>b?res(b):rej(Error('PNG 변환 실패')),'image/png'));
-   download(blob,(state.name||'NoteBinder').replace(/[^\p{L}\p{N} _.-]/gu,'').trim()+'_'+(i+1)+'p_'+ds.value+'dpi.png');status.textContent=r.canvas.width+' × '+r.canvas.height+' px 저장';if(r.warnings.some(w=>w.level==='error'))toast('출력 검사 경고가 있습니다. PDF 저장 화면에서 확인하세요.')}
+   download(blob,NBFileName.file(state.name,'이미지','png',(i+1)+'쪽_'+ds.value+'dpi'));status.textContent=r.canvas.width+' × '+r.canvas.height+' px 저장';if(r.warnings.some(w=>w.level==='error'))toast('출력 검사 경고가 있습니다. PDF 저장 화면에서 확인하세요.')}
   catch(e){status.textContent='';toast(e.message||'이미지를 만들지 못했습니다.')}finally{ex.disabled=false}},'full');
  body.append(dl,ex,status);
 }

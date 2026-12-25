@@ -126,3 +126,11 @@ button.ux-flowstep{border-color:var(--ux-line);background:#fff;color:var(--ux-na
 .imgx-opt.on{border-color:var(--ux-navy);background:#1f3550;color:#fff}
 .imgx-go{margin-top:18px;min-height:46px;font-size:15px}
 .imgx-status{font-size:13px;color:var(--ux-soft);margin:8px 0 0}
+/* BRAND-HOME-NAVIGATION-01 — brand area = home (button chrome removed so the layout stays the same) */
+button.brand,button.brand:hover{padding:0;border:0;border-radius:4px;background:none;text-align:left}
+button.brand{position:relative;-webkit-tap-highlight-color:transparent}button.brand::after{content:'';position:absolute;inset:-3px 0 -6px}
+.brand-text{display:block}
+.brand .logo,.brand-text{transition:opacity .15s}
+button.brand:active .logo,button.brand:active .brand-text{opacity:.6}
+@media(hover:hover){button.brand:hover:not(:active) .logo,button.brand:hover:not(:active) .brand-text{opacity:.78}}
+.ux-home:focus{outline:none}

@@ -22,7 +22,8 @@ function buildTop(){
  for(const id of ['commercialPrint','print','commerce','newBinder','backup','restore'])if($id(id))stash.append($id(id));
  document.body.append(stash);
  const nav=mk('nav','ux-nav');nav.setAttribute('aria-label','이동');
- const home=button('홈',()=>showHome(),'ux-navbtn');home.id='uxHomeBtn';
+ const home=button('홈',goHome,'ux-navbtn');home.id='uxHomeBtn';
+ const brand=$id('brandHome');if(brand)brand.onclick=goHome;
  const lib=$id('library');if(lib){lib.className='ux-navbtn';nav.append(home,lib)}else nav.append(home);
  const main=mk('div','ux-main');main.setAttribute('role','group');main.setAttribute('aria-label','저장·미리보기·출력');
  const sv=button('저장',doSave,'ux-btn');sv.id='uxSave';
@@ -39,7 +40,7 @@ function toggleMenu(anchor,build){if(openMenu){const was=openMenu.anchor===ancho
  m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,Math.min(window.innerWidth-m.offsetWidth-8,r.right-m.offsetWidth))+'px';openMenu={el:m,anchor};}
 function closeMenu(){if(openMenu){openMenu.el.remove();openMenu=null}}
 document.addEventListener('click',e=>{if(openMenu&&!openMenu.el.contains(e.target))closeMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing)return;if(openMenu){const a=openMenu.anchor;closeMenu();a.focus?.();return}if($id('uxPreviewView')&&!document.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();closePreview()}},true);
 const item=(m,title,desc,fn,{adv=false,id=''}={})=>{const b=mk('button','ux-item');b.type='button';b.setAttribute('role','menuitem');if(id)b.id=id;if(adv)b.dataset.uxAdv='1';b.append(mk('strong','',title),mk('small','',desc));b.onclick=()=>{closeMenu();fn()};m.append(b)};
 function outputMenu(m){
  item(m,'PDF 저장','인쇄소·보관용 PDF 파일 (300·450·600 DPI)',proxy('commercialPrint'),{id:'uxOutPdf'});
@@ -98,9 +99,16 @@ function showHome(){
  for(const [kind,id,name] of [['page','cornell','코넬노트'],['page','bible','성경 연구'],['page','sermon','설교 준비'],['page','reading','깊이 읽는 독서'],['page','weekly','위클리플래너'],['layout','letter-a5','편지지 A5'],['layout','card-a6-half','반 접는 카드'],['layout','envelope-c6','봉투 C6']])sl.append(button(name,()=>createFrom(kind,id,name),'ux-chip'));
  sug.append(sl);
  const foot=mk('label','ux-startpref');const cb=mk('input');cb.type='checkbox';cb.checked=pref().start==='home';cb.onchange=()=>setPref({start:cb.checked?'home':'editor'});foot.append(cb,mk('span','','시작할 때 홈 보기'));
- wrap.append(hero,head,grid,cur,rec,sug,foot);homeEl.append(wrap);homeEl.hidden=false;document.body.classList.add('ux-home-open');
+ wrap.append(hero,head,grid,cur,rec,sug,foot);homeEl.append(wrap);homeEl.hidden=false;document.body.classList.add('ux-home-open');lockBack();
 }
-function hideHome(){if(homeEl)homeEl.hidden=true;document.body.classList.remove('ux-home-open')}
+/* BRAND-HOME-NAVIGATION-01: the brand area (and 홈) save first, then show the home without a page load.
+   If saving fails nothing is discarded: the work stays open in this tab and the user decides. */
+function goHome(){
+ window.NBQuickText?.close?.();
+ if(typeof save==='function'&&!save()&&!confirm('변경한 내용을 기기에 저장하지 못했습니다. 작업은 이 탭에 그대로 남아 있지만, 닫거나 새로고침하기 전에 백업해 주세요. 홈으로 이동할까요?'))return;
+ showHome();homeEl.tabIndex=-1;homeEl.focus({preventScroll:true});
+}
+function hideHome(){if(homeEl)homeEl.hidden=true;document.body.classList.remove('ux-home-open');lockBack()}
 
 /* new work = new project; the current binder is kept in 내 서재 (loadProject) */
 function newBinder({name,size='A5',orientation='portrait',pages,margin,decorate}){
@@ -156,7 +164,7 @@ function openManuscriptFlow(){
 function openLegacyManuscriptFlow(){
  const body=openStudio('원고로 책 만들기','① 원고 입력 → ② 판형·여백 → ③ 페이지 구성 → ④ 미리보기 → ⑤ 출력. Markdown 원고는 제목·본문·표·인용문을 자동 조판합니다. 일반 글은 기존 페이지 배치를 이용할 수 있습니다.');
  const [nl,name]=field('책 이름 (선택)','');let mdFile=false;
- const tl=mk('label','studio-field','① 원고');const ta=mk('textarea');ta.rows=10;ta.id='uxManuscript';ta.placeholder='원고를 붙여넣으세요. Markdown 제목·표·인용문도 지원합니다.';ta.oninput=()=>mdFile=false;tl.append(ta);
+ const tl=mk('label','studio-field','① 원고');const ta=mk('textarea');ta.rows=10;ta.id='uxManuscript';ta.placeholder='원고를 붙여넣으세요. Markdown 제목·표·인용문도 지원합니다.';ta.oninput=()=>mdFile=false;$id('studioDialog').draft=()=>!!ta.value.trim();tl.append(ta);
  const fl=mk('label','studio-field','텍스트 파일에서 불러오기 (.txt · .md)');const fi=mk('input');fi.type='file';fi.accept='.txt,.md,.markdown,text/plain,text/markdown';fi.onchange=async()=>{const f=fi.files?.[0];if(f){if(f.size>5*1024*1024)return toast('파일을 나누어 가져오세요 (5MB 이하).');ta.value=await f.text();mdFile=/\.(md|markdown)$/i.test(f.name)}};fl.append(fi);
  const [sl,size]=selector('② 판형',[['A5','A5 (148×210)'],['B6','B6 (128×182)'],['B5','B5 (182×257)'],['A4','A4 (210×297)']],'A5');
  const [ml,margin]=selector('여백',[['8','좁게 8mm'],['12','보통 12mm'],['20','넓게 20mm']],'12');
@@ -187,16 +195,20 @@ function showFlow(kind){
 }
 
 /* ---------------- preview ---------------- */
+let previewFrom=null;
+function closePreview(){$id('uxPreviewView')?.remove();lockBack();previewFrom?.isConnected&&previewFrom.focus?.({preventScroll:true});previewFrom=null}
+/* the editor behind home, preview or the typesetting screen takes no focus */
+function lockBack(){const on=['uxHome','uxPreviewView','eduRoot'].some(x=>{const n=$id(x);return n&&!n.hidden});for(const n of [document.querySelector('header.top'),document.querySelector('.workspace')])if(n&&n.inert!==on)n.inert=on}
 function openPreview(){
- closeMenu();let ov=$id('uxPreviewView');if(ov)ov.remove();
+ closeMenu();let ov=$id('uxPreviewView');if(ov)ov.remove();else previewFrom=document.activeElement;
  ov=mk('div','ux-preview');ov.id='uxPreviewView';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','미리보기');
- const bar=mk('div','ux-preview-bar');bar.append(mk('strong','','미리보기 · '+state.pages.length+'쪽 (인쇄와 같은 모양)'),button('출력',e=>{e.stopPropagation();toggleMenu(e.currentTarget,outputMenu)},'primary'),button('닫기',()=>ov.remove()));
+ const bar=mk('div','ux-preview-bar');bar.append(mk('strong','','미리보기 · '+state.pages.length+'쪽 (인쇄와 같은 모양)'),button('출력',e=>{e.stopPropagation();toggleMenu(e.currentTarget,outputMenu)},'primary'),button('닫기',()=>closePreview()));
  const list=mk('div','ux-preview-pages');
  try{preparePrint();const papers=[...$id('printArea').children];const avail=Math.min(window.innerWidth-48,760);
   for(const p of papers){const c=p.cloneNode(true);c.removeAttribute('id');const wmm=parseFloat(c.style.width)||148,hmm=parseFloat(c.style.height)||210,px=wmm*96/25.4,s=Math.min(1,avail/px);const box=mk('div','ux-preview-page');box.style.width=px*s+'px';box.style.height=hmm*96/25.4*s+'px';c.style.transform='scale('+s+')';c.style.transformOrigin='top left';box.append(c);list.append(box)}}
  catch(e){list.append(mk('p','ux-muted','미리보기를 만들지 못했습니다: '+(e.message||'')))}
  finally{try{resetPrint()}catch{}}
- ov.append(bar,list);document.body.append(ov);
+ ov.append(bar,list);document.body.append(ov);lockBack();bar.lastChild.focus({preventScroll:true});
 }
 
 /* ---------------- admin tools ---------------- */
@@ -219,8 +231,9 @@ function openAdmin(){
 function init(){
  buildTop();tagAdvanced();setAdvanced(pref().advanced);tagSmart();
  let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;tagSmart()})}).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(lockBack).observe(document.body,{attributes:true,attributeFilter:['class']});
  if(pref().start==='home')showHome();
 }
-window.NBUX={registerDesignSection:f=>{designSections.push(f)},showFlow,registerPurpose:p=>{purposes.push(p)},registerOutput:o=>{outputs.push(o)},registerAdmin:a=>{admins.push(a)},showHome,hideHome,setAdvanced,openPreview,openAdmin,openDesignFlow,openManuscriptFlow,openLegacyManuscriptFlow,pref};
+window.NBUX={registerDesignSection:f=>{designSections.push(f)},showFlow,registerPurpose:p=>{purposes.push(p)},registerOutput:o=>{outputs.push(o)},registerAdmin:a=>{admins.push(a)},showHome,goHome,hideHome,setAdvanced,openPreview,openAdmin,openDesignFlow,openManuscriptFlow,openLegacyManuscriptFlow,pref,setPref,closePreview};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
