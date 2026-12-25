@@ -78,6 +78,7 @@ function showHome(){
  closeMenu();if(typeof closeStudio==='function')closeStudio();
  if(!homeEl){homeEl=mk('section','ux-home');homeEl.id='uxHome';homeEl.setAttribute('aria-label','홈');document.body.append(homeEl)}
  homeEl.replaceChildren();const wrap=mk('div','ux-home-inner');
+ const studio=mk('a','ux-studio','Jude Studio 홈');studio.href=STUDIO;studio.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();goStudio()};
  const hero=mk('header','ux-hero');const brand=mk('div','ux-hero-brand');
  const mark=mk('img','ux-hero-icon');mark.src='assets/icon-192.png?v=paper-atelier-1';mark.alt='';mark.width=56;mark.height=56;
  const word=mk('h1','ux-wordmark','Paper Atelier');word.lang='en';
@@ -99,7 +100,7 @@ function showHome(){
  for(const [kind,id,name] of [['page','cornell','코넬노트'],['page','bible','성경 연구'],['page','sermon','설교 준비'],['page','reading','깊이 읽는 독서'],['page','weekly','위클리플래너'],['layout','letter-a5','편지지 A5'],['layout','card-a6-half','반 접는 카드'],['layout','envelope-c6','봉투 C6']])sl.append(button(name,()=>createFrom(kind,id,name),'ux-chip'));
  sug.append(sl);
  const foot=mk('label','ux-startpref');const cb=mk('input');cb.type='checkbox';cb.checked=pref().start==='home';cb.onchange=()=>setPref({start:cb.checked?'home':'editor'});foot.append(cb,mk('span','','시작할 때 홈 보기'));
- wrap.append(hero,head,grid,cur,rec,sug,foot);homeEl.append(wrap);homeEl.hidden=false;document.body.classList.add('ux-home-open');lockBack();
+ wrap.append(studio,hero,head,grid,cur,rec,sug,foot);homeEl.append(wrap);homeEl.hidden=false;document.body.classList.add('ux-home-open');lockBack();
 }
 /* BRAND-HOME-NAVIGATION-01: the brand area (and 홈) save first, then show the home without a page load.
    If saving fails nothing is discarded: the work stays open in this tab and the user decides. */
@@ -108,6 +109,10 @@ function goHome(){
  if(typeof save==='function'&&!save()&&!confirm('변경한 내용을 기기에 저장하지 못했습니다. 작업은 이 탭에 그대로 남아 있지만, 닫거나 새로고침하기 전에 백업해 주세요. 홈으로 이동할까요?'))return;
  showHome();homeEl.tabIndex=-1;homeEl.focus({preventScroll:true});
 }
+/* Jude Studio home, the page that opens the three apps (JUDE-STUDIO-FINAL-INTEGRATION-01). What is waiting is saved first;
+   if saving fails, app.js asks before the page is left (beforeunload). */
+const STUDIO='https://jude-studio-1h1.pages.dev/';
+function goStudio(){window.NBEdUI?.flush?.();const at=homeEl&&!homeEl.hidden;if(!at&&typeof save==='function')save();location.assign(STUDIO)}
 function hideHome(){if(homeEl)homeEl.hidden=true;document.body.classList.remove('ux-home-open');lockBack()}
 
 /* new work = new project; the current binder is kept in 내 서재 (loadProject) */
@@ -234,6 +239,6 @@ function init(){
  new MutationObserver(lockBack).observe(document.body,{attributes:true,attributeFilter:['class']});
  if(pref().start==='home')showHome();
 }
-window.NBUX={registerDesignSection:f=>{designSections.push(f)},showFlow,registerPurpose:p=>{purposes.push(p)},registerOutput:o=>{outputs.push(o)},registerAdmin:a=>{admins.push(a)},showHome,goHome,hideHome,setAdvanced,openPreview,openAdmin,openDesignFlow,openManuscriptFlow,openLegacyManuscriptFlow,pref,setPref,closePreview};
+window.NBUX={registerDesignSection:f=>{designSections.push(f)},showFlow,registerPurpose:p=>{purposes.push(p)},registerOutput:o=>{outputs.push(o)},registerAdmin:a=>{admins.push(a)},showHome,goHome,goStudio,hideHome,setAdvanced,openPreview,openAdmin,openDesignFlow,openManuscriptFlow,openLegacyManuscriptFlow,pref,setPref,closePreview};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

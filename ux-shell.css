@@ -134,3 +134,7 @@ button.brand{position:relative;-webkit-tap-highlight-color:transparent}button.br
 button.brand:active .logo,button.brand:active .brand-text{opacity:.6}
 @media(hover:hover){button.brand:hover:not(:active) .logo,button.brand:hover:not(:active) .brand-text{opacity:.78}}
 .ux-home:focus{outline:none}
+/* Jude Studio home */
+.ux-studio{display:inline-flex;align-items:center;min-height:44px;margin:-28px 0 12px;color:var(--ux-gold);font-size:14px;text-decoration:none}
+.ux-studio:hover{text-decoration:underline}
+@media(max-width:760px){.ux-studio{margin:-16px 0 8px}}
