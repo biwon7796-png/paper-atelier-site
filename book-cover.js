@@ -170,11 +170,12 @@ function status(doc,opts={}){const p=PLATFORM[opts.platform||'kyobo']||PLATFORM.
  return {ok:!issues.some(i=>i.level==='VERIFY'),platform:p,issues,title:ft}}
 /* DOM build (browser only). mm units; guides are separate elements with class .bc-guide (hidden in print) */
 function build(doc,designId,opts={}){const D=root.document,d={...(DESIGNS.find(x=>x.id===designId)||DESIGNS[0]),...(opts.override||{})},g=geometry(doc,opts),I=doc.bookInfo||{};
+ /* own photo kept in the device's photo store */let lostPhoto=false;if(/^pa-asset:/.test(d.photo||'')){d.photo=root.NBBookAssets&&root.NBBookAssets.urlSync(d.photo)||'';lostPhoto=!d.photo}
  const sub=I.subtitle||doc.subtitle||'',author=[I.author,I.translator&&I.translator+' 옮김',I.editor&&I.editor+' 엮음'].filter(Boolean).join(' · ')||doc.researcher||'',pub=I.publisher||'';
  const el=(tag,cls,css,text)=>{const e=D.createElement(tag);if(cls)e.className=cls;if(css)Object.assign(e.style,css);if(text!=null)e.textContent=text;return e};
  const mm=v=>v+'mm';const box=(x,y,w,h,css={},cls='bc-el',text)=>el('div',cls,{position:'absolute',left:mm(x),top:mm(y),width:mm(w),height:mm(h),boxSizing:'border-box',...css},text);
  const root_=el('div','bc-spread',{position:'relative',width:mm(g.width),height:mm(g.height),background:d.bg,color:d.ink,overflow:'hidden',fontFamily:"'Noto Serif KR',serif"});
- root_.dataset.design=d.id;root_.dataset.width=g.width;root_.dataset.height=g.height;
+ root_.dataset.design=d.id;if(lostPhoto)root_.dataset.lostPhoto='1';root_.dataset.width=g.width;root_.dataset.height=g.height;
  const F=g.frontX,B=g.backX,T=g.top,W=g.trimW,H=g.trimH,serif="'Noto Serif KR','EB Garamond',serif",sans="'Noto Sans KR',sans-serif";
  const ft=frontTitle(doc,d),sp=ft.spec;
  const titleEl=(css={})=>box(F+sp.X,T+sp.Y,sp.Wm,sp.Hm,{fontFamily:serif,fontSize:mm(ft.size),lineHeight:1.3,fontWeight:600,wordBreak:'keep-all',whiteSpace:'pre-line',display:'flex',flexDirection:'column',justifyContent:'center',...css,...(d.titleFont==='sans'?{fontFamily:sans}:d.titleFont==='serif'?{fontFamily:serif}:{})},'bc-el bc-title',ft.text);

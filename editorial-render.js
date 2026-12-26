@@ -398,7 +398,11 @@ function createRenderer(doc,opts={}){
  function destroy(){meas.remove()}
  return {paginate,pageEls,destroy,contentH:ch,contentW:cw,scale:k,numbering:num,PXMM}}
 /* render a document into a host element; returns pages + diagnostics */
-async function render(doc,host,opts={}){const t0=(root.performance||Date).now();await fontsReadyFor(doc);
+/* PA-MOBILE-OUTPUT-UNIFICATION-01: a designed outer cover already carries the book's name. When the manuscript also begins with a
+   plain cover page and a title page of the same title, the plain cover is not printed again (the title page stays, and the
+   manuscript itself is not changed). Books without a designed cover are untouched. */
+function repeatedCover(doc){const cs=doc&&doc.coverSpec;if(!cs||!cs.design||cs.front===false&&!cs.separate)return null;const l=doc.blocks||[],i=l.findIndex(b=>b.type==='cover');if(i<0||i>1||!l[i+1]||l[i+1].type!=='title-page')return null;const t=b=>M.plain(M.parseInline(String(b.title||doc.title||''))).replace(/\s+/g,'');return t(l[i])===t(l[i+1])?l[i]:null}
+async function render(doc,host,opts={}){const again=repeatedCover(doc);if(again)doc={...doc,blocks:doc.blocks.filter(b=>b!==again)};const t0=(root.performance||Date).now();await fontsReadyFor(doc);
  /* any font that still arrives while measuring invalidates the measurements: render again (bounded) */
  let fontEvents=0;const onFont=()=>{fontEvents++};try{root.document.fonts.addEventListener('loadingdone',onFont)}catch(e){}
  const outClass=(opts.outputStyle&&opts.outputStyle!=='original'?'ed-out-'+(opts.outputStyle==='grayscale'?'grayscale':'ink'):'')+(doc.output?.gold===false?' ed-no-gold':'')+(doc.typography?.lineBreak==='word'?'':' ed-break-syllable')+(doc.typography?.justify==='inter-character'?' ed-justify-ic':'')+(doc.typography?.prettyWrap?' ed-pretty':'')+(doc.signature&&root.NBSignatures?' '+root.NBSignatures.className(doc.signature):'');/* 확정 2026-12-22: 글자 단위가 기본, 명시적 'word'(어절)는 유지 */
@@ -410,6 +414,7 @@ async function render(doc,host,opts={}){const t0=(root.performance||Date).now();
   if(host){host.textContent='';for(const e of els)host.appendChild(e)}
   try{await root.document.fonts.ready}catch(e){}if(fontEvents===before)break}
  try{root.document.fonts.removeEventListener('loadingdone',onFont)}catch(e){}
+ if(again)res.warnings.push({code:'COVER_REPEAT',id:again.id});
  if(attempt>0)res.warnings.push({code:'FONT_RELAYOUT',attempts:attempt+1});
  const ms=(root.performance||Date).now()-t0;return {pages:els,result:res,warnings:res.warnings,pageCount:els.length,ms,passes:res.passes,converged:res.converged,contentW:R.contentW,contentH:R.contentH}}
 /* PA-COMPLEX-CONTENT-TYPESETTING-FINAL-QA-01 STEP 01: type size check for the pre-publication review. Pages must be in the
@@ -434,12 +439,16 @@ function checkPages(els,PX){const bad=[];for(const p of els){const c=p.querySele
 /* PA-POD-PREFLIGHT: opts.bleed adds the platform's trim allowance around every page (the page itself is not scaled or moved
    relative to the trim); the page colour continues into the allowance, and links are dropped because they become PDF annotations. */
 function bleedSheet(p,page,b){const s=el('div','ed-sheet');Object.assign(s.style,{position:'relative',overflow:'hidden',width:page.width+2*b+'mm',height:page.height+2*b+'mm'});const c=p.cloneNode(true);Object.assign(c.style,{position:'absolute',left:b+'mm',top:b+'mm',margin:0,transform:''});for(const a of c.querySelectorAll('a[href]'))a.removeAttribute('href');s.appendChild(c);return s}
-async function printPages(els,page,opts={}){const D=root.document;const bleed=Math.max(0,Number(opts.bleed)||0);const oldTitle=D.title,plainTitle=opts.title&&M.titleText?M.titleText(opts.title):'',newTitle=plainTitle&&root.NBFileName?root.NBFileName.base(plainTitle,opts.type||'원고',opts.detail):plainTitle;let box=D.getElementById('edPrint');if(!box){box=el('div');box.id='edPrint';D.body.appendChild(box)}box.textContent='';for(const e of els)box.appendChild(bleed?bleedSheet(e,page,bleed):e.cloneNode(true));if(bleed)for(const s of box.children)s.style.backgroundColor=getComputedStyle(s.firstChild).backgroundColor;
+async function printPages(els,page,opts={}){const D=root.document;const bleed=Math.max(0,Number(opts.bleed)||0);
+ if(!opts.printer&&root.NBMobilePdf&&root.NBMobilePdf.mobile()){const t=M.titleText(opts.title||'')||'제목 없음',sheets=els.map(e=>{const s=bleed?bleedSheet(e,page,bleed):e.cloneNode(true);if(!bleed)s.style.transform='';return s});
+  if(bleed)for(const s of sheets){D.body.append(s);s.style.backgroundColor=getComputedStyle(s.firstChild).backgroundColor;s.remove()}
+  return root.NBMobilePdf.open({els:sheets,mm:{w:page.width+2*bleed,h:page.height+2*bleed},bleed,title:t,name:root.NBFileName.file(t,opts.type||'원고','pdf',opts.detail),print:()=>printPages(els,page,{...opts,printer:true})})}
+ root.NBPrintFidelity?.flush?.();const oldTitle=D.title,plainTitle=opts.title&&M.titleText?M.titleText(opts.title):'',newTitle=plainTitle&&root.NBFileName?root.NBFileName.base(plainTitle,opts.type||'원고',opts.detail):plainTitle;let box=D.getElementById('edPrint');if(!box){box=el('div');box.id='edPrint';D.body.appendChild(box)}box.textContent='';for(const e of els)box.appendChild(bleed?bleedSheet(e,page,bleed):e.cloneNode(true));if(bleed)for(const s of box.children)s.style.backgroundColor=getComputedStyle(s.firstChild).backgroundColor;
  let st=D.getElementById('edPageSize');if(!st){st=el('style');st.id='edPageSize';D.head.appendChild(st)}st.textContent='@page{size:'+(page.width+2*bleed)+'mm '+(page.height+2*bleed)+'mm;margin:0}';
- D.body.classList.add('ed-printing');const done=()=>{D.body.classList.remove('ed-printing');st.remove();box.replaceChildren();if(newTitle&&D.title===newTitle)D.title=oldTitle;root.removeEventListener('afterprint',done)};root.addEventListener('afterprint',done);
+ D.body.classList.add('ed-printing');const done=()=>{D.body.classList.remove('ed-printing');st.remove();box.replaceChildren();if(newTitle&&D.title===newTitle)D.title=oldTitle;root.removeEventListener('afterprint',after)};const after=()=>{const F=root.NBPrintFidelity;F&&F.release?F.release(done):done()};root.addEventListener('afterprint',after);
  try{const pr=root.NBPrintFidelity?await root.NBPrintFidelity.ready(box):null;root.__paLastPrintReport=pr;if(newTitle)D.title=newTitle;root.print();return pr}catch(e){done();throw e}}
 /* front panel of the selected cover design, sized to the trim (used on the book's first page and when the cover is swapped) */
-function coverLayer(doc,panel='front'){const D=root.document,C=root.NBBookCover,cs=doc.coverSpec||{},o=C.build(doc,cs.design,{spineMm:Number(cs.spineMm)||0,bleed:0,override:cs.override});o.el.querySelectorAll('.bc-guide').forEach(x=>x.remove());
+function coverLayer(doc,panel='front'){const D=root.document,C=root.NBBookCover,cs=doc.coverSpec||{};if(!C.DESIGNS.some(d=>d.id===cs.design))throw Error('선택한 표지 디자인('+cs.design+')을 찾을 수 없습니다.');const o=C.build(doc,cs.design,{spineMm:Number(cs.spineMm)||0,bleed:0,override:cs.override});if(o.el.dataset.lostPhoto)throw Error('표지 사진을 이 기기에서 찾을 수 없습니다.');o.el.querySelectorAll('.bc-guide').forEach(x=>x.remove());
  const lay=D.createElement('div');lay.className='ed-cover-design';Object.assign(lay.style,{position:'absolute',left:0,top:0,width:doc.page.width+'mm',height:doc.page.height+'mm',overflow:'hidden',zIndex:2});
  Object.assign(o.el.style,{position:'absolute',left:-(panel==='back'?o.geometry.bleed:o.geometry.frontX)+'mm',top:-o.geometry.top+'mm',margin:0});lay.appendChild(o.el);return lay}
 /* POD body: the outer cover is printed separately, so the designed front is replaced by a plain title page (속표지) */
@@ -448,7 +457,14 @@ function coverLayer(doc,panel='front'){const D=root.document,C=root.NBBookCover,
 function hasOuter(doc){const cs=doc&&doc.coverSpec;return !!(cs&&cs.design&&cs.front!==false&&root.NBBookCover&&root.document)}
 function outerCoverPage(doc,panel='front'){const p=root.document.createElement('section');p.className='ed-page ed-m-cover ed-outer-cover';p.dataset.master='cover';p.dataset.outer=panel;
  Object.assign(p.style,{width:doc.page.width+'mm',height:doc.page.height+'mm',position:'relative',overflow:'hidden'});p.appendChild(coverLayer(doc,panel));return p}
-function podBody(doc){const d=JSON.parse(JSON.stringify(doc));if(d.coverSpec)d.coverSpec={...d.coverSpec,front:false};return d}
+function podBody(doc){const d=JSON.parse(JSON.stringify(doc));if(d.coverSpec)d.coverSpec={...d.coverSpec,front:false,separate:d.coverSpec.front!==false};return d}
+/* PA-MOBILE-OUTPUT-UNIFICATION-01: the one place that makes the pages of a book for output. Every screen uses it, always with the
+   document as it is now: personal = 앞표지 + 본문 + 뒤표지, ebook = without the back cover, pod-body = inside pages only.
+   A chosen cover that cannot be drawn stops the output; it is never replaced by another one. */
+async function outputPages(doc,purpose='personal',opts={}){const body=purpose==='pod-body',r=await render(body?podBody(doc):doc,null,opts);
+ const lost=!body&&r.warnings.find(w=>w.code==='COVER_DESIGN');if(lost)throw Error(lost.text+' 표지 창에서 표지를 다시 고르거나 「내지 PDF」를 선택해 주세요.');
+ if(purpose==='personal'&&hasOuter(doc))r.pages=[...r.pages,outerCoverPage(doc,'back')];r.pageCount=r.pages.length;
+ const sp=body&&doc.pod&&root.NBPodSpecs&&root.NBPodSpecs.get(doc.pod.platform);r.print={title:doc.title,...(body?{type:'본문'}:purpose==='ebook'?{detail:'전자책'}:{}),...(sp?{bleed:sp.body.bleed}:{})};return r}
 
 /* 펼침면 평가 (spread check): looks at facing pages together. page n odd = right (recto). Reports chapter openers on a
    left page, a figure and its side note on different spreads, spreads where one page is nearly empty and the other
@@ -463,6 +479,6 @@ function spreadCheck(els,doc){const out=[];const pg=[...els];const fill=p=>{cons
  for(let n=2;n<=pg.length;n+=2){const L=pg[n-1],R=pg[n];if(!L||!R)continue;const ends=x=>{const nx=x.nextElementSibling;return !nx||['chapter','blank','references'].includes(nx.dataset.master)||nx.dataset.master!==x.dataset.master};if(L.dataset.master!=='body'||R.dataset.master!=='body')continue;const a=fill(L),b=fill(R);if(a==null||b==null)continue;
   if(Math.min(a,b)<0.4&&Math.max(a,b)>0.9&&!(a<0.4&&ends(L))&&!(b<0.4&&ends(R)))out.push({code:'SPREAD_IMBALANCE',pages:[n,n+1],fill:[+a.toFixed(2),+b.toFixed(2)]})}
  return out}
-const api={coverLayer,outerCoverPage,hasOuter,podBody,render,createRenderer,fontsReady,fontsReadyFor,docText,renderTokens,cutTokens,breakPoints,checkPages,typeCheck,printPages,bleedSheet,spreadCheck};
+const api={coverLayer,outerCoverPage,hasOuter,podBody,outputPages,render,createRenderer,fontsReady,fontsReadyFor,docText,renderTokens,cutTokens,breakPoints,checkPages,typeCheck,printPages,bleedSheet,spreadCheck};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NBEdRender=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

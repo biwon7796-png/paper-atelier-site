@@ -107,7 +107,13 @@ async function addOfficial(plan,onProgress=()=>{}){
 }
 function existingIndex(){const bySha=new Map(),byJdal=new Map();for(const a of [...lib.values(),...official.values(),...user.values()]){if(a.sha256)bySha.set(a.sha256,a.id);if(a.jdal)byJdal.set(a.jdal.assetId,a.sha256)}return {bySha,byJdal}}
 async function originalBytes(id){await init();if(!db)return null;const rec=await tx('readonly',s=>s.get(id));return rec?{meta:rec.meta,bytes:new Uint8Array(await rec.blob.arrayBuffer())}:null}
+/* PA-BACKUP-RESTORE-SAFETY-01: every stored image (personal and official) for the whole-app backup; one transaction to add or remove */
+async function records(){await init();if(!db){if(root.indexedDB)throw Error('디자인 이미지 저장소를 열지 못했습니다.');return []}return ((await tx('readonly',s=>s.getAll()))||[]).filter(r=>r&&r.meta&&r.blob)}
+async function putRecords(items){await init();if(!items.length)return;if(!db)throw Error('자산 저장소를 쓸 수 없습니다.');
+ const recs=[];for(const x of items){if(!validMeta(x.meta)||x.meta.id.startsWith('lib-'))throw Error('디자인 이미지 정보가 올바르지 않습니다.');recs.push({id:x.meta.id,meta:x.meta,blob:new Blob([await x.blob.arrayBuffer()],{type:x.meta.mime}),thumb:x.thumb||''})}
+ await tx('readwrite',s=>{for(const r of recs)s.add(r)});for(const r of recs){(r.id.startsWith('jda-')?official:user).set(r.id,{...r.meta,thumb:r.thumb});urls.set(r.id,URL.createObjectURL(r.blob))}emit()}
+async function deleteRecords(ids){await init();if(!ids.length||!db)return;await tx('readwrite',s=>{for(const id of ids)s.delete(id)});for(const id of ids){user.delete(id);official.delete(id);const u=urls.get(id);if(u)URL.revokeObjectURL(u);urls.delete(id);images.delete(id)}emit()}
 async function storageEstimate(){try{const e=await root.navigator?.storage?.estimate?.();return e?{usage:e.usage||0,quota:e.quota||0}:null}catch{return null}}
-const api={sourceOf,paperBox,addOfficial,existingIndex,originalBytes,storageEstimate,CATEGORIES,LICENSES,FORMATS,LIMITS,validLicense,validMeta,validManifest,validRef,validAssetBlock,validPaper,sanitizeSVG,svgSize,rasterSize,dpiAt,slug,init,get,url,list,collections,image,add,update,remove,refs,exportPack,validPack,importPack,onChange:f=>{listeners.add(f);return()=>listeners.delete(f)}};
+const api={sourceOf,paperBox,addOfficial,existingIndex,originalBytes,storageEstimate,CATEGORIES,LICENSES,FORMATS,LIMITS,validLicense,validMeta,validManifest,validRef,validAssetBlock,validPaper,sanitizeSVG,svgSize,rasterSize,dpiAt,slug,init,get,url,list,collections,image,add,update,remove,refs,records,putRecords,deleteRecords,exportPack,validPack,importPack,onChange:f=>{listeners.add(f);return()=>listeners.delete(f)}};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NBAssetStore=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

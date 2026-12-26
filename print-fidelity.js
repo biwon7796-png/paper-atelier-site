@@ -32,6 +32,13 @@ async function ready(rootEl,{timeout=8000}={}){ensureStyle();if(!rootEl)return {
  const res=Array.isArray(all)?all.slice(1).filter(Boolean):[];const missing=res.filter(x=>!x.ok).map(x=>String(x.u).slice(0,120));
  /* two frames for layout; a background or throttled page may never paint, so do not wait longer than 150 ms */
  await new Promise(r=>{let d=false;const f=()=>{if(!d){d=true;r()}};try{requestAnimationFrame(()=>requestAnimationFrame(f))}catch(e){}setTimeout(f,150)});return {ok:!timedOut&&!missing.length,timedOut,missing,assets:jobs.length,isolatedIds:isolated}}
+/* PA-MOBILE-PDF-OUTPUT-SAFETY-01: on phones print() returns at once and 'afterprint' fires before the system has drawn anything;
+   it then draws the page again for every preview and for the final file. So the print copy stays (it is invisible on screen)
+   until the person touches the app again or prints something else. Computers clean up on 'afterprint' as before. */
+const phone=()=>{const n=root.navigator||{},u=n.userAgent||'';return /Android|iPhone|iPad|iPod/i.test(u)||n.maxTouchPoints>1&&/X11; Linux|Macintosh/.test(u)};
+const held=new Set(),TOUCH=['pointerdown','touchstart','keydown'];
+function flush(){for(const t of TOUCH)root.removeEventListener(t,flush,true);const l=[...held];held.clear();for(const f of l)f()}
+function release(fn){if(!phone())return fn();held.add(fn);for(const t of TOUCH)root.addEventListener(t,flush,true)}
 ensureStyle();if(D&&D.readyState==='loading')D.addEventListener('DOMContentLoaded',ensureStyle);
-root.NBPrintFidelity={ready,ensureStyle,isolateIds};
+root.NBPrintFidelity={ready,ensureStyle,isolateIds,release,flush,phone};
 })(typeof window!=='undefined'?window:globalThis);

@@ -1,6 +1,8 @@
 /* NB-PROFESSIONAL-LAYOUT-ENGINE-01 (Track B) — editorial page styles. Scoped to .ed-* only; no global rules. */
 .ed-page,.ed-measure{--ed-body:#252B32;--ed-title:#23364D;--ed-sub:#45617C;--ed-accent:#793E46;--ed-orn:#A38B62;--ed-paper:#FFFFFF;--ed-quote:#F4F1EB;--ed-rule:#D6D1C8;--ed-k:1;
  font-family:'Noto Serif KR','EB Garamond',serif;color:var(--ed-body);font-size:calc(10.5pt*var(--ed-k));line-height:calc(17pt*var(--ed-k));font-kerning:normal;text-rendering:optimizeLegibility}
+/* 책의 종이는 휴대폰의 다크 모드를 따르지 않는다. 고른 디자인의 바탕색과 글자색 그대로 보이고 인쇄된다 */
+.ed-page{color-scheme:only light}
 .ed-page{position:relative;background:var(--ed-paper);overflow:hidden;box-sizing:border-box;flex:none}
 .ed-content{position:absolute;box-sizing:border-box}
 .ed-flow>*{box-sizing:border-box;margin:0}
@@ -115,6 +117,8 @@
 .ed-ws-sec.ed-para{text-indent:0}
 /* ===== 전문 편집 모드 작업 화면 (.edu-*) ===== */
 body.edu-open{overflow:hidden}
+/* the install hint waits until the book window is closed: it covered the buttons of the output window on phones */
+body.edu-open #paInstallHint{display:none!important}
 .edu{position:fixed;inset:0;z-index:900;background:#F3F1EC;display:flex;flex-direction:column;color:#252B32;font-family:'Noto Sans KR',system-ui,sans-serif;font-size:15px}
 .edu[hidden]{display:none}
 .edu-top{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid #D6D1C8;flex-wrap:wrap}
@@ -354,3 +358,5 @@ body.edu-open{overflow:hidden}
 .ed-out-ink .ed-ts{--ts-hbg:transparent!important;--ts-h:#111!important;--ts-z:transparent!important;--ts-a:#222;--ts-line:#C8C8C8}.ed-out-ink .ed-ts th{border-bottom:.35mm solid #222}.ed-out-ink .ed-ts td:first-child{background:transparent;color:#222}
 .ed-dg .ed-dg-ghost{stroke-dasharray:2.4 1.8;stroke:var(--ed-orn);fill:none}.ed-dg-hold{display:block;color:#a02d22;word-break:keep-all}.ed-svgrot{overflow:visible}
 .ed-tfl .ed-table{font-size:max(calc(9pt*var(--ed-k)),var(--tf-t));line-height:max(calc(14pt*var(--ed-k)),calc(var(--tf-t)*1.556))}.ed-tfl .ed-note{font-size:max(calc(8.5pt*var(--ed-k)),var(--tf-n));line-height:max(calc(12.5pt*var(--ed-k)),calc(var(--tf-n)*1.471))}.ed-tfl .ed-endnote-p{font-size:max(calc(9pt*var(--ed-k)),var(--tf-n));line-height:max(calc(14pt*var(--ed-k)),calc(var(--tf-n)*1.556))}.ed-tfl .ed-caption,.ed-tfl .ed-tcap{font-size:max(calc(8.5pt*var(--ed-k)),var(--tf-c));line-height:max(calc(12pt*var(--ed-k)),calc(var(--tf-c)*1.412))}.ed-tfl .ed-tcont{font-size:max(calc(8pt*var(--ed-k)),var(--tf-c))}.ed-tfl .ed-ts-editorial-minimal th{font-size:max(.88em,var(--tf-t))}
+/* PA-MOBILE-PDF-OUTPUT-SAFETY-01 — page text never follows the phone's own text enlargement */
+.ed-page,.ed-sheet{-webkit-text-size-adjust:100%;text-size-adjust:100%}

@@ -1,5 +1,5 @@
 /* NB-UX-SIMPLIFICATION-01: purpose-first shell over the existing editor.
-   - Home: 디자인 만들기 · 원고로 책 만들기 · 내 서재 (+ 이어서 작업하기, 최근 작업, 추천 템플릿). Unavailable purposes are not rendered.
+   - Home: 디자인 만들기 · 원고로 책 만들기 · 내 서재 (+ 이어서 작업하기: 디자인과 책, 추천 템플릿). Unavailable purposes are not rendered.
    - Top bar: 홈 · 내 서재 | 저장 · 미리보기 · 출력▾ | 관리 도구. Original buttons are kept (stashed) and driven by proxies,
      so every existing handler, id and shortcut keeps working.
    - Basic / advanced: advanced controls are tagged and hidden with one switch (remembered). Nothing is removed.
@@ -74,6 +74,22 @@ function setAdvanced(on){setPref({advanced:!!on});document.body.classList.toggle
 /* ---------------- home ---------------- */
 let homeEl=null;
 function card(title,desc,fn,cls=''){const c=mk('button','ux-card '+cls);c.type='button';c.append(mk('strong','',title),mk('span','',desc));c.onclick=fn;return c}
+/* PA-EDITORIAL-WORK-RESUME-SAFETY-01: 이어서 작업하기 — designs and books in one list, newest first. Books are read from the
+   editor's own store; opening one keeps its id, cover and settings. */
+const when=t=>{const d=new Date(t||'');return isNaN(d)?'저장 시각 기록 없음':'마지막 저장 '+d.toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})};
+function workList(){const box=mk('section','ux-works');box.append(mk('h2','','이어서 작업하기'));const items=[];
+ const paper=b=>typeof miniature==='function'&&b?.pages?.[0]?miniature((b.pages.find(p=>p.id===b.active)||b.pages[0]).blocks):null;
+ items.push({id:'uxContinue',kind:'디자인 작업',title:state.name||'나의 노트 바인더',at:commitWorkspace.saved?.at||state.updated||'',info:state.pages.length+'쪽',thumb:paper(state),open:()=>hideHome()});
+ for(const p of (typeof projectList==='function'?projectList():[]).filter(p=>p.id!==state.projectId))items.push({kind:'디자인 작업',title:p.name||'제목 없음',at:p.binder?.updated||p.updated||'',info:(p.binder?.pages?.length||0)+'쪽',thumb:paper(p.binder),open:()=>{if(typeof loadProject==='function'&&loadProject(p.binder)){hideHome();toast('「'+p.name+'」을 열었습니다.')}}});
+ let W={books:[]};try{W=window.NBEdUI?.works?.()||W}catch(e){W={books:[],damaged:true}}
+ for(const b of W.books)items.push({book:b,kind:b.kind,title:b.title,at:b.modified,open:()=>{hideHome();if(!NBEdUI.resume(b.id))showHome()}});
+ items.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+ if(W.damaged){const d=card('저장된 책 일부를 읽을 수 없습니다','원본은 그대로 보관되어 있습니다. 눌러서 복구 방법을 고르세요.',()=>{hideHome();NBEdUI.open()},'ux-continue ux-work-warn');box.append(d)}
+ const list=mk('div','ux-work-list');box.append(list);const FIRST=6;
+ const add=x=>{const c=card(x.title,x.kind+(x.info?' · '+x.info:''),x.open,'ux-continue ux-work');if(x.id)c.id=x.id;if(x.book)c.dataset.book=x.book.id;const text=mk('div','ux-work-text');text.append(...c.childNodes,mk('small','',x.book?.unsaved?'아직 저장되지 않음':when(x.at)));const pic=mk('div','ux-work-pic');pic.setAttribute('aria-hidden','true');c.append(pic,text);
+  if(x.thumb)pic.append(x.thumb);else if(x.book){pic.append(mk('div','ux-work-paper',x.title.slice(0,24)));NBEdUI.thumb(x.book.doc).then(t=>{if(t)pic.replaceChildren(t)}).catch(()=>{})}list.append(c)};
+ items.slice(0,FIRST).forEach(add);if(items.length>FIRST){const more=button('모두 보기 ('+items.length+')',()=>{more.remove();items.slice(FIRST).forEach(add)},'ux-chip');more.id='uxMoreWork';box.append(more)}
+ return box}
 function showHome(){
  closeMenu();if(typeof closeStudio==='function')closeStudio();
  if(!homeEl){homeEl=mk('section','ux-home');homeEl.id='uxHome';homeEl.setAttribute('aria-label','홈');document.body.append(homeEl)}
@@ -89,18 +105,12 @@ function showHome(){
  const grid=mk('div','ux-purposes');
  const act={free:()=>openFreeFlow(),design:openDesignFlow,manuscript:openManuscriptFlow,library:()=>{hideHome();if(typeof libraryView==='function')libraryView()}};
  for(const p of [...M.PURPOSES,...purposes].filter(p=>p.available&&!['quick','editorial'].includes(p.id)))grid.append(card(p.title,p.desc,p.open||act[p.id],'purpose-'+p.id));
- const cur=mk('div','ux-row');
- const cont=card('이어서 작업하기',(state.name||'나의 노트 바인더')+' · '+state.pages.length+'쪽',()=>hideHome(),'ux-continue');cont.id='uxContinue';
- const thumb=typeof miniature==='function'&&state.pages[0]?miniature(state.pages.find(p=>p.id===state.active)?.blocks||state.pages[0].blocks):null;if(thumb)cont.prepend(thumb);
- cur.append(cont);
- const recents=(typeof projectList==='function'?projectList():[]).filter(p=>p.id!==state.projectId).slice(0,5);
- const rec=mk('div','ux-recent');rec.append(mk('h2','','최근 작업'));
- if(recents.length){const list=mk('div','ux-recent-list');for(const p of recents)list.append(button(p.name+' · '+(p.binder?.pages?.length||0)+'쪽',()=>{if(typeof loadProject==='function'&&loadProject(p.binder)){hideHome();toast('「'+p.name+'」을 열었습니다.')}},'ux-chip'));rec.append(list)}else rec.append(mk('p','ux-muted','서재에 보존된 다른 작업이 아직 없습니다.'));
+ const cur=workList();
  const sug=mk('div','ux-suggest');sug.append(mk('h2','','추천 템플릿'));const sl=mk('div','ux-suggest-list');
  for(const [kind,id,name] of [['page','cornell','코넬노트'],['page','bible','성경 연구'],['page','sermon','설교 준비'],['page','reading','깊이 읽는 독서'],['page','weekly','위클리플래너'],['layout','letter-a5','편지지 A5'],['layout','card-a6-half','반 접는 카드'],['layout','envelope-c6','봉투 C6']])sl.append(button(name,()=>createFrom(kind,id,name),'ux-chip'));
  sug.append(sl);
  const foot=mk('label','ux-startpref');const cb=mk('input');cb.type='checkbox';cb.checked=pref().start==='home';cb.onchange=()=>setPref({start:cb.checked?'home':'editor'});foot.append(cb,mk('span','','시작할 때 홈 보기'));
- wrap.append(studio,hero,head,grid,cur,rec,sug,foot);homeEl.append(wrap);homeEl.hidden=false;document.body.classList.add('ux-home-open');lockBack();
+ wrap.append(studio,hero,head,grid,cur,sug,foot);homeEl.append(wrap);homeEl.hidden=false;document.body.classList.add('ux-home-open');lockBack();
 }
 /* BRAND-HOME-NAVIGATION-01: the brand area (and 홈) save first, then show the home without a page load.
    If saving fails nothing is discarded: the work stays open in this tab and the user decides. */
