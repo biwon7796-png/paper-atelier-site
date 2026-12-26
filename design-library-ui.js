@@ -60,7 +60,7 @@ function importView(){const me=++run,body=openStudio('디자인 가져오기','�
    for(const [i,f] of files.entries()){if(!alive())return;status.textContent='파일을 확인하는 중입니다 ('+(i+1)+'/'+files.length+')';await new Promise(r=>setTimeout(r));let rep;
     try{rep=f.size>MAX?{file:f.name,designs:[],warnings:[],errors:['파일이 너무 큽니다 (80MB 이하).']}:await I.read(f.name,new Uint8Array(await f.arrayBuffer()))}catch{rep={file:f.name,designs:[],warnings:[],errors:['파일을 읽을 수 없습니다. 폴더라면 안의 파일을 고르세요.']}}
     if(!alive())return;if(rep.sha256&&seen.has(rep.sha256)){out.append(fileBlock({...rep,designs:[],errors:['같은 파일을 이미 읽었습니다.']},[]));continue}if(rep.sha256)seen.add(rep.sha256);
-    const plan=I.plan(have,rep);for(const x of plan)if(x.action==='new'||x.action==='version')have.push({id:x.id,version:x.version,hash:rep.designs[x.index].hash});reps.push(rep);out.append(fileBlock(rep,plan))}
+    const plan=I.plan(have,rep);for(const x of plan)if(x.action==='new'||x.action==='version')have.push({id:x.id,version:x.version,hash:rep.designs[x.index].hash});reps.push(rep);const block=fileBlock(rep,plan);out.append(block);/* a printable form, not a book design: 내 템플릿 takes it */if(!rep.designs.length&&/\.html?$/i.test(f.name)&&f.size<=4194304&&window.PAFormTemplateUI&&window.PAFormReader.looksLikeForm(await f.text()))block.append(p('인쇄용 서식으로 보입니다. 개인 템플릿으로 가져올 수 있습니다.'),button('HTML 서식으로 가져오기',()=>window.PAFormTemplateUI.view(f)))}
    const n=reps.reduce((a,r)=>a+r.designs.length,0);const ready=reps.reduce((a,r)=>a+r.designs.filter(x=>AP.canApply(x.design,x.hash)).length,0);status.textContent=n?'디자인 '+n+'개를 찾았습니다. '+(ready?'이 중 '+ready+'개를 책에 적용할 수 있습니다.':'책에 적용할 수 있는 디자인은 없습니다.'):'가져올 수 있는 디자인을 찾지 못했습니다.'}finally{busy=false;if(alive())sync()}}
  function fileBlock(rep,plan){const s=el('section','dlb-file'),set=new Set();s.append(el('h3','',rep.file));if(!rep.designs.length||rep.errors.length&&!rep.ok)for(const e of rep.errors)s.append(p(e,'dlb-bad'));if(plan.length)picks.set(rep,set);
   for(const x of plan){const r=rep.designs[x.index],d=r.design,row=el('div','dlb-row'),can=x.action==='new'||x.action==='version',label=x.action==='version'?(x.newer?'새 버전':'이전 버전'):ACTION[x.action];
@@ -90,5 +90,5 @@ function one(g,at=0){run++;const e=g[at],body=openStudio(nameOf(e.design),kindOf
 /* 내 서재: one more button in the existing row */
 const base=libraryView;libraryView=function(){base();const row=document.querySelector('#studioDialog .studio-body>.studio-actions');if(row)row.append(button('나의 디자인 라이브러리',view))};
 if(typeof $==='function'&&$('library'))$('library').onclick=libraryView;
-window.PADesignLibraryUI={view,importView};
+window.PADesignLibraryUI={view,importView,SAMPLE};
 })();

@@ -1,0 +1,11 @@
+/* PA-EXTERNAL-HTML-TEMPLATE-INTEGRATION-01 */
+.ftp-drop{border:1px dashed #b9c5d3;border-radius:10px;padding:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.ftp-drop p{margin:0}
+.ftp-status:empty{display:none}.ftp-bad{color:#a43a2f}.ftp-done{font-weight:700;font-size:16px}
+.ftp-facts h3{margin:16px 0 4px}.ftp-facts p{margin:2px 0}
+.ftp-pages{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0}.ftp-page{margin:0;max-width:100%}.ftp-hold{overflow:hidden;border:1px solid #dfe5ec;background:#fff}.ftp-hold .paper{box-shadow:none}.ftp-page figcaption{font-size:12px;color:#68778a;padding-top:4px}
+.ftp-choice{border:1px solid #dfe5ec;border-radius:10px;padding:10px 14px;margin:12px 0;display:grid;gap:4px}.ftp-choice legend{font-weight:700;padding:0 4px}
+.ftp-radio,.ftp-check{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0;margin:0;cursor:pointer}.ftp-radio input,.ftp-check input{width:18px;height:18px;flex:none;margin:2px 0 0}.ftp-radio small{display:block;color:#68778a}.ftp-check{align-items:center}.ftp-check input{margin:0}.ftp-check[hidden]{display:none}
+.ftp-more{margin:10px 0}.ftp-more summary{cursor:pointer;min-height:32px;font-weight:700}.ftp-more ul{margin:4px 0;padding-left:20px}.ftp-fields b{display:inline-block;min-width:72px;font-weight:600;color:#315f8c}
+.block.form-field{outline:.15mm dashed #7d9cc0;outline-offset:0}.block.form-field.selected{outline:2px solid #2c75c8}.block.form-fixed{pointer-events:none}.form-hint{position:absolute;left:.4mm;top:0;font-size:2mm;font-weight:400;letter-spacing:0;color:#7d92aa;white-space:nowrap;pointer-events:none}
+@media print{.form-hint{display:none!important}.block.form-field{outline:none!important}}
+@media(max-width:520px){.ftp-page{width:100%!important}}

@@ -58,11 +58,15 @@ const put=(tx,add,files,have)=>{const fresh=files.filter(f=>!have.has(f.sha256))
 async function save(jobs){await room(jobs.reduce((a,j)=>a+j.rep.files.reduce((s,f)=>s+f.bytes,0)+j.rep.bytes/4,0));
  return work('readwrite',(tx,done,guard)=>{tx.objectStore(FL).getAllKeys().onsuccess=guard(k=>{tx.objectStore(ST).getAll().onsuccess=guard(e=>{const m=merge(e.target.result,jobs);put(tx,m.add,m.files,new Set(k.target.result));done(m.add.map(x=>x.key))})})})}
 async function favorite(id,on){return work('readwrite',(tx,done,guard)=>{const s=tx.objectStore(PF);s.get('fav').onsuccess=guard(e=>{const ids=(e.target.result?.ids||[]).filter(x=>x!==id);if(on)ids.unshift(id);s.put({key:'fav',ids});done(ids)})})}
+/* one record of the same store, for data that belongs with the designs (publishing signatures). Earlier apps never read or
+   write such keys. fn(old) returns the new record inside the transaction; if it throws, nothing changes */
+async function pref(key){if(!await exists())return null;return work('readonly',(tx,done)=>{done(null);tx.objectStore(PF).get(key).onsuccess=e=>done(e.target.result||null)})}
+async function changePref(key,fn){if(key==='fav')throw Error('favorite()');return work('readwrite',(tx,done,guard)=>{const s=tx.objectStore(PF);s.get(key).onsuccess=guard(e=>{const r=fn(e.target.result||null);s.put({...r,key});done(r)})})}
 /* a restore only adds. undo removes exactly what this call added */
 async function restore(lib){await room(lib.files.reduce((a,f)=>a+f.blob.size,0)+JSON.stringify(lib.designs).length);
  const r=await work('readwrite',(tx,done,guard)=>{tx.objectStore(FL).getAllKeys().onsuccess=guard(k=>{tx.objectStore(ST).getAll().onsuccess=guard(e=>{const c=compare(e.target.result,lib),want=new Set(c.fresh.flatMap(x=>x.files.map(f=>f.sha256))),files=put(tx,c.fresh,lib.files.filter(f=>want.has(f.sha256)),new Set(k.target.result)),p=tx.objectStore(PF);
   p.get('fav').onsuccess=guard(v=>{const ids=v.target.result?.ids||[],favs=lib.favorites.filter(x=>!ids.includes(x));if(favs.length)p.put({key:'fav',ids:[...ids,...favs]});done({keys:c.fresh.map(x=>x.key),files,favs,kept:c.kept.map(nameOf)})})})})});
  return {added:r.keys.length,kept:r.kept,undo:()=>work('readwrite',(tx,done,guard)=>{for(const k of r.keys)tx.objectStore(ST).delete(k);for(const k of r.files)tx.objectStore(FL).delete(k);const p=tx.objectStore(PF);p.get('fav').onsuccess=guard(v=>{const ids=v.target.result?.ids;if(ids&&r.favs.length)p.put({key:'fav',ids:ids.filter(x=>!r.favs.includes(x))})})})}}
-const api={DB,FORMAT,keyOf,nameOf,merge,pack,unpack,compare,list,dump,save,favorite,restore};
+const api={DB,FORMAT,keyOf,nameOf,merge,pack,unpack,compare,list,dump,save,favorite,pref,changePref,restore};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PADesignLibrary=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

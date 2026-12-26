@@ -108,6 +108,7 @@ function tableStyleSelect(cur,empty){const s=$('select');if(empty){const o=$('op
 function docBasic(reopen,leave){const box=$('div','edu-form edu-basic');const row=(label,node)=>{const r=$('label','edu-field');r.append($('span',null,label),node);box.append(r)};
  if(T&&T.BOOKS){const s=$('select');const cur=state.template?.design||state.template?.id||'';for(const [v,l] of [['','지금 디자인 유지'],...T.BOOKS.map(id=>[id,T.TEMPLATES[id].name+' · '+T.TEMPLATES[id].nameEn])]){const o=$('option',null,l);o.value=v;s.append(o)}s.value=T.BOOKS.includes(cur)?cur:'';
   s.onchange=()=>{if(!s.value)return;commit(()=>{window.PADesignApply?.reset(state);T.applyDesign(M,state,s.value)});toast(T.TEMPLATES[s.value].name+' 디자인으로 바꿨습니다. 원고 내용은 그대로입니다.');reopen()};row('책 디자인',s)}
+ if(window.PAPubSignatureUI){const now=window.PAPubSignature.status(state),b=btn(now?now.name+' · 버전 '+now.version:'골라서 적용하기',()=>{leave?.();window.PAPubSignatureUI.open()},'ghost');b.id='eduPubSignature';row('출판 시그니처',b)}
  if(window.PADesignApplyUI){const now=window.PADesignApply.status(state),b=btn(now.length?now.map(i=>i.name).join(', '):'골라서 적용하기',()=>{leave?.();window.PADesignApplyUI.open()},'ghost');b.id='eduMyDesign';row('내 디자인',b)}
  if(window.PABodyTypeUI){const b=btn('보면서 조정하기',()=>{leave?.();window.PABodyTypeUI.open()},'ghost');b.id='eduBodyType';row('본문 조판',b)}
  const tid=state.template?.design||state.template?.id,base=(T&&T.TEMPLATES[tid]?.bookStyle?.size)||10.5,cur=M.bookStyleOf(state)?.size||base;

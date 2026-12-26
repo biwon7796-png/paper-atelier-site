@@ -65,6 +65,7 @@ const FEATURES=Object.freeze([
  F('pro-templates','전문 조판 템플릿','aux','없음','전문 편집 내 구조 템플릿','basic',null),
  F('my-templates','개인 템플릿 (저장·복제·수정·삭제·즐겨찾기·백업)','aux','없음 (「내 양식」은 페이지 단위로 별도 유지)','내 서재 「내 템플릿」 · 디자인 만들기 단계','basic',null),
  F('design-library','디자인 가져오기 · 나의 디자인 라이브러리','aux','없음','내 서재 「나의 디자인 라이브러리」','basic',null),
+ F('publishing-signature','출판 시그니처 (저장·조합·적용·버전·내보내기)','aux','없음','내 서재 「출판 시그니처」 · 원고로 책 만들기 · 「문서 설정」의 「출판 시그니처」','basic',null),
  F('body-type','본문 조판','aux','없음','전문 편집 「문서 설정」의 「본문 조판」','basic',null),
  F('design-apply','내 디자인 적용','aux','없음','전문 편집 「문서 설정」의 「내 디자인」','basic',null),
  F('book-cover','책 표지 제작','future','없음','노출하지 않음 (NB-BOOK-PRODUCTION-01)','hidden',null),

@@ -29,5 +29,5 @@ async function open(){const doc=U.state;if(!doc)return;let lib;try{lib=(await L.
    catch(err){if(me===turn)note.textContent='적용할 수 없습니다. '+err.message}}}
  const back=doc.designUse?button('적용 전으로 되돌리기',()=>{if(U.state!==doc)return x();U.edit(d=>A.reset(d));x();say('디자인을 적용하기 전으로 되돌렸습니다. 원고는 그대로입니다.')}):null;if(back)back.id='dauReset';
  x=U.dialog('내 디자인 적용',body,[...(can.length&&!doc.signature?[go]:[]),...(back?[back]:[]),button('닫기',()=>x())])}
-window.PADesignApplyUI={open};
+window.PADesignApplyUI={open,sheet};
 })();

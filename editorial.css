@@ -297,6 +297,7 @@ body.edu-open #paInstallHint{display:none!important}
 .ed-op-low .ed-chapter{padding-top:62mm;padding-bottom:12mm}
 .ed-op-low .ed-chapter .ed-chtitle{font-size:calc(17pt*var(--bs-hs,1)*var(--ed-k));line-height:calc(26pt*var(--bs-hs,1)*var(--ed-k));font-weight:500}
 .ed-op-low .ed-chapter .ed-chrule{width:8mm;border-top-width:.3mm}
+.ed-ty-title-mid .ed-chapter .ed-chrule{margin-left:auto;margin-right:auto} /* the line follows a centred chapter title */
 .ed-op-field .ed-chapter{background:var(--ed-field,#EDEAE3);color:var(--ed-fieldInk,var(--ed-title));padding:20mm 7mm 9mm;margin-top:6mm;margin-bottom:7mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ed-op-field .ed-chapter .ed-chtitle,.ed-op-field .ed-chapter .ed-chsum{color:var(--ed-fieldInk,var(--ed-title))}
 .ed-op-field .ed-chapter .ed-chno{color:var(--ed-fieldInk,var(--ed-accent));opacity:.85}

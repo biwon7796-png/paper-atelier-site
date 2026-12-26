@@ -81,7 +81,7 @@ async function paint(s,i,opts,preview=false){
    const t=NBTextSpacing.layout(q,p);if(write(ctx,q.text||'페이지 이동',lx,ly,lw,lh,t.font,{color:accent,bold:q.bold,align:q.align,family:q.family||mood?.bodyFont,lineHeight:t.lineHeight,tracking:t.tracking}))warn('LINK_OVERFLOW','링크 문구 넘침','error');
    let a=spec.bleed+spec.mark,ri=[(a+x)*mm,(a+g.h-y-h)*mm,(a+x+w)*mm,(a+g.h-y)*mm];const pageIndex=s.pages.findIndex(pp=>pp.id===q.targetPage);links.push({rect:ri,page:pageIndex>=0?pageIndex:undefined,url:q.url});
   }else if(q.type!=='image'&&q.text){
-   const t=NBTextSpacing.layout(q,p);if(write(ctx,q.text,lx,contentTop,lw,Math.max(.1,y+h-pad-contentTop),t.font,{bold:q.bold,color:color(q.color,mood?.ink||'#273648'),align:q.align||'left',family:q.family||mood?.bodyFont,lineHeight:t.lineHeight,tracking:t.tracking,fit:t.fit}))warn('TEXT_OVERFLOW',(q.label||labels[q.type]||'영역')+' 내용 넘침','error')
+   const t=NBTextSpacing.layout(q,p);if(write(ctx,q.text,lx,contentTop,lw,Math.max(.1,y+h-pad-contentTop),t.font,{bold:q.bold,color:color(q.color,mood?.ink||'#273648'),align:q.align||'left',family:q.family||mood?.bodyFont,lineHeight:t.lineHeight,tracking:t.tracking,fit:t.fit||q.lineCenter===true}))warn('TEXT_OVERFLOW',(q.label||labels[q.type]||'영역')+' 내용 넘침','error')
   }
   ctx.restore()
  

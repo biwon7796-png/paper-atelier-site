@@ -104,6 +104,8 @@ async function build({storage,live,books,designs,library=null,raw=null,assets,ap
  let kept=0;if(library){let all=null;try{all=await library.dump()}catch{warnings.push('디자인 라이브러리를 열지 못해 넣지 못했습니다.')}
   if(all&&all.designs.length){const k=await DL().pack(all);if(k.lost.length)warnings.push('손상된 라이브러리 디자인은 넣지 못했습니다: '+k.lost.join(', '));
    if(k.count){kept=k.count;files.push({path:LIBRARY+'library.json',blob:new Blob([k.json])},...k.files.map(f=>({path:LIBRARY+'files/'+f.sha256,blob:f.blob})))}}}
+ /* the format stays as it is (an earlier app would drop unknown data silently), so the person is told */
+ if(library&&library.pref){let n=0;try{n=(await library.pref('signatures'))?.items?.length||0}catch{}if(n)warnings.push('나의 출판 시그니처 '+n+'개는 이 백업에 들어 있지 않습니다. 「내 서재」의 「출판 시그니처」에서 「모두 내보내기」로 따로 저장하세요. 책에 적용한 설정은 책과 함께 들어 있습니다.')}
  if(raw){warnings.push('저장된 바인더 또는 내 서재를 읽을 수 없습니다. 원문을 함께 넣었지만 복원하면 지금 화면의 내용만 돌아옵니다.');raw.forEach((v,i)=>{if(v!=null)files.push({path:'raw/'+[CURRENT,STUDIO][i]+'.txt',blob:new Blob([v])})})}
  const have=new Set(images.map(x=>x.sha256)),lost=imageRefs(Object.values(data).join('\n')).filter(x=>!have.has(x));if(lost.length)warnings.push('문서가 쓰는 사진 '+lost.length+'개가 이 브라우저에 없어 백업하지 못했습니다.');
  const blob=await writeArchive(files,{format:FORMAT,version:kept?VERSION:PLAIN,kind:'workspace',app,createdAt:now.toISOString(),counts:{books:summary.books.length,binders:summary.binders,products:summary.products,templates:summary.templates,covers:summary.covers,prefs:summary.prefs,images:images.length,designs:items.length,...(kept?{library:kept}:{})},images,excluded:EXCLUDED,warnings});

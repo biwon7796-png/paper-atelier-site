@@ -26,3 +26,9 @@
 .bt-dlg .edu-dlgbox{max-width:1120px}.bt-cols{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}.bt-see{position:sticky;top:0}.bt-see .dau-compare{max-width:none}.bt-set{max-height:62vh;overflow:auto;padding-right:8px}.bt-set output{font-weight:600}.bt-see .edu-inline{margin-bottom:8px;gap:10px;align-items:center}
 @media(max-width:860px){.bt-cols{grid-template-columns:minmax(0,1fr);gap:12px}.bt-see{z-index:2;background:#fff;padding-bottom:6px;border-bottom:1px solid #d5dbe3}.bt-see .dau-compare{grid-template-columns:1fr}.bt-see .dau-page:first-child{display:none}.bt-see .dau-frame{max-height:38vh;overflow:auto}.bt-set{max-height:none;overflow:visible}}
 .dau-list{margin:4px 0 8px;padding-left:18px;font-size:13.5px;line-height:1.7;overflow-wrap:anywhere}
+/* PA-PHASE-F: publishing signatures */
+.ps-h{margin:22px 0 10px;font-size:15px}.ps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.ps-card{position:relative}
+.ps-open{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;height:100%;min-height:112px;padding:12px 44px 12px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;text-align:left;overflow-wrap:anywhere}.ps-open small,.ps-facts{color:#56647a;font-size:12.5px}
+.ps-card .dlb-star{top:4px;bottom:auto}.ps-swatches{display:flex;gap:3px;height:14px}.ps-swatches i{width:22px;height:14px;border:1px solid rgba(0,0,0,.14)}
+.ps-pick .muted{margin:4px 0 12px}.ps-parts{padding:8px 0}
+@media(max-width:700px){.ps-grid{grid-template-columns:minmax(0,1fr)}.ps-open{min-height:0}}
