@@ -199,7 +199,11 @@ body.edu-open #paInstallHint{display:none!important}
 /* Line breaking. Justified text keeps inter-word justification (no letter-spacing). Pretty wrapping is used only on
    ragged text, because combined with justification it stretches the shortened lines. */
 .ed-para,.ed-emphasis,.ed-quote,.ed-scripture,.ed-li .ed-libody,.ed-note .ed-notebody,.ed-endnote-p,.ed-callout,.ed-ws-sec,.ed-chsum{line-break:strict}
+/* a word wider than the line (a web address) breaks instead of running off the page; nothing else changes */
+:where(.ed-li .ed-libody,.ed-quote,.ed-scripture,.ed-note .ed-notebody,.ed-endnote-p,.ed-callout,.ed-ws-sec,.ed-h1,.ed-h2,.ed-h3,.ed-chtitle){overflow-wrap:break-word}
 .ed-li .ed-libody,.ed-chsum,.ed-caption,.ed-tcap{text-wrap:pretty}
+/* 자간 (typography.tracking): body paragraphs only; Hebrew, Greek and transliteration keep their own spacing */
+.ed-tracked :is(.ed-para,.ed-emphasis){letter-spacing:var(--bt-track)}.ed-tracked :is(.ed-para,.ed-emphasis) :is(.ed-heb,.ed-grc,.ed-tr,.ed-kw){letter-spacing:0}
 /* 글자 단위 줄바꿈 (기본, 확정 2026-12-22): Hangul may break between syllables; Latin, Greek and Hebrew still break
    only between words (word-break:normal keeps non-CJK words whole; combining marks never separate from their base).
    The 어절(word) option keeps keep-all. */
@@ -360,3 +364,97 @@ body.edu-open #paInstallHint{display:none!important}
 .ed-tfl .ed-table{font-size:max(calc(9pt*var(--ed-k)),var(--tf-t));line-height:max(calc(14pt*var(--ed-k)),calc(var(--tf-t)*1.556))}.ed-tfl .ed-note{font-size:max(calc(8.5pt*var(--ed-k)),var(--tf-n));line-height:max(calc(12.5pt*var(--ed-k)),calc(var(--tf-n)*1.471))}.ed-tfl .ed-endnote-p{font-size:max(calc(9pt*var(--ed-k)),var(--tf-n));line-height:max(calc(14pt*var(--ed-k)),calc(var(--tf-n)*1.556))}.ed-tfl .ed-caption,.ed-tfl .ed-tcap{font-size:max(calc(8.5pt*var(--ed-k)),var(--tf-c));line-height:max(calc(12pt*var(--ed-k)),calc(var(--tf-c)*1.412))}.ed-tfl .ed-tcont{font-size:max(calc(8pt*var(--ed-k)),var(--tf-c))}.ed-tfl .ed-ts-editorial-minimal th{font-size:max(.88em,var(--tf-t))}
 /* PA-MOBILE-PDF-OUTPUT-SAFETY-01 — page text never follows the phone's own text enlargement */
 .ed-page,.ed-sheet{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* tables whose foreign words stay whole: the steps fitTable may take, in this order after the column widths */
+.ed-table.ed-tf1 th,.ed-table.ed-tf1 td{padding:1mm 1mm}.ed-table.ed-tf2 td{word-break:normal;line-break:strict}.ed-table.ed-tf3{line-height:1.45}
+/* type-elements:start (tools/build-type-css.cjs) */
+.ed-ty.ed-ty-title-font .ed-chtitle,.ed-ty.ed-ty-title-font .ed-h1.ed-worbs-title,.ed-ty.ed-ty-title-font .ed-h1.ed-entry-title{font-family:var(--ty-title-font)}
+.ed-ty.ed-ty-title-size .ed-chtitle,.ed-ty.ed-ty-title-size .ed-h1.ed-worbs-title,.ed-ty.ed-ty-title-size .ed-h1.ed-entry-title{font-size:var(--ty-title-size)}
+.ed-ty.ed-ty-title-leading .ed-chtitle,.ed-ty.ed-ty-title-leading .ed-h1.ed-worbs-title,.ed-ty.ed-ty-title-leading .ed-h1.ed-entry-title{line-height:var(--ty-title-leading)}
+.ed-ty.ed-ty-title-tracking .ed-chtitle,.ed-ty.ed-ty-title-tracking .ed-h1.ed-worbs-title,.ed-ty.ed-ty-title-tracking .ed-h1.ed-entry-title{letter-spacing:var(--ty-title-tracking)}
+.ed-ty.ed-ty-title-color .ed-chtitle,.ed-ty.ed-ty-title-color .ed-h1.ed-worbs-title,.ed-ty.ed-ty-title-color .ed-h1.ed-entry-title{color:var(--ty-title-color)}
+.ed-ty.ed-ty-title-align .ed-chtitle,.ed-ty.ed-ty-title-align .ed-h1.ed-worbs-title,.ed-ty.ed-ty-title-align .ed-h1.ed-entry-title{text-align:var(--ty-title-align)}
+.ed-ty.ed-ty-h1-font .ed-h1:not(.ed-worbs-title,.ed-entry-title){font-family:var(--ty-h1-font)}
+.ed-ty.ed-ty-h1-size .ed-h1:not(.ed-worbs-title,.ed-entry-title){font-size:var(--ty-h1-size)}
+.ed-ty.ed-ty-h1-leading .ed-h1:not(.ed-worbs-title,.ed-entry-title){line-height:var(--ty-h1-leading)}
+.ed-ty.ed-ty-h1-tracking .ed-h1:not(.ed-worbs-title,.ed-entry-title){letter-spacing:var(--ty-h1-tracking)}
+.ed-ty.ed-ty-h1-color .ed-h1:not(.ed-worbs-title,.ed-entry-title){color:var(--ty-h1-color)}
+.ed-ty.ed-ty-h1-align .ed-h1:not(.ed-worbs-title,.ed-entry-title){text-align:var(--ty-h1-align)}
+.ed-ty.ed-ty-h1-before .ed-h1:not(.ed-worbs-title,.ed-entry-title){padding-top:var(--ty-h1-before)}
+.ed-ty.ed-ty-h1-after .ed-h1:not(.ed-worbs-title,.ed-entry-title){padding-bottom:var(--ty-h1-after)}
+.ed-ty.ed-ty-h1-line-under .ed-h1:not(.ed-worbs-title,.ed-entry-title){border-bottom:.16mm solid currentColor;margin-bottom:3pt!important}
+.ed-ty.ed-ty-h2-font .ed-h2{font-family:var(--ty-h2-font)}
+.ed-ty.ed-ty-h2-size .ed-h2{font-size:var(--ty-h2-size)}
+.ed-ty.ed-ty-h2-leading .ed-h2{line-height:var(--ty-h2-leading)}
+.ed-ty.ed-ty-h2-tracking .ed-h2{letter-spacing:var(--ty-h2-tracking)}
+.ed-ty.ed-ty-h2-color .ed-h2{color:var(--ty-h2-color)}
+.ed-ty.ed-ty-h2-align .ed-h2{text-align:var(--ty-h2-align)}
+.ed-ty.ed-ty-h2-before .ed-h2{padding-top:var(--ty-h2-before)}
+.ed-ty.ed-ty-h2-after .ed-h2{padding-bottom:var(--ty-h2-after)}
+.ed-ty.ed-ty-h2-line-under .ed-h2{border-bottom:.16mm solid currentColor;margin-bottom:3pt!important}
+.ed-ty.ed-ty-h3-font .ed-h3{font-family:var(--ty-h3-font)}
+.ed-ty.ed-ty-h3-size .ed-h3{font-size:var(--ty-h3-size)}
+.ed-ty.ed-ty-h3-leading .ed-h3{line-height:var(--ty-h3-leading)}
+.ed-ty.ed-ty-h3-tracking .ed-h3{letter-spacing:var(--ty-h3-tracking)}
+.ed-ty.ed-ty-h3-color .ed-h3{color:var(--ty-h3-color)}
+.ed-ty.ed-ty-h3-align .ed-h3{text-align:var(--ty-h3-align)}
+.ed-ty.ed-ty-h3-before .ed-h3{padding-top:var(--ty-h3-before)}
+.ed-ty.ed-ty-h3-after .ed-h3{padding-bottom:var(--ty-h3-after)}
+.ed-ty.ed-ty-h3-line-under .ed-h3{border-bottom:.16mm solid currentColor;margin-bottom:3pt!important}
+.ed-ty.ed-ty-para-hang .ed-para:not(.ed-worbs-sources){padding-left:var(--ty-para-hang);text-indent:calc(-1*var(--ty-para-hang))}
+.ed-ty.ed-ty-para-color .ed-para:not(.ed-worbs-sources){color:var(--ty-para-color)}
+.ed-ty.ed-ty-scripture-frame-none .ed-scripture{background:none;border-left:0;padding-top:0;padding-bottom:0}
+.ed-ty.ed-ty-scripture-frame-rule .ed-scripture{background:none;border-left:.3mm solid var(--ed-rule)}
+.ed-ty.ed-ty-scripture-font .ed-scripture{font-family:var(--ty-scripture-font)}
+.ed-ty.ed-ty-scripture-size .ed-scripture{font-size:var(--ty-scripture-size)}
+.ed-ty.ed-ty-scripture-leading .ed-scripture{line-height:var(--ty-scripture-leading)}
+.ed-ty.ed-ty-scripture-tracking .ed-scripture{letter-spacing:var(--ty-scripture-tracking)}
+.ed-ty.ed-ty-scripture-color .ed-scripture{color:var(--ty-scripture-color)}
+.ed-ty.ed-ty-scripture-align .ed-scripture{text-align:var(--ty-scripture-align)}
+.ed-ty.ed-ty-scripture-inset .ed-scripture{padding-left:var(--ty-scripture-inset)}
+.ed-ty.ed-ty-quote-frame-none .ed-quote:not(.ed-pre){background:none;border-left:0;padding-top:0;padding-bottom:0}
+.ed-ty.ed-ty-quote-frame-rule .ed-quote:not(.ed-pre){background:none;border-left:.3mm solid var(--ed-rule)}
+.ed-ty.ed-ty-quote-font .ed-quote:not(.ed-pre){font-family:var(--ty-quote-font)}
+.ed-ty.ed-ty-quote-size .ed-quote:not(.ed-pre){font-size:var(--ty-quote-size)}
+.ed-ty.ed-ty-quote-leading .ed-quote:not(.ed-pre){line-height:var(--ty-quote-leading)}
+.ed-ty.ed-ty-quote-tracking .ed-quote:not(.ed-pre){letter-spacing:var(--ty-quote-tracking)}
+.ed-ty.ed-ty-quote-color .ed-quote:not(.ed-pre){color:var(--ty-quote-color)}
+.ed-ty.ed-ty-quote-align .ed-quote:not(.ed-pre){text-align:var(--ty-quote-align)}
+.ed-ty.ed-ty-quote-inset .ed-quote:not(.ed-pre){padding-left:var(--ty-quote-inset)}
+.ed-ty.ed-ty-quote-before .ed-quote:not(.ed-pre){padding-top:var(--ty-quote-before)}
+.ed-ty.ed-ty-quote-after .ed-quote:not(.ed-pre){padding-bottom:var(--ty-quote-after)}
+.ed-ty.ed-ty-list-font .ed-li:not(.ed-worbs-sources){font-family:var(--ty-list-font)}
+.ed-ty.ed-ty-list-size .ed-li:not(.ed-worbs-sources){font-size:var(--ty-list-size)}
+.ed-ty.ed-ty-list-leading .ed-li:not(.ed-worbs-sources){line-height:var(--ty-list-leading)}
+.ed-ty.ed-ty-list-color .ed-li:not(.ed-worbs-sources){color:var(--ty-list-color)}
+.ed-ty.ed-ty-list-align .ed-li:not(.ed-worbs-sources){text-align:var(--ty-list-align)}
+.ed-ty.ed-ty-list-inset .ed-li:not(.ed-worbs-sources){padding-left:var(--ty-list-inset)}
+.ed-ty.ed-ty-list-after .ed-li:not(.ed-worbs-sources){padding-bottom:var(--ty-list-after)}
+.ed-ty.ed-ty-note-font .ed-note,.ed-ty.ed-ty-note-font .ed-endnote,.ed-ty.ed-ty-note-font .ed-endnote-p{font-family:var(--ty-note-font)}
+.ed-ty.ed-ty-note-size .ed-note,.ed-ty.ed-ty-note-size .ed-endnote,.ed-ty.ed-ty-note-size .ed-endnote-p{font-size:var(--ty-note-size)}
+.ed-ty.ed-ty-note-leading .ed-note,.ed-ty.ed-ty-note-leading .ed-endnote,.ed-ty.ed-ty-note-leading .ed-endnote-p{line-height:var(--ty-note-leading)}
+.ed-ty.ed-ty-note-color .ed-note,.ed-ty.ed-ty-note-color .ed-endnote,.ed-ty.ed-ty-note-color .ed-endnote-p{color:var(--ty-note-color)}
+.ed-ty.ed-ty-note-align .ed-note,.ed-ty.ed-ty-note-align .ed-endnote,.ed-ty.ed-ty-note-align .ed-endnote-p{text-align:var(--ty-note-align)}
+.ed-ty.ed-ty-note-after .ed-note,.ed-ty.ed-ty-note-after .ed-endnote,.ed-ty.ed-ty-note-after .ed-endnote-p{padding-bottom:var(--ty-note-after)}
+.ed-ty.ed-ty-bib-font .ed-bib,.ed-ty.ed-ty-bib-font .ed-li.ed-worbs-sources,.ed-ty.ed-ty-bib-font .ed-para.ed-worbs-sources{font-family:var(--ty-bib-font)}
+.ed-ty.ed-ty-bib-size .ed-bib,.ed-ty.ed-ty-bib-size .ed-li.ed-worbs-sources,.ed-ty.ed-ty-bib-size .ed-para.ed-worbs-sources{font-size:var(--ty-bib-size)}
+.ed-ty.ed-ty-bib-leading .ed-bib,.ed-ty.ed-ty-bib-leading .ed-li.ed-worbs-sources,.ed-ty.ed-ty-bib-leading .ed-para.ed-worbs-sources{line-height:var(--ty-bib-leading)}
+.ed-ty.ed-ty-bib-color .ed-bib,.ed-ty.ed-ty-bib-color .ed-li.ed-worbs-sources,.ed-ty.ed-ty-bib-color .ed-para.ed-worbs-sources{color:var(--ty-bib-color)}
+.ed-ty.ed-ty-bib-align .ed-bib,.ed-ty.ed-ty-bib-align .ed-li.ed-worbs-sources,.ed-ty.ed-ty-bib-align .ed-para.ed-worbs-sources{text-align:var(--ty-bib-align)}
+.ed-ty.ed-ty-bib-after .ed-bib,.ed-ty.ed-ty-bib-after .ed-li.ed-worbs-sources,.ed-ty.ed-ty-bib-after .ed-para.ed-worbs-sources{padding-bottom:var(--ty-bib-after)}
+.ed-ty.ed-ty-table-font .ed-table{font-family:var(--ty-table-font)}
+.ed-ty.ed-ty-table-font .ed-table th{font-family:inherit}
+.ed-ty.ed-ty-table-size .ed-table{font-size:var(--ty-table-size)}
+.ed-ty.ed-ty-table-leading .ed-table{line-height:var(--ty-table-leading)}
+.ed-ty.ed-ty-table-color .ed-table{color:var(--ty-table-color)}
+.ed-ty.ed-ty-table-color .ed-table td{color:inherit}
+.ed-ty.ed-ty-caption-font .ed-caption,.ed-ty.ed-ty-caption-font .ed-tcap{font-family:var(--ty-caption-font)}
+.ed-ty.ed-ty-caption-size .ed-caption,.ed-ty.ed-ty-caption-size .ed-tcap{font-size:var(--ty-caption-size)}
+.ed-ty.ed-ty-caption-leading .ed-caption,.ed-ty.ed-ty-caption-leading .ed-tcap{line-height:var(--ty-caption-leading)}
+.ed-ty.ed-ty-caption-tracking .ed-caption,.ed-ty.ed-ty-caption-tracking .ed-tcap{letter-spacing:var(--ty-caption-tracking)}
+.ed-ty.ed-ty-caption-color .ed-caption,.ed-ty.ed-ty-caption-color .ed-tcap{color:var(--ty-caption-color)}
+.ed-ty.ed-ty-caption-align .ed-caption,.ed-ty.ed-ty-caption-align .ed-tcap{text-align:var(--ty-caption-align)}
+.ed-ty.ed-ty-heb-ratio .ed-heb{font-size:var(--ty-heb-ratio)}
+.ed-ty.ed-ty-heb-color .ed-heb{color:var(--ty-heb-color)}
+.ed-ty.ed-ty-grc-ratio .ed-grc{font-size:var(--ty-grc-ratio)}
+.ed-ty.ed-ty-grc-color .ed-grc{color:var(--ty-grc-color)}
+/* type-elements:end */

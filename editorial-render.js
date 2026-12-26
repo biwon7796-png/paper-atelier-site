@@ -18,7 +18,7 @@ const FIXED_LABELS='차례 미주 참고문헌 약어표 성구 색인 원어 �
 function docText(doc){const parts=[FIXED_LABELS,doc.title||'',doc.subtitle||'',doc.researcher||'',doc.range||''];const walk=v=>{if(typeof v==='string')parts.push(v);else if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')for(const [k,x] of Object.entries(v))if(k!=='src'&&k!=='originalSource')walk(x)};
  walk(doc.blocks||[]);walk(doc.footnotes||{});walk(doc.bibliography||[]);walk(doc.abbreviations||[]);return [...new Set([...parts.join('')])].join('')}
 async function fontsReadyFor(doc,D=root.document){await fontsReady(D);const text=docText(doc);if(!D.fonts||!text)return;
- const bs=M.bookStyleOf?M.bookStyleOf(doc):null;const fams=[...new Set(['"Noto Serif KR"','"Noto Sans KR"','"EB Garamond"','"Noto Serif Hebrew"',...(bs?[M.BOOK_FONTS[bs.bodyFont].fam,M.BOOK_FONTS[bs.headFont].fam]:[])])],faces=['400','italic 400','500','600','700','italic 700'];
+ const bs=M.bookStyleOf?M.bookStyleOf(doc):null;const fams=[...new Set(['"Noto Serif KR"','"Noto Sans KR"','"EB Garamond"','"Noto Serif Hebrew"',...(bs?[M.BOOK_FONTS[bs.bodyFont].fam,M.BOOK_FONTS[bs.headFont].fam]:[]),...(root.PATypeElements?root.PATypeElements.fonts(doc).map(f=>M.BOOK_FONTS[f].fam):[])])],faces=['400','italic 400','500','600','700','italic 700'];
  try{await Promise.all(fams.flatMap(f=>faces.map(w=>D.fonts.load(w+' 16px '+f,text))));await D.fonts.ready}catch(e){}}
 const el=(tag,cls,text)=>{const e=root.document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 /* ---------- inline tokens → DOM ---------- */
@@ -71,13 +71,34 @@ function breakPoints(tokens,hangul){const s=tokens.map(t=>t.t==='fn'?'':t.s).joi
  /* very long unbroken runs (no spaces): allow character positions so nothing is ever clipped */
  if(bp.length<2||s.length/(bp.length+1)>40){for(let i=1;i<s.length;i++)if(!bp.includes(i))bp.push(i);bp.sort((x,y)=>x-y)}
  return bp}
+/* PA-PHASE-E (typography.lineBreak 'balanced'): words stay whole as in 어절 mode, but where that leaves a justified line
+   loose, the word that did not fit may break between two Hangul syllables. Offsets count the characters of the block text;
+   <wbr> adds no character. Latin, Greek and Hebrew words get no break. */
+const LOOSE=.5,HAN=/[\uAC00-\uD7A3]/;
+function flowText(body){const out=[],w=root.document.createTreeWalker(body,4);let t,n=0;while(t=w.nextNode())if(!t.parentElement.closest('sup,.ed-label')){out.push({t,s:n});n+=t.data.length}out.len=n;return out}
+/* Hebrew words joined by a maqaf stay on one line (balanced books only) */
+function keepMaqaf(body){for(const h of body.querySelectorAll('.ed-heb')){const t=h.firstChild;if(h.childNodes.length!==1||t.nodeType!==3||!t.data.includes('\u05BE'))continue;h.replaceChildren(...t.data.split(/(\s+)/).filter(Boolean).map(x=>{if(!x.includes('\u05BE')||x.length>32)return root.document.createTextNode(x);const s=root.document.createElement('span');s.className='ed-nobr';s.textContent=x;return s}))}}
+/* Hebrew, Greek and Latin words in table cells stay whole (balanced books only) */
+const CELLWORD=/([\u0591-\u05F4]+|[\u0370-\u03FF\u1F00-\u1FFF\u0300-\u036F]{2,}|[A-Za-z\u00C0-\u024F\u02B0-\u036F\u1E00-\u1EFF]{2,24}(?![A-Za-z\u00C0-\u024F\u02B0-\u036F\u1E00-\u1EFF]))/;
+function keepCells(t){const D=root.document;for(const c of t.querySelectorAll('td,th')){const w=D.createTreeWalker(c,4),N=[];let n;while(n=w.nextNode())if(!n.parentNode.closest('.ed-nobr,.ed-kw,a,code,sup'))N.push(n);
+ for(const n of N){const p=n.data.split(CELLWORD);if(p.length<2)continue;n.replaceWith(...p.map((x,i)=>{if(!x)return '';if(!(i%2))return x;const s=D.createElement('span');s.className='ed-nobr ed-cellword';s.textContent=x;return s}))}}}
+function putBreaks(nodes,offs){for(const o of offs){const i=nodes.findIndex(x=>o>x.s&&o<=x.s+x.t.data.length);if(i<0)continue;const x=nodes[i],k=o-x.s,b=root.document.createElement('wbr');if(k<x.t.data.length){const r=x.t.splitText(k);nodes.splice(i+1,0,{t:r,s:o})}x.t.after(b)}}
+function looseBreaks(w,body,len,lh){const cs=root.getComputedStyle(w);if(cs.textAlign!=='justify')return [];const nodes=flowText(body);if(nodes.len!==len)return [];const text=nodes.map(x=>x.t.data).join(''),max=LOOSE*parseFloat(cs.fontSize),found=[],range=root.document.createRange();
+ const rects=(s,e)=>{const a=nodes.find(x=>s>=x.s&&s<x.s+x.t.data.length),b=nodes.find(x=>e>x.s&&e<=x.s+x.t.data.length);if(!a||!b)return [];range.setStart(a.t,s-a.s);range.setEnd(b.t,e-b.s);const out=[];for(const r of range.getClientRects()){if(!r.width)continue;const y=(r.top+r.bottom)/2,l=out[out.length-1];if(l&&Math.abs(l.y-y)<lh*.6){l.l=Math.min(l.l,r.left);l.r=Math.max(l.r,r.right)}else out.push({y,l:r.left,r:r.right})}return out};
+ let line=[];for(const m of text.matchAll(/\S+/g)){const s=m.index,e=s+m[0].length;let R=rects(s,e);if(!R.length)continue;
+  if(line.length&&R[0].y-line[0].y>lh*.6){const g=[];for(let i=1;i<line.length;i++)if(line[i].l>line[i-1].r)g.push(line[i].l-line[i-1].r);g.sort((a,b)=>a-b);
+   if(g.length&&g[g.length>>1]>max){const side=m[0].length>=4?2:1,at=[];for(let o=s+1;o<=e-side;o++)if(HAN.test(text[o-1])&&HAN.test(text[o]))at.push(o);if(at.length){putBreaks(nodes,at);found.push(...at);R=rects(s,e)}}
+   line=[]}
+  if(R.length>1)line=[];line.push(R[R.length-1])}
+ return found}
 const refsOfTokens=tokens=>tokens.filter(t=>t.t==='fn').map(t=>t.id);
 /* ---------- main renderer ---------- */
 function createRenderer(doc,opts={}){
  const D=root.document,page=doc.page,k=(M.bookStyleOf&&M.bookStyleOf(doc))?1:SCALE[page.preset]||Math.max(.85,Math.min(1.12,page.width/182));/* 전역 스타일이 있으면 pt 값을 그대로 쓴다 */
  const notesCfg=doc.numbering?.notes||'footnote',num=M.numberNotes(doc),warnings=[];
  const cw=page.width-page.margins.inner-page.margins.outer,ch=page.height-page.margins.top-page.margins.bottom;
- const BSV=M.bookStyleVars?M.bookStyleVars(doc,!/ed-out-/.test(opts.outClass||'')):null,OPN=(M.bookStyleOf&&M.bookStyleOf(doc)||{}).opener,TFL=!!(doc.layout&&doc.layout.headFlow&&!doc.signature&&!BSV&&k<1),applyBS=e=>{/* new manuscripts on small trims: tables, notes and captions keep their minimum size */if(TFL){const t=M.typeRules(doc);e.classList.add('ed-tfl');e.style.setProperty('--tf-t',t.table+'pt');e.style.setProperty('--tf-n',t.note+'pt');e.style.setProperty('--tf-c',t.caption+'pt')}if(BSV){e.classList.add('ed-bs');if(OPN&&OPN!=='classic')e.classList.add('ed-op-'+OPN);for(const [a,v] of Object.entries(BSV))e.style.setProperty(a,v)}};
+ const BAL=doc.typography?.lineBreak==='balanced',WORDS=BAL||doc.typography?.lineBreak==='word',TRK=M.trackingOf?M.trackingOf(doc):0;
+ const BSV=M.bookStyleVars?M.bookStyleVars(doc,!/ed-out-/.test(opts.outClass||'')):null,OPN=(M.bookStyleOf&&M.bookStyleOf(doc)||{}).opener,DCV=/ed-out-/.test(opts.outClass||'')||!M.styleColors?{}:M.styleColors(doc.designColors),TFL=!!(doc.layout&&doc.layout.headFlow&&!doc.signature&&!BSV&&k<1),applyBS=e=>{/* new manuscripts on small trims: tables, notes and captions keep their minimum size */if(TFL){const t=M.typeRules(doc);e.classList.add('ed-tfl');e.style.setProperty('--tf-t',t.table+'pt');e.style.setProperty('--tf-n',t.note+'pt');e.style.setProperty('--tf-c',t.caption+'pt')}for(const [a,v] of Object.entries(DCV))e.style.setProperty('--ed-'+a,v);/* colours of an applied library design; type sizes stay */if(TRK){e.classList.add('ed-tracked');e.style.setProperty('--bt-track',TRK+'em')}root.PATypeElements?.paint(doc,e,!/ed-out-/.test(opts.outClass||''));if(BSV){e.classList.add('ed-bs');if(OPN&&OPN!=='classic')e.classList.add('ed-op-'+OPN);for(const [a,v] of Object.entries(BSV))e.style.setProperty(a,v)}};
  const meas=el('div','ed-measure ed-flow '+(opts.outClass||''));meas.style.setProperty('--ed-k',k);applyBS(meas);meas.style.width=cw+'mm';(opts.host||D.body).appendChild(meas);
  const probe=el('div');probe.style.cssText='width:100mm;height:0;position:absolute';meas.appendChild(probe);
  const PXMM=probe.getBoundingClientRect().width/100||96/25.4;probe.remove();
@@ -91,7 +112,7 @@ function createRenderer(doc,opts={}){
     unbreakable inline box, so inter-character justification spreads Korean text only and never letter-spaces or
     splits a foreign word. Very long tokens (URLs) are left breakable. Paragraphs that are mostly Latin keep
     word-space justification (ed-latin-heavy). Text content is unchanged. */
- const KEEPW=!!doc.typography?.keepLatinWords;
+ const KEEPW=!!doc.typography?.keepLatinWords,LEFTP=M.bookStyleOf?.(doc)?.align==='left';/* left-aligned: the last line before a page break is not stretched */
  function keepWords(body,w){const tw=D.createTreeWalker(body,4);const nodes=[];let t;while(t=tw.nextNode())if(!(t.parentNode.closest&&t.parentNode.closest('.ed-kw,a,code')))nodes.push(t);
   let lat=0,all=0;const RE=/([A-Za-z0-9\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF][A-Za-z0-9\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\u0300-\u036F'’.,:;!?)\]-]*)|([\u0590-\u05FF][\u0590-\u05FF\u0300-\u036F'’״׳ ]*[\u0590-\u05FF])/g;
   for(const n of nodes){const s=n.data;all+=s.replace(/\s/g,'').length;let m,last=0,frag=null;RE.lastIndex=0;
@@ -100,32 +121,34 @@ function createRenderer(doc,opts={}){
    if(frag){if(last<s.length)frag.appendChild(D.createTextNode(s.slice(last)));n.parentNode.replaceChild(frag,n)}}
   if(all>0&&lat/all>0.35)w.classList.add('ed-latin-heavy')}
  function textUnit(b,{cls,tokens,label,trailer,tag='p',dir,keepTogetherFrac=0,first=true,anchor=true,id,extra}){if(COLB&&!/\bed-incol\b/.test(cls))cls+=' ed-incol';if(SMALLB&&!/\bed-small\b/.test(cls))cls+=' ed-small';if(LCB)cls+=' '+LCB;const chId=curChapter;
-  const build=(tok,{isFirst,isLast,cont})=>{const w=el(tag==='p'?'p':'div',cls+(cont?' ed-cont':'')+(isLast?'':' ed-split-head'));if(dir){w.dir=dir}
+  let brk=[];/* breaks found once for the whole block; base = where a piece starts in it */
+  const build=(tok,{isFirst,isLast,cont,base=0})=>{const w=el(tag==='p'?'p':'div',cls+(cont?' ed-cont':'')+(isLast?'':' ed-split-head'));if(dir){w.dir=dir}
    if(isFirst&&label){w.appendChild(typeof label==='function'?label():el('span','ed-label',label))}
-   const body=extra?.bodyClass?el('span',extra.bodyClass):w;renderTokens(tok,ctxBase(),body);if(KEEPW)keepWords(body,w);if(isLast&&!dir&&tlen(tok)>30)keepLastTogether(body);if(body!==w)w.appendChild(body);
-   if(isLast&&trailer)w.appendChild(trailer());if(!isLast)w.style.textAlignLast='justify';return w};
-  const mk=(tok,isFirst,cont)=>{const node=build(tok,{isFirst,isLast:true,cont}),h=hOf(node);
+   const body=extra?.bodyClass?el('span',extra.bodyClass):w;renderTokens(tok,ctxBase(),body);if(KEEPW)keepWords(body,w);if(BAL)keepMaqaf(body);if(brk.length){const n=tlen(tok);putBreaks(flowText(body),brk.map(o=>o-base).filter(o=>o>0&&o<n))}if(isLast&&!dir&&tlen(tok)>30)keepLastTogether(body,BAL?4:6);if(body!==w)w.appendChild(body);
+   if(isLast&&trailer)w.appendChild(trailer());if(!isLast&&!(LEFTP&&/\bed-(para|emphasis)\b/.test(cls)))w.style.textAlignLast='justify';return w};
+  const mk=(tok,isFirst,cont,base=0)=>{const node=build(tok,{isFirst,isLast:true,cont,base}),h=hOf(node);
    const u={id:id||b.id,blockId:b.id,kind:b.type,h,refs:refsOfTokens(tok),chapterId:chId,tokens:tok,first:isFirst,
-    render:()=>{const n=build(tok,{isFirst,isLast:u.isLast!==false,cont});if(isFirst&&anchor)n.id='blk-'+b.id;return n}};
+    render:()=>{const n=build(tok,{isFirst,isLast:u.isLast!==false,cont,base});if(isFirst&&anchor)n.id='blk-'+b.id;return n}};
    if(keepTogetherFrac&&h<=ch*keepTogetherFrac)u.keepTogether=true;
-   u.split=(maxH,o={})=>{const bp=breakPoints(tok,KEEPW&&doc.typography?.lineBreak!=='word');if(!bp.length)return null;const lh=lineH(cls,dir);
+   u.split=(maxH,o={})=>{const bp=breakPoints(tok,KEEPW&&!WORDS);if(brk.length){const n=tlen(tok);for(const o of brk)if(o>base&&o<base+n&&!bp.includes(o-base))bp.push(o-base);bp.sort((x,y)=>x-y)}if(!bp.length)return null;const lh=lineH(cls,dir);
     /* box padding, borders and labels are not text lines: subtract them before counting lines (boxes such as code
        blocks and callouts were over-counted, so a 1-line piece could pass the 2-line rule) */
     const chrome=isTail=>{const key=cls+'|'+(dir||'')+'|'+(isTail?'t':(isFirst?'f':'h'))+(cont?'c':'');if(chromeCache[key]==null){const one=[{t:'text',s:'가',b:false,i:false}];chromeCache[key]=Math.max(0,hOf(build(one,isTail?{isFirst:false,isLast:true,cont:true}:{isFirst,isLast:false,cont}))-lh)}return chromeCache[key]};
-    const fits=i=>{const [a]=cutTokens(tok,bp[i]);return hOf(build(a,{isFirst,isLast:false,cont}))<=maxH+.01};
+    const fits=i=>{const [a]=cutTokens(tok,bp[i]);return hOf(build(a,{isFirst,isLast:false,cont,base}))<=maxH+.01};
     let lo=0,hi=bp.length-1,best=-1;while(lo<=hi){const m=(lo+hi)>>1;if(fits(m)){best=m;lo=m+1}else hi=m-1}
     if(best<0)return null;
     /* widows/orphans: at least 2 lines on each side unless forced */
     const minLines=o.force?1:2;
-    for(let guard=0;best>=0&&guard<6;guard++){const [a,c]=cutTokens(tok,bp[best]);const ha=hOf(build(a,{isFirst,isLast:false,cont})),hc=hOf(build(c,{isFirst:false,isLast:true,cont:true}));
+    for(let guard=0;best>=0&&guard<6;guard++){const [a,c]=cutTokens(tok,bp[best]),next=base+tlen(tok)-tlen(c);const ha=hOf(build(a,{isFirst,isLast:false,cont,base})),hc=hOf(build(c,{isFirst:false,isLast:true,cont:true,base:next}));
      const la=Math.max(1,Math.round((ha-chrome(false))/lh)),lc=Math.max(1,Math.round((hc-chrome(true))/lh));
      if(la<minLines)return null;
-     if(lc>=minLines||o.force){const head=mk(a,isFirst,cont);head.isLast=false;head.h=ha;const tail=mk(c,false,true);return {head,tail}}
+     if(lc>=minLines||o.force){const head=mk(a,isFirst,cont,base);head.isLast=false;head.h=ha;const tail=mk(c,false,true,next);return {head,tail}}
      /* move one line to the next page: find the break that leaves one line less */
-     const target=ha-lh;let j=best-1;while(j>=0&&hOf(build(cutTokens(tok,bp[j])[0],{isFirst,isLast:false,cont}))>target+.01)j--;best=j}
+     const target=ha-lh;let j=best-1;while(j>=0&&hOf(build(cutTokens(tok,bp[j])[0],{isFirst,isLast:false,cont,base}))>target+.01)j--;best=j}
     return null};
    /* a block that cannot be split under the 2+2 line rule (fewer than 4 lines, or kept together) must move whole */
    u.minH=()=>{const lh=lineH(cls,dir);return (u.keepTogether||Math.round(h/lh)<4)?h:Math.min(h,lh*2+0.5)};return u};
+  if(BAL&&!dir&&tlen(tokens)>20){const n=build(tokens,{isFirst:first,isLast:true}),q=n.classList.contains('ed-incol')?measCol:meas;q.appendChild(n);brk=looseBreaks(n,extra?.bodyClass?n.querySelector('.'+extra.bodyClass.split(' ')[0]):n,tlen(tokens),lineH(cls,dir)*PXMM);n.remove()}
   return mk(tokens,first,false)}
  const lhCache={},chromeCache={};
  function lineH(cls,dir){const key=cls+'|'+(dir||'');if(lhCache[key])return lhCache[key];const a=el('p',cls);if(dir)a.dir=dir;a.style.paddingTop='0';a.style.paddingBottom='0';a.style.marginBottom='0';a.style.borderWidth='0';a.textContent='가';const one=hOf(a);a.textContent='가\n가';a.style.whiteSpace='pre';const two=hOf(a);return lhCache[key]=Math.max(1,two-one)}
@@ -157,20 +180,37 @@ function createRenderer(doc,opts={}){
     repeated, "(앞 표에서 이어짐)"), never leaving fewer than minEachSide rows on either side. Without it: old rule. */
  const TS=doc.layout?.tableSplit?{minRows:Math.max(2,doc.layout.tableSplit.minRows||6),minEachSide:Math.max(2,doc.layout.tableSplit.minEachSide||3)}:null;
  const TST=b=>{const s=M.tableStyleOf?M.tableStyleOf(doc,b):{id:'default'};if(s.unknown&&!warnings.some(w=>w.code==='TABLE_STYLE_UNKNOWN'&&w.style===s.unknown))warnings.push({code:'TABLE_STYLE_UNKNOWN',id:b.id,style:s.unknown});return s.id==='default'?'':s.id};
+ /* A table whose foreign words stay whole. When that makes it taller, room is found in this order: column widths, cell
+    padding, Hangul line breaks, line height. Type size is never reduced and the words are never given up here: what cannot
+    be solved is reported, and the user decides (typography.tableWords 'split') */
+ function fitTable(b,make){/* laid out several times: the finding is repeated each time */const done=r=>{if(r.w)warnings.push(r.w);return r.f};if(FITS.has(b.id))return done(FITS.get(b.id));const range=root.document.createRange(),box=x=>x.getBoundingClientRect();
+  const probe=f=>{const w=make(f);meas.appendChild(w);const t=w.querySelector('table'),rows=[...t.rows],n=rows[0].cells.length,need=Array(n).fill(0),plain=rows.every(r=>r.cells.length===n);
+   for(const r of rows)[...r.cells].forEach((c,i)=>{const cs=root.getComputedStyle(c),pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);let m=0;for(const x of c.querySelectorAll('.ed-cellword'))m=Math.max(m,box(x).width);if(c.style.whiteSpace==='nowrap'){range.selectNodeContents(c);m=Math.max(m,box(range).width)}need[i]=Math.max(need[i]||0,m+pad+.5)});
+   const W=w.clientWidth;let cols=null,h=box(w).height;const wide=need.reduce((a,x)=>a+x,0)>W+.5;
+   if(f&&!wide&&plain&&n>1&&n<=9&&rows.length<=60&&!t.querySelector('colgroup')){const min=need.map(x=>Math.max(x,W*.055)),low=min.reduce((a,x)=>a+x,0);if(low<=W){let cur=[...rows[0].cells].map((c,i)=>Math.max(min[i],box(c).width)),over=cur.reduce((a,x)=>a+x,0)-W;/* back to the full width, taken from the columns with room */
+     for(let k=0;k<9&&over>.1;k++){const free=cur.map((x,i)=>x-min[i]),F=free.reduce((a,x)=>a+x,0);if(F<=0)break;const take=Math.min(over,F);cur=cur.map((x,i)=>x-free[i]/F*take);over-=take}
+     const cg=el('colgroup'),cs=cur.map(()=>el('col'));cg.append(...cs);t.prepend(cg);t.style.tableLayout='fixed';const set=v=>{const T=v.reduce((a,x)=>a+x,0);v.forEach((x,i)=>cs[i].style.width=x/T*100+'%');return box(w).height};
+     let best=set(cur),tries=0;for(const d of [W*.05,W*.02]){let moved=true;while(moved&&tries<140){moved=false;for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j||cur[i]-d<min[i]||tries>=140)continue;const v=[...cur];v[i]-=d;v[j]+=d;tries++;const y=set(v);if(y<best-.5){best=y;cur=v;moved=true}}}}
+     const T=cur.reduce((a,x)=>a+x,0);h=best;cols=cur.map(x=>+(x/T*100).toFixed(3))}}
+   const spill=wide||w.scrollWidth>w.clientWidth+1;w.remove();return {h,spill,f:f&&{...f,cols}}};
+  const H=probe(null).h;let best=null;for(let step=0;step<=3;step++){const r=probe({step});if(!best||best.spill&&!r.spill||best.spill===r.spill&&r.h<best.h-.5)best=r;if(!r.spill&&r.h<=H*1.05)break}
+  const r={f:best.f,w:best.spill?{code:'TABLE_WORDS_WIDE',id:b.id}:best.h>H*1.35?{code:'TABLE_WORDS_TALL',id:b.id,percent:Math.round((best.h/H-1)*100)}:null};FITS.set(b.id,r);return done(r)}
+ const FITS=new Map();
  function tableUnits(b){const chId=curChapter,ts=TST(b),MARK=/^[●○◎◐✓✔✗✕×△▲■□★☆–—-]$/;const cellCls=(c,ci,text)=>{/* numbers and very short words stay on one line in narrow columns (24, not 2/4) */if(doc.layout?.headFlow&&!doc.signature){const s=String(text??(b.header||[])[ci]??'').trim();if(s&&(/^[\d.,%+~:/ –-]{1,10}$/.test(s)||(s.length<=5&&(b.header||(b.rows||[])[0]||[]).length<=6)))c.style.whiteSpace='nowrap'}if(!ts)return;const a=b.align&&b.align[ci];if(a)c.style.textAlign=a;else if(text!=null&&MARK.test(text.trim()))c.classList.add('ed-tmark')};const markCol=ci=>ts&&(b.rows||[]).some(r=>MARK.test(String(r[ci]||'').trim()))&&(b.rows||[]).every(r=>!String(r[ci]||'').trim()||MARK.test(String(r[ci]).trim()));const header=b.header||(b.type==='morph'?['형태','분석','의미']:null),rows=b.rows||[];
-  const build=(rs,cont)=>{const w=el('div','ed-tablewrap');if(cont)w.appendChild(el('div','ed-tcont','(앞 표에서 이어짐)'));else if(b.caption){const c=el('div','ed-tcap');renderTokens(P(b.caption),ctxBase(),c);w.appendChild(c)}
+  let fit=null;const build=(rs,cont)=>{const w=el('div','ed-tablewrap');if(cont)w.appendChild(el('div','ed-tcont','(앞 표에서 이어짐)'));else if(b.caption){const c=el('div','ed-tcap');renderTokens(P(b.caption),ctxBase(),c);w.appendChild(c)}
    const t=el('table','ed-table'+(b.type==='morph'?' ed-morph':'')+roleCls(b)+(ts?' ed-ts ed-ts-'+ts:'')+(b.tableLc?' '+String(b.tableLc).replace(/[^\w -]/g,''):''));
    /* BN-PA-BIBLE-COMMENTARY-EXPORT-01: opt-in fixed column widths (percent) — only blocks that carry colWidths */
    if(Array.isArray(b.colWidths)&&header&&b.colWidths.length===header.length&&b.colWidths.every(x=>Number.isFinite(x)&&x>0)){const cg=el('colgroup');for(const x of b.colWidths){const c=el('col');c.style.width=x+'%';cg.append(c)}t.append(cg);t.style.tableLayout='fixed'}
    if(doc.template?.id==='worbs-research'&&header?.length===2&&Number.isFinite(b.worbsRefWidth)){const cg=el('colgroup'),c=el('col'),c2=el('col');c.style.width=Math.max(18,Math.min(42,b.worbsRefWidth))+'%';cg.append(c,c2);t.append(cg);t.style.tableLayout='fixed'}
    if(header){const th=el('thead'),tr=el('tr');header.forEach((h,hi)=>{const c=el('th');renderTokens(P(h),ctxBase(),c);if(markCol(hi))c.classList.add('ed-tmark');cellCls(c,hi,null);tr.appendChild(c)});th.appendChild(tr);t.appendChild(th)}
-   const tb=el('tbody');for(const r of rs){const tr=el('tr');r.forEach((cell,ci)=>{const c=el('td');const tok=P(cell);if(!b.ltrCols?.includes(ci)&&(b.rtlCols?.includes(ci)||M.classify(M.plain(tok))==='hebrew')){c.dir='rtl';c.style.textAlign='right'}else cellCls(c,ci,M.plain(tok));renderTokens(tok,ctxBase(),c);tr.appendChild(c)});tb.appendChild(tr)}t.appendChild(tb);w.appendChild(t);return w};
-  const mk=(rs,cont,first)=>{const h=hOf(build(rs,cont));const u={id:b.id+(cont?'@'+rs.length:''),blockId:b.id,kind:b.type,h,chapterId:chId,refs:[...new Set(rs.flat().flatMap(c=>M.refsIn(c)).concat(first&&b.caption?M.refsIn(b.caption):[]))],
+   const tb=el('tbody');for(const r of rs){const tr=el('tr');r.forEach((cell,ci)=>{const c=el('td');const tok=P(cell);if(!b.ltrCols?.includes(ci)&&(b.rtlCols?.includes(ci)||M.classify(M.plain(tok))==='hebrew')){c.dir='rtl';c.style.textAlign='right'}else cellCls(c,ci,M.plain(tok));renderTokens(tok,ctxBase(),c);tr.appendChild(c)});tb.appendChild(tr)}t.appendChild(tb);w.appendChild(t);if(fit){keepCells(t);for(let i=1;i<=fit.step;i++)t.classList.add('ed-tf'+i);if(fit.cols&&!t.querySelector('colgroup')){const cg=el('colgroup');for(const x of fit.cols){const c=el('col');c.style.width=x+'%';cg.append(c)}t.prepend(cg);t.style.tableLayout='fixed'}}return w};
+  if(BAL&&doc.typography?.tableWords!=='split'&&CELLWORD.test([header||[],...rows].flat().map(String).join(' ')))fit=fitTable(b,f=>{fit=f;return build(rows,false)});
+  const mk=(rs,cont,first)=>{const h=hOf(build(rs,cont)),big=BAL&&h/rs.length>ch*.18;/* a row this tall is no stray line: it may stand alone at a page end instead of leaving the page empty */const u={id:b.id+(cont?'@'+rs.length:''),blockId:b.id,kind:b.type,h,chapterId:chId,refs:[...new Set(rs.flat().flatMap(c=>M.refsIn(c)).concat(first&&b.caption?M.refsIn(b.caption):[]))],
     render:()=>{const n=build(rs,cont);if(first)n.id='blk-'+b.id;return n}};
    u.split=(maxH,o={})=>{let lo=1,hi=rs.length-1,best=0;while(lo<=hi){const m=(lo+hi)>>1;if(hOf(build(rs.slice(0,m),cont))<=maxH+.01){best=m;lo=m+1}else hi=m-1}
-    if(!best&&o.force&&rs.length>1)best=1;    if(!best)return null;if(!o.force&&rs.length>=4){const E=TS?TS.minEachSide:2;if(best<E)return null;if(rs.length-best<E)best=rs.length-E;if(best<E)return null}
+    if(!best&&o.force&&rs.length>1)best=1;    if(!best)return null;if(!o.force&&rs.length>=4){const E=big?1:TS?TS.minEachSide:2;if(best<E)return null;if(rs.length-best<E)best=rs.length-E;if(best<E)return null}
     return {head:mk(rs.slice(0,best),cont,first),tail:mk(rs.slice(best),true,false)}};
-   u.minH=()=>hOf(build(rs.slice(0,Math.min(TS?TS.minEachSide:2,rs.length)),cont));if(TS?rs.length<TS.minRows:h<=ch*.4)u.keepTogether=true;return u};
+   u.minH=()=>hOf(build(rs.slice(0,Math.min(big?1:TS?TS.minEachSide:2,rs.length)),cont));if(big?h<=ch*.25:TS?rs.length<TS.minRows:h<=ch*.4)u.keepTogether=true;return u};
   /* a row taller than most of a page cannot obey "rows are not split" without clipping: it is set as flowing text
      (header: cell / …) between the table parts, so it can continue on the next page. Normal rows are never split. */
   const tall=rows.map(r=>hOf(build([r],true))>ch*.8);if(!tall.some(Boolean))return [mk(rows,false,true)];
@@ -405,7 +445,7 @@ function repeatedCover(doc){const cs=doc&&doc.coverSpec;if(!cs||!cs.design||cs.f
 async function render(doc,host,opts={}){const again=repeatedCover(doc);if(again)doc={...doc,blocks:doc.blocks.filter(b=>b!==again)};const t0=(root.performance||Date).now();await fontsReadyFor(doc);
  /* any font that still arrives while measuring invalidates the measurements: render again (bounded) */
  let fontEvents=0;const onFont=()=>{fontEvents++};try{root.document.fonts.addEventListener('loadingdone',onFont)}catch(e){}
- const outClass=(opts.outputStyle&&opts.outputStyle!=='original'?'ed-out-'+(opts.outputStyle==='grayscale'?'grayscale':'ink'):'')+(doc.output?.gold===false?' ed-no-gold':'')+(doc.typography?.lineBreak==='word'?'':' ed-break-syllable')+(doc.typography?.justify==='inter-character'?' ed-justify-ic':'')+(doc.typography?.prettyWrap?' ed-pretty':'')+(doc.signature&&root.NBSignatures?' '+root.NBSignatures.className(doc.signature):'');/* 확정 2026-12-22: 글자 단위가 기본, 명시적 'word'(어절)는 유지 */
+ const outClass=(opts.outputStyle&&opts.outputStyle!=='original'?'ed-out-'+(opts.outputStyle==='grayscale'?'grayscale':'ink'):'')+(doc.output?.gold===false?' ed-no-gold':'')+(doc.typography?.lineBreak==='balanced'?'':doc.typography?.lineBreak==='word'?'':' ed-break-syllable')+(doc.typography?.justify==='inter-character'?' ed-justify-ic':'')+(doc.typography?.prettyWrap?' ed-pretty':'')+(doc.signature&&root.NBSignatures?' '+root.NBSignatures.className(doc.signature):'');/* 확정 2026-12-22: 글자 단위가 기본, 명시적 'word'(어절)는 유지 */
  /* wait for images so measurement is exact */
  if(root.NBBookAssets){try{await root.NBBookAssets.preload(doc)}catch(e){}}/* PA-BOOK-PACKAGE: 'pa-asset:' images come from IndexedDB */
  const natural={},naturalH={};const imgs=(doc.blocks||[]).filter(b=>b.type==='figure'&&b.src&&resolveSrc(b.src)).map(b=>new Promise(r=>{const i=new Image();i.onload=async()=>{natural[b.src]=i.naturalWidth;naturalH[b.src]=i.naturalHeight;try{await i.decode()}catch(e){}r()};i.onerror=()=>r();i.src=resolveSrc(b.src)}));await Promise.all(imgs);
@@ -433,7 +473,9 @@ function checkPages(els,PX){const bad=[];for(const p of els){const c=p.querySele
   const fb=f?f.getBoundingClientRect():null,nb=n?n.getBoundingClientRect():null;
   if(fb&&fb.bottom>cr.bottom+1.5)bad.push({page:+p.dataset.page,code:'FLOW_OVERFLOW',px:+(fb.bottom-cr.bottom).toFixed(1)});
   if(fb&&nb&&fb.bottom>nb.top+1.5)bad.push({page:+p.dataset.page,code:'NOTES_OVERLAP',px:+(fb.bottom-nb.top).toFixed(1)});
-  for(const x of c.querySelectorAll('.ed-flow > *')){if(x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).overflowX!=='visible')bad.push({page:+p.dataset.page,code:'H_CLIP',id:x.id})}}
+  for(const x of c.querySelectorAll('.ed-flow > *')){if(x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).overflowX!=='visible')bad.push({page:+p.dataset.page,code:'H_CLIP',id:x.id});
+   /* text that runs off the paper: only blocks wider than their own box are looked at closely */
+   if(x.scrollWidth>x.clientWidth+2){const pr=p.getBoundingClientRect(),w=root.document.createTreeWalker(x,4),g=root.document.createRange();let t;while(t=w.nextNode()){if(!t.data.trim())continue;g.selectNodeContents(t);if([...g.getClientRects()].some(r=>r.width>0&&(r.right>pr.right+1||r.left<pr.left-1))){bad.push({page:+p.dataset.page,code:'TEXT_OFF_PAGE',id:x.id});break}}}}}
  return bad}
 /* print: only the editorial pages, at the real page size */
 /* PA-POD-PREFLIGHT: opts.bleed adds the platform's trim allowance around every page (the page itself is not scaled or moved

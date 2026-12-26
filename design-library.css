@@ -1,0 +1,28 @@
+/* PA-SIGNATURE-DESIGN-ASSET-IMPORT-01 Phase C: design import and personal design library */
+/* the dialog scrolls, so the save bar must stick to the dialog */
+.studio-body.dlb-body{overflow:visible}
+.dlb-drop{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 16px;border:1.5px dashed #b9c4d0;border-radius:8px;text-align:center}.dlb-drop.over{border-color:var(--blue);background:#f0f6fd}.dlb-drop p{margin:0}
+.dlb-file h3{margin:20px 0 4px;font-size:14px;overflow-wrap:anywhere}
+.dlb-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dlb-pick{display:flex;align-items:center;gap:12px;flex:1 1 260px;min-width:0}.dlb-pick input,.dlb-all input{width:20px;height:20px;margin:0;flex:none}
+.dlb-name{min-width:0;overflow-wrap:anywhere}.dlb-name strong,.dlb-name small{display:block}.dlb-name small,.dlb-open small{color:#56647a;font-size:12.5px}
+.dlb-side{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dlb-side button{min-height:36px}
+.dlb-chip{font-size:12.5px;color:#45536a;white-space:nowrap}.dlb-chip.a-conflict,.dlb-chip.a-invalid{color:#8b2b33;font-weight:600}.dlb-chip.a-new,.dlb-chip.a-version{color:#1d5a3a;font-weight:600}
+.dlb-why{flex-basis:100%;margin:0;font-size:13px}.dlb-bad{color:#8b2b33;overflow-wrap:anywhere}
+.dlb-mini{width:52px;height:68px;flex:none;display:flex;align-items:center;justify-content:center}.dlb-page{position:relative;height:100%;max-width:100%;border:1px solid #d5dbe3;overflow:hidden}.dlb-page i{position:absolute;display:block}
+.dlb-swatches{display:flex;flex-wrap:wrap;gap:4px}.dlb-swatches i{width:22px;height:22px;border:1px solid rgba(0,0,0,.14)}.dlb-mini .dlb-swatches i{width:20px;height:18px}
+.dlb-detail{flex-basis:100%;display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;padding:10px 0}.dlb-info .dlb-swatches{margin:0 0 12px}.dlb-no{width:20px;flex:none}.dlb-info p{margin:0 0 10px;overflow-wrap:anywhere}.dlb-show .dlb-mini{width:200px;height:270px}.dlb-show>.muted{font-size:12.5px;margin:6px 0 0}
+.dlb-sheet{overflow:hidden;border:1px solid #d5dbe3;background:#fff}.dlb-sheet>*{margin:0!important;box-shadow:none!important}
+.dlb-more{margin:10px 0}.dlb-more summary{cursor:pointer;padding:6px 0}.dlb-more p{margin:4px 0;font-size:13.5px;overflow-wrap:anywhere}
+.dlb-foot{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 0;background:#fff;border-top:1px solid var(--line)}.dlb-foot[hidden]{display:none}.dlb-foot .dlb-bad{flex-basis:100%;margin:0}.dlb-foot button{min-height:42px}.dlb-foot button:disabled{opacity:.5;cursor:default}
+.dlb-all{display:flex;align-items:center;gap:8px}
+.dlb-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.dlb-tools input[type=search]{flex:1 1 180px;min-width:0}.dlb-tools input[type=search],.dlb-tools select,.dlb-tools button{min-height:40px;border:1px solid #cfd8e3;border-radius:7px;padding:6px 10px}
+.dlb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px}.dlb-card{position:relative}.dlb-open{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;padding:10px;border-color:transparent;text-align:left}.dlb-open .dlb-mini{width:100%;height:150px;margin-bottom:6px}.dlb-open strong{overflow-wrap:anywhere}
+.dlb-star{position:absolute;bottom:4px;right:4px;width:40px;height:40px;padding:0;border-color:transparent;background:transparent;font-size:19px;color:#8a6420}
+@media (max-width:700px){.dlb-detail{grid-template-columns:minmax(0,1fr)}.dlb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dlb-foot button{flex:1 1 100%}}
+/* Phase D: this book now / with the design */
+.dau-compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:620px}.dau-page{margin:0;min-width:0}.dau-frame{box-sizing:content-box;overflow:hidden;border:1px solid #d5dbe3;background:#fff}.dau-page figcaption{margin-top:6px}
+.bt-preset{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid #d5dbe3}.bt-preset p{margin:0 0 6px}.bt-check{display:inline-flex;align-items:center;gap:6px;margin:0 14px 8px 0;min-height:32px}
+.bt-dlg .edu-dlgbox{max-width:1120px}.bt-cols{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}.bt-see{position:sticky;top:0}.bt-see .dau-compare{max-width:none}.bt-set{max-height:62vh;overflow:auto;padding-right:8px}.bt-set output{font-weight:600}.bt-see .edu-inline{margin-bottom:8px;gap:10px;align-items:center}
+@media(max-width:860px){.bt-cols{grid-template-columns:minmax(0,1fr);gap:12px}.bt-see{z-index:2;background:#fff;padding-bottom:6px;border-bottom:1px solid #d5dbe3}.bt-see .dau-compare{grid-template-columns:1fr}.bt-see .dau-page:first-child{display:none}.bt-see .dau-frame{max-height:38vh;overflow:auto}.bt-set{max-height:none;overflow:visible}}
+.dau-list{margin:4px 0 8px;padding-left:18px;font-size:13.5px;line-height:1.7;overflow-wrap:anywhere}

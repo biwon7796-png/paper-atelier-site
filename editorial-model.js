@@ -42,12 +42,15 @@ const BOOK_FONTS=Object.freeze({serif:{label:'본명조 (Noto Serif KR)',css:"'N
 const BOOK_DEFAULT=Object.freeze({bodyFont:'serif',headFont:'sans',size:10.5,leading:1.62,headScale:1,indent:1,gap:5,align:'justify',opener:'classic'});
 /* chapter opener variants (CSS only; pagination measures with the same class) */
 const OPENERS=Object.freeze(['classic','low','field','numeral','rule']);
+const styleColors=c=>c&&typeof c==='object'?Object.fromEntries(Object.entries(c).filter(([k,v])=>/^(title|sub|accent|orn|quote|rule|body|field|fieldInk)$/.test(k)&&/^#[0-9a-f]{3,8}$/i.test(v))):{};
 function bookStyleOf(doc){const b=doc&&doc.bookStyle;if(!b||typeof b!=='object')return null;const o={...BOOK_DEFAULT};
  for(const k of Object.keys(BOOK_DEFAULT))if(b[k]!=null&&b[k]!=='')o[k]=b[k];
  if(!BOOK_FONTS[o.bodyFont])o.bodyFont='serif';if(!BOOK_FONTS[o.headFont])o.headFont='sans';
  const num=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
  o.size=num(o.size,8,14,10.5);o.leading=num(o.leading,1.3,2.2,1.62);o.headScale=num(o.headScale,.8,1.4,1);o.indent=num(o.indent,0,3,1);o.gap=num(o.gap,0,14,5);o.align=o.align==='left'?'left':'justify';o.opener=OPENERS.includes(o.opener)?o.opener:'classic';
- o.colors=b.colors&&typeof b.colors==='object'?Object.fromEntries(Object.entries(b.colors).filter(([k,v])=>/^(title|sub|accent|orn|quote|rule|body|field|fieldInk)$/.test(k)&&/^#[0-9a-f]{3,8}$/i.test(v))):{};return o}
+ o.colors=styleColors(b.colors);return o}
+/* 자간 (em) of body paragraphs; 0 when absent or unknown */
+function trackingOf(doc){const v=doc&&doc.typography&&doc.typography.tracking;return typeof v==='number'&&Number.isFinite(v)?Math.min(.1,Math.max(-.05,v)):0}
 function bookStyleVars(doc,withColors=true){const o=bookStyleOf(doc);if(!o)return null;const v={'--bs-body-font':BOOK_FONTS[o.bodyFont].css,'--bs-head-font':BOOK_FONTS[o.headFont].css,'--bs-fs':String(o.size/10.5),'--bs-lh':String(o.leading/1.62),'--bs-hs':String(o.headScale),'--bs-indent':o.indent+'em','--bs-gap':o.gap+'pt','--bs-align':o.align};
  if(withColors)for(const [k,c] of Object.entries(o.colors))v['--ed-'+k]=c;return v}
 function pageFor(preset,binding='duplex',custom){preset=Object.keys(PRESETS).find(k=>k.toLowerCase()===String(preset||'').toLowerCase())||preset;const p=PRESETS[preset];const base=p?{preset,width:p[0],height:p[1],margins:{...p[2]}}:{preset:'custom',width:custom?.width||182,height:custom?.height||257,margins:{...(custom?.margins||PRESETS['jis-b5'][2])}};
@@ -292,6 +295,6 @@ function fromManuscript(text,{title='',book=false,cover=book,toc=book,width=148,
 function addFootnote(doc,blockId,text){const id='fn-'+Math.random().toString(36).slice(2,8);doc.footnotes[id]={text};const b=doc.blocks.find(x=>x.id===blockId);if(b){b.text=(b.text||'')+'[^'+id+']'}return id}
 function removeFootnote(doc,id){delete doc.footnotes[id];const re=new RegExp('\\[\\^'+id.replace(/[.-]/g,'\\$&')+'\\]','g');for(const b of doc.blocks)for(const k of ['text','title','summary','gloss','notes'])if(typeof b[k]==='string')b[k]=b[k].replace(re,'')}
 function moveBlock(doc,id,delta){const i=doc.blocks.findIndex(b=>b.id===id),j=i+delta;if(i<0||j<0||j>=doc.blocks.length)return false;const [b]=doc.blocks.splice(i,1);doc.blocks.splice(j,0,b);return true}
-const api={SCHEMA,TYPE_RULES,typeRules,semanticOf,toStored,fromStored,newerSchema,TABLE_STYLES,tableStyleOf,FLOW_LAYOUT,applyFlow,titleText,duplicateHeadingIds,FORMAT,STYLE,TYPES,BIB_TYPES,PRESETS,PRESET_GROUPS,BOOK_INFO_FIELDS,syncBookInfo,cleanInfo,BOOK_FONTS,BOOK_DEFAULT,OPENERS,bookStyleOf,bookStyleVars,uid,clone,pageFor,newDoc,parseInline,plain,refsIn,textsOf,refsOfBlock,numberNotes,formatBib,sortBib,bibVerified,tocEntries,validate,classify,fromText,fromMarkdown,fromJSON,hasMarkdown,fromManuscript,WORBS_ROLES,worbsSection,detectWorbs,applyWorbs,addFootnote,removeFootnote,moveBlock};
+const api={SCHEMA,TYPE_RULES,typeRules,semanticOf,toStored,fromStored,newerSchema,TABLE_STYLES,tableStyleOf,FLOW_LAYOUT,applyFlow,titleText,duplicateHeadingIds,FORMAT,STYLE,TYPES,BIB_TYPES,PRESETS,PRESET_GROUPS,BOOK_INFO_FIELDS,syncBookInfo,cleanInfo,BOOK_FONTS,BOOK_DEFAULT,OPENERS,styleColors,bookStyleOf,bookStyleVars,trackingOf,uid,clone,pageFor,newDoc,parseInline,plain,refsIn,textsOf,refsOfBlock,numberNotes,formatBib,sortBib,bibVerified,tocEntries,validate,classify,fromText,fromMarkdown,fromJSON,hasMarkdown,fromManuscript,WORBS_ROLES,worbsSection,detectWorbs,applyWorbs,addFootnote,removeFootnote,moveBlock};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NBEdModel=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
