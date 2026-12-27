@@ -1,0 +1,40 @@
+/* PA-MOBILE-EDITOR-USABILITY-01: writing and designing on phones and tablets. Outside body.wm only the sheet is styled. */
+.qte-head{display:flex;align-items:center;gap:8px}.qte-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qte-count{font-weight:400;color:#6a7889;white-space:nowrap}.qte-head button{min-height:40px;min-width:44px}.qte-head>button:nth-of-type(1){margin-left:auto}
+.qte textarea{unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
+.qte-row{align-items:center;flex-wrap:wrap}.qte .qte-row button{padding:6px 12px}.qte-info{flex:1;min-width:120px;font-size:12px;color:#5b6a7c}.qte-info.warn{color:#9b2c20;font-weight:600}.qte button:disabled{opacity:.4;cursor:default}
+.wm-bar,.wm-pick,.wm-grips,.wm-lib{display:none}
+body.wm .wm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;position:sticky;top:0;z-index:20;padding:6px 10px;background:#fff;border-bottom:1px solid var(--line)}
+.wm-seg{display:flex;border:1px solid #c9d3df;border-radius:9px;overflow:hidden;margin-right:auto}.wm-seg button{border:0;border-radius:0;min-height:44px;padding:6px 14px;background:#fff}.wm-seg button[aria-pressed=true]{background:#1f3a5c;color:#fff;font-weight:700}
+.wm-bar .wm-icon,.wm-pick .wm-icon{min-width:44px;min-height:44px;padding:4px;font-size:17px}.wm-save{min-height:44px;padding:6px 14px;font-weight:700}.wm-bar button:disabled,.wm-pick button:disabled{opacity:.35}
+.wm-hint{flex-basis:100%;margin:0;font-size:12px;color:#5b6a7c}
+body.wm-write .smart-bar,body.wm-write .smart-panel,body.wm #undoEdit,body.wm #redoEdit,body.wm #shortcutHelp{display:none}
+body.wm .canvas{position:relative}body.wm #blockSettings{scroll-margin-top:84px}
+body.wm #paper{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.wm-write #paper .block{cursor:default}body.wm-write #paper .block.selected{outline:none}body.wm-write #paper .resize,body.wm-write #paper .lock-badge{display:none}
+body.wm-write #paper .wm-area{outline:.3mm dashed #7d9cc0;outline-offset:-.15mm;cursor:text}
+body.wm-write #paper .wm-area.wm-now,body.wm #paper .wm-now{outline:.8mm solid #2c75c8;outline-offset:-.4mm}
+body.wm-design #paper .block{cursor:default}body.wm-design #paper .resize{display:none}body.wm-design #paper .block.selected{outline:none}
+body.wm-design .wm-grips:not([hidden]){display:block}.wm-grip{position:absolute;z-index:10;display:grid;place-items:center;border-radius:50%;background:#1f5fae;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px #1c293c55;touch-action:none;user-select:none;-webkit-user-select:none;cursor:move}.wm-frame{position:absolute;z-index:9;border:2px solid #2c75c8;background:#2c75c812;pointer-events:none}.wm-grips.locked .wm-frame{border:2px dashed #7b8694;background:#7b869414}.wm-grips.locked .wm-grip{display:none}.wm-move{width:44px;height:44px;font-size:20px}.wm-size{width:40px;height:40px;font-size:17px;cursor:nwse-resize}.wm-grip.on{background:#0d3c78}
+body.wm-design .wm-pick:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #c9d3df;box-shadow:0 -4px 16px #1c293c1f}
+.wm-pick-name{flex:1 1 calc(100% - 80px);min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wm-pick button{min-height:44px;padding:6px 10px;font-size:14px}
+body.wm-picked{padding-bottom:120px}body.qte-open .wm-pick{display:none!important}
+/* the sheet sits on the keyboard over the whole width; the page can still be scrolled behind it */
+.qte.qte-dock{left:0;right:0;bottom:0;transform:none;width:100%;border-radius:14px 14px 0 0;border-width:1px 0 0;padding:8px 12px 10px;box-shadow:0 -6px 24px #1c293c40}
+.qte.qte-dock textarea{font-size:18px;line-height:1.6;resize:none;min-height:46px}.qte.qte-dock .qte-head{margin-bottom:8px;font-size:15px}.qte.qte-dock .qte-info{order:5;flex-basis:100%}.qte.qte-dock .qte-row{justify-content:flex-start}.qte.qte-dock .qte-row button:last-child{margin-left:auto}.qte.qte-dock button{min-height:44px}
+body.wm.qte-open{padding-bottom:85vh}body.wm.qte-open .wm-bar{position:static}
+/* a short screen with its keyboard up: only what is needed to write */
+.qte.qte-tight{padding:4px 10px 6px}.qte.qte-tight .qte-head{margin-bottom:4px}.qte.qte-tight .qte-info:not(.warn){display:none}.qte.qte-tight .qte-row{margin-top:4px;flex-wrap:nowrap}.qte.qte-tight .qte-info.warn{order:0;min-width:0;font-size:11px;line-height:1.2}
+body.wm.qte-open #toast{top:12px;bottom:auto}
+@media(max-width:650px){
+ body.wm .ux-flow,body.wm-write .toolbar,body.wm-write .foot span:first-child,body.wm-write aside.right{display:none}
+ body.wm .workspace main{min-height:0}
+ body.wm .canvas{height:auto;min-height:0;padding:10px;overflow-x:auto;overflow-y:hidden;justify-content:flex-start}body.wm #paperHolder{margin:0 auto;flex:none}
+ body.wm .wm-lib{display:inline-block;margin-left:auto;margin-right:6px;min-height:36px;padding:4px 12px}body.wm .binderhead button{min-height:36px}
+ body.wm:not(.wm-lib-open) .left .sidehead,body.wm:not(.wm-lib-open) .batch-control,body.wm:not(.wm-lib-open) .left .tabs,body.wm:not(.wm-lib-open) .left .templates{display:none}
+ body.wm .right{display:block}body.wm-write .right{display:none}body.wm-design .right{display:flex;flex-direction:column}body.wm-design .right section{padding:0 14px 6px;width:100%}body.wm-design .right .sidehead{order:-3}body.wm-design .right .ux-modebar{order:-2}body.wm-design .right .wm-first{order:-1}
+ body.wm-design .right section h3{min-height:48px;margin:0;align-items:center;justify-content:flex-start;gap:8px;cursor:pointer;font-size:15px}body.wm-design .right section h3::after{content:'접기';margin-left:auto;font-size:12px;font-weight:400;color:#5b6a7c}body.wm-design .right section.wm-shut h3::after{content:'열기'}
+ body.wm-design .right section.wm-shut>:not(h3){display:none!important}
+ body.wm-design .right input:not([type=checkbox]):not([type=color]),body.wm-design .right select,body.wm-design .right textarea{font-size:16px;min-height:42px}
+}
+@media(max-width:360px){.wm-pick,body.wm-design .wm-pick:not([hidden]){gap:4px}.wm-pick .wm-icon{min-width:40px}.wm-pick button{padding:6px}}
+@media print{.wm-bar,.wm-pick,.wm-grips,.qte{display:none!important}body.wm-picked,body.wm.qte-open{padding-bottom:0!important}}
