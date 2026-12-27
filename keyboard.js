@@ -15,6 +15,7 @@ save=function(){
  const ok=nativeSave();refreshButtons();return ok;
 };
 resetEditHistory=()=>{hist.reset(state);copied=null;typingTarget=null;activeGroup=null;refreshButtons()};
+globalThis.NBEditStep=()=>{hist.breakGroup();hist.observe(state);refreshButtons()};
 const typing=target=>target instanceof Element&&(target.closest('textarea,input,select,[contenteditable]:not([contenteditable="false"])')!==null||target.isContentEditable);
 document.addEventListener('input',event=>{
  if(!typing(event.target))return;
@@ -34,10 +35,10 @@ globalThis.NBKeyScope={covered:modalOpen};
 const focusedInput=()=>typing(document.activeElement);
 function snapshotSelection(){return block()?{kind:'block',data:clone(block())}:{kind:'page',data:clone(page())}}
 function serialize(x){return prefix+JSON.stringify(x)}
-function validBlock(b){return b&&typeof b==='object'&&Object.hasOwn(labels,b.type)&&typeof b.label==='string'&&typeof b.text==='string'&&[b.x,b.y,b.w,b.h].every(Number.isFinite)&&b.w>0&&b.h>0&&b.w<=100&&b.h<=100&&b.x>=0&&b.y>=0&&b.x+b.w<=100.01&&b.y+b.h<=100.01&&(b.decoration==null||NBDecoration.validBlock(b))}
+function validBlock(b){return b&&typeof b==='object'&&Object.hasOwn(labels,b.type)&&typeof b.label==='string'&&typeof b.text==='string'&&[b.x,b.y,b.w,b.h].every(Number.isFinite)&&b.w>0&&b.h>0&&b.w<=100&&b.h<=100&&b.x>=0&&b.y>=0&&b.x+b.w<=100.01&&b.y+b.h<=100.01&&(b.decoration==null||NBDecoration.validBlock(b))&&(b.inkSource==null||NBInk.valid(b.inkSource))}
 function parseClip(s){
  if(typeof s!=='string'||!s.startsWith(prefix)||s.length>8*1024*1024)return null;
- try{const q=JSON.parse(s.slice(prefix.length));if(q.kind==='block'&&validBlock(q.data))return q;if(q.kind==='page'&&q.data&&typeof q.data.title==='string'&&typeof q.data.date==='string'&&typeof q.data.accent==='string'&&Number.isFinite(q.data.spacing)&&Array.isArray(q.data.blocks)&&q.data.blocks.length<=500&&q.data.blocks.every(validBlock))return q}catch{}
+ try{const q=JSON.parse(s.slice(prefix.length));if(q.kind==='block'&&validBlock(q.data))return q;if(q.kind==='page'&&q.data&&typeof q.data.title==='string'&&typeof q.data.date==='string'&&typeof q.data.accent==='string'&&Number.isFinite(q.data.spacing)&&Array.isArray(q.data.blocks)&&q.data.blocks.length<=500&&q.data.blocks.every(validBlock)&&(q.data.ink==null||NBInk.valid(q.data.ink)))return q}catch{}
  return null;
 }
 function focusCanvas(){const canvas=$('canvas');canvas.focus({preventScroll:true})}

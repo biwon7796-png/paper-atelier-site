@@ -16,14 +16,14 @@ function close(commit=true){if(!sheet)return;flush();const s=sheet;sheet=null;no
 const target=a=>a.id==='title'?page():blockOf(a.id);
 function put(v){const q=target(now);if(now.id==='title'){q.title=v.replace(/\n+/g,' ');sheet.title=true;return}
  const [,h]=dimensions(),m=margins(state.pages.indexOf(page())),t=W.written(q,now.part,v,W.room(q,page(),(h-m.t-m.b)*q.h/100));
- if(now.fit){if(t)q.fitNoteLines=true;else delete q.fitNoteLines}q.text=t}
+ if(now.fit){if(t)q.fitNoteLines=true;else delete q.fitNoteLines}q.text=t;now.box?.()}
 const value=a=>a.id==='title'?page().title:W.read(blockOf(a.id),a.part);
 /* one place after another in the same box, so the keyboard stays */
 function load(a){const {ta}=sheet,q=target(a),v=value(a);if(now){flush();document.dispatchEvent(new Event('focusout'))}
- now={...a,start:v,raw:a.id==='title'?q.title:q.text,fit:a.id!=='title'&&W.ruleFit(q),steps:[v],typed:false};
+ now={...a,start:v,raw:a.id==='title'?q.title:q.text,fit:a.id!=='title'&&W.ruleFit(q),steps:[v],typed:false,box:a.id==='title'?null:window.NBPen?.refit(q)};
  const list=W.areas(page()),i=list.findIndex(x=>x.id===a.id&&x.part===a.part);sheet.name.textContent=a.name;sheet.count.textContent=list.length>1?(i+1)+' / '+list.length:'';
  sheet.prev.disabled=i<1;sheet.next.disabled=i>=list.length-1;sheet.prev.onclick=()=>load(list[i-1]);sheet.next.onclick=()=>load(list[i+1]);
- ta.value=v;ta.rows=docked()?a.one?1:4:Math.min(8,Math.max(2,v.split('\n').length+1));ta.focus({preventScroll:true});ta.setSelectionRange(v.length,v.length);note();window.NBWritingMode?.mark(a);place();window.NBWritingMode?.reveal(a,sheet)}
+ ta.value=v;ta.rows=docked()?a.one?1:4:Math.min(8,Math.max(2,v.split('\n').length+1));window.NBPen?.source(sheet,a.id==='title'?null:q);ta.focus({preventScroll:true});ta.setSelectionRange(v.length,v.length);note();window.NBWritingMode?.mark(a);place();window.NBWritingMode?.reveal(a,sheet)}
 function note(){if(!sheet)return;const q=target(now),mm=now.id==='title'?5:NBTextSpacing.supported.has(q.type)?NBTextSpacing.layout(q,page()).font:q.font||3.5,n=now.id==='title'?null:document.querySelector('#paper .block[data-id="'+now.id+'"]'),over=n&&q.text&&n.scrollHeight>n.clientHeight+2;
  sheet.info.textContent=!ok?'저장하지 못했습니다. 저장 공간을 확인해 주세요.':over?'칸보다 글이 깁니다. 넘친 부분은 인쇄되지 않을 수 있습니다.':'인쇄 글자 '+(mm*72/25.4).toFixed(1)+'pt';sheet.info.classList.toggle('warn',!ok||!!over);
  sheet.undo.disabled=now.steps.length<2;sheet.back.disabled=sheet.ta.value===now.start}
@@ -37,7 +37,7 @@ function open(id,part){const list=W.areas(page()),a=list.find(x=>x.id===id&&(par
  ta.oninput=()=>{if(!saving){now.typed=true;put(ta.value);renderPaper();const n=Date.now();if(!composing){if(n-last>700||Math.abs(ta.value.length-now.steps.at(-1).length)>20)now.steps.push(ta.value);else now.steps[now.steps.length-1]=ta.value;if(now.steps.length===1)now.steps.unshift(now.start);last=n}clearTimeout(timer);timer=setTimeout(flush,500)}else store();note()};
  const set=v=>{ta.value=v;ta.dispatchEvent(new Event('input',{bubbles:true}))};
  s.undo.onclick=()=>{if(now.steps.length<2)return;now.steps.pop();const v=now.steps.at(-1),keep=now.steps.slice();set(v);now.steps=keep;last=0;ta.focus({preventScroll:true});note()};
- s.back.onclick=()=>{const q=target(now),n=now;set(n.start);if(n.id==='title')q.title=n.raw;else{q.text=n.raw;if(n.fit)delete q.fitNoteLines}renderPaper();ta.focus({preventScroll:true});note()};
+ s.back.onclick=()=>{const q=target(now),n=now;set(n.start);if(n.id==='title')q.title=n.raw;else{q.text=n.raw;if(n.fit)delete q.fitNoteLines;n.box?.()}renderPaper();ta.focus({preventScroll:true});note()};
  done.onclick=()=>{close(true);if(typeof renderBlockSettings==='function')renderBlockSettings()};
  head.append(s.name,s.count,s.undo,done);foot.append(s.prev,s.next,s.info,s.back);s.append(head,ta,foot);
  s.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Enter'&&now.one&&!e.isComposing){e.preventDefault();done.click()}e.stopPropagation()});

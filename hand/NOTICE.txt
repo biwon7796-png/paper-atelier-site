@@ -1,0 +1,25 @@
+﻿손글씨 인식 모델 출처와 라이선스
+================================
+
+ko.onnx, dict.txt : korean-handwriting-rec (Apache License 2.0)
+  https://huggingface.co/Rebeccaaaaaaaa/korean-handwriting-rec
+  https://github.com/VerifiedIdiot/korean-handwriting-rec
+  PaddlePaddle korean_PP-OCRv5_mobile_rec 를 추가 학습한 모델이며, 수정하지 않고 그대로 사용합니다.
+
+  이 모델은 과학기술정보통신부의 재원으로 한국지능정보사회진흥원의 지원을 받아 구축된 AI 허브(aihub.or.kr)의
+  다음 데이터를 활용하여 만들어졌습니다. 한국지능정보사회진흥원의 사업결과입니다.
+  - 대용량 손글씨 OCR 데이터
+  - 다양한 형태의 한글 문자 OCR
+  - OCR 데이터(교육)
+  - 한국어 글자체 이미지 (평가)
+  데이터 원본은 이 앱에 들어 있지 않으며, AI 허브(https://aihub.or.kr)에서 신청할 수 있습니다.
+
+en.onnx : PaddlePaddle korean_PP-OCRv5_mobile_rec (Apache License 2.0)
+  https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec
+  ONNX 변환본: https://huggingface.co/monkt/paddleocr-onnx
+
+ort.mjs, ort.wasm : ONNX Runtime Web 1.31.1 (MIT License), Copyright (c) Microsoft Corporation
+  https://github.com/microsoft/onnxruntime
+  ort.mjs 는 끝의 소스맵 주석만 뺐습니다.
+
+라이선스 전문: LICENSE-Apache-2.0.txt, LICENSE-onnxruntime-MIT.txt

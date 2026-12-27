@@ -25,6 +25,23 @@ body.wm.qte-open{padding-bottom:85vh}body.wm.qte-open .wm-bar{position:static}
 /* a short screen with its keyboard up: only what is needed to write */
 .qte.qte-tight{padding:4px 10px 6px}.qte.qte-tight .qte-head{margin-bottom:4px}.qte.qte-tight .qte-info:not(.warn){display:none}.qte.qte-tight .qte-row{margin-top:4px;flex-wrap:nowrap}.qte.qte-tight .qte-info.warn{order:0;min-width:0;font-size:11px;line-height:1.2}
 body.wm.qte-open #toast{top:12px;bottom:auto}
+/* PA-TABLET-PEN-INPUT-01: pen, highlighter, eraser and hand. On a phone the row appears once a pen has touched it. */
+.pen-row{display:none}body.wm-write .pen-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;flex-basis:100%}
+.pen-tools{display:flex;border:1px solid #c9d3df;border-radius:9px;overflow:hidden}.pen-tools button{border:0;border-radius:0;min-height:44px;min-width:52px;padding:6px 12px}.pen-tools button[aria-pressed=true]{background:#e3edf9;color:#17457c;font-weight:700;box-shadow:inset 0 -3px #2c75c8}
+.pen-opts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.pen-opts[hidden]{display:none}.pen-set{display:flex;align-items:center;gap:2px}
+.pen-color{width:40px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}.pen-color::before{content:'';width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #0002}.pen-color[aria-pressed=true]::before{box-shadow:0 0 0 2px #fff,0 0 0 4px #1f3a5c}
+.pen-own{width:40px;height:36px;padding:2px;border:1px solid #c9d3df;border-radius:8px;background:#fff}
+.pen-width{width:44px;height:44px;padding:0 8px;border:1px solid transparent;background:none;display:grid;align-items:center}.pen-width i{display:block;width:100%;border-radius:9px}.pen-width[aria-pressed=true]{border-color:#2c75c8;background:#eef5ff}
+.pen-finger,.pen-clear{min-height:44px}.pen-finger[aria-pressed=true]{background:#1f3a5c;color:#fff}
+body.wm-write.pen-on #paper .wm-area{outline:none;cursor:default}body.wm-write.pen-on #paper{cursor:crosshair}
+.pen-nav{display:none}body.pen-wide .pen-nav{display:flex;align-items:center;gap:4px;margin-left:auto}.pen-where{min-width:52px;text-align:center;font-size:13px}.pen-panels{min-height:44px}
+.pen-count{font-size:13px;color:#5b6a7c}.pen-opts>button{min-height:44px}.pen-source{display:block;max-width:100%;max-height:30vh;border:1px solid #dce4ed;border-radius:8px;background:#fff}.pen-say{margin:10px 0;color:#44546a}.pen-words{width:100%;font-size:18px;line-height:1.6;min-height:150px;margin:8px 0;padding:10px;border:1px solid #a8bfd7;border-radius:8px}.pen-guess{display:flex;flex-wrap:wrap;gap:6px}.pen-guess button{min-height:44px}
+.pen-credit{display:inline-block;margin-top:12px;font-size:12px;color:#5b6a7c}.pen-orig{display:flex;align-items:center;gap:10px;margin-bottom:8px}.pen-orig .pen-source{max-height:72px;max-width:60%;min-width:0}.pen-orig button{min-height:44px}
+/* room to write by hand into the sheet with the device's own handwriting input */
+@media(min-width:651px){body.wm.pen-seen .qte.qte-dock textarea{min-height:150px}}
+@media(min-width:651px){body.wm-write.pen-wide .workspace{grid-template-columns:minmax(0,1fr)}body.wm-write.pen-wide .workspace>.left,body.wm-write.pen-wide .workspace>.right,body.wm-write.pen-wide .editkeys{display:none}
+body.wm .canvas{justify-content:flex-start}body.wm #paperHolder{margin:0 auto;flex:none}}
+@media(max-width:650px){body.wm-write:not(.pen-seen) .pen-row,body.pen-wide .pen-nav{display:none}}
 @media(max-width:650px){
  body.wm .ux-flow,body.wm-write .toolbar,body.wm-write .foot span:first-child,body.wm-write aside.right{display:none}
  body.wm .workspace main{min-height:0}

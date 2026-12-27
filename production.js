@@ -12,6 +12,9 @@ function rect(ctx,x,y,w,h,fill,stroke,width=.25,round=0){ctx.beginPath();if(roun
 function line(ctx,x,y,x2,y2,color='#aeb9c6',width=.22){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
 function getFont(ctx,fs,bold,family){ctx.font=(bold?'bold ':'')+fs+'px '+(typeof NBMood!=='undefined'&&NBMood.fonts[family]?NBMood.fonts[family]:family==='serif'?'Georgia, "Noto Serif KR", serif':family==='mono'?'monospace':'Arial, "Noto Sans KR", sans-serif');ctx.textBaseline='top'}
 function wrap(text,width,measure){let result=[];for(const para of String(text??'').split('\n')){let row='';for(const ch of Array.from(para)){if(row&&measure(row+ch)>width){result.push(row);row=ch}else row+=ch}result.push(row)}return result}
+/* the room a text block needs on the drawn page (mm): its widest row and the height of all rows, broken as write() breaks them */
+function textSize(q,p,width){const t=NBTextSpacing.layout(q,p),ctx=document.createElement('canvas').getContext('2d'),mood=p.mood&&NBMood.valid(p.mood)?p.mood:null;getFont(ctx,t.font,q.bold,q.family||mood?.bodyFont);const native='letterSpacing' in ctx;if(native)ctx.letterSpacing=t.tracking+'px';
+ const measure=row=>ctx.measureText(row).width+(native?0:Array.from(row).length*t.tracking),rows=wrap(q.text,width,measure);return {w:Math.max(...rows.map(measure)),h:rows.length*t.lineHeight,rows:rows.length}}
 function write(ctx,text,x,y,w,h,fs,options={}){
  if(!text)return false;const lh=options.lineHeight??fs*(options.leading||1.55);getFont(ctx,fs,options.bold,options.family);ctx.fillStyle=options.color||'#273648';const align=options.align||'left',tracking=options.tracking||0,native='letterSpacing' in ctx;
  if(native)ctx.letterSpacing=tracking+'px';
@@ -87,6 +90,7 @@ async function paint(s,i,opts,preview=false){
  
   }finally{if(flip)ctx.restore()}
  }
+ if(p.ink&&typeof NBInk!=='undefined'&&NBInk.valid(p.ink))NBInk.paint(ctx,p.ink,{l:g.l,t:g.t,cw,ch});
  if(s.numbering&&!p.numberOff)write(ctx,String(i+1),0,g.h-5,g.w,4,2.7,{align:'center',color:'#64748b',leading:1.1});
  return {canvas,spec,warnings,links};
 }
@@ -143,6 +147,6 @@ function panelFor(snapshot,meta=null,version=null){
  }
  refresh();
 }
-window.NBCommercial={paint,makePDF,panelFor};
+window.NBCommercial={paint,makePDF,panelFor,textSize};
 $('commercialPrint').onclick=()=>panelFor(state);
 })();

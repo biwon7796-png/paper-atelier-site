@@ -52,11 +52,11 @@ for(const [h,resize] of [[move,false],[size,true]]){
    The editor took every touch as the start of a drag, so scrolling over a page also moved its elements. Here a touch does
    nothing by itself: the browser scrolls or zooms, and only a real press (its click) selects or writes. */
 const onPaper=t=>t instanceof Element&&!!$('paper')?.contains(t);
-for(const type of ['pointerdown','dblclick'])window.addEventListener(type,ev=>{if(on()&&onPaper(ev.target))ev.stopImmediatePropagation()},true);
+for(const type of ['pointerdown','dblclick'])window.addEventListener(type,ev=>{if(on()&&onPaper(ev.target)){if(type==='pointerdown')window.NBPen?.press(ev);ev.stopImmediatePropagation()}},true);
 const PHOTO=q=>q&&!q.locked&&!q.hidden&&(q.type==='asset'&&/^photo\d?$/.test(q.field||'')||q.type==='image'&&!q.form);
 /* the place under the finger; drawings and locked words above it do not catch the press, a near miss still counts */
 function hit(x,y){let best=null,score=Infinity;for(const a of W.areas(page())){const n=boxOf(a);if(!n)continue;const r=n.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(d>12)continue;const v=d*1e6+r.width*r.height;if(v<score){score=v;best=a}}return best}
-window.addEventListener('click',ev=>{if(!on()||!onPaper(ev.target)||document.querySelector('.ux-menu'))return;ev.stopImmediatePropagation();ev.preventDefault();
+window.addEventListener('click',ev=>{if(!on()||!onPaper(ev.target)||document.querySelector('.ux-menu'))return;ev.stopImmediatePropagation();ev.preventDefault();if(window.NBPen?.busy())return;
  const n=ev.target.closest('.block[data-id]'),q=n&&page().blocks.find(b=>b.id===n.dataset.id);
  if(!design()){const a=hit(ev.clientX,ev.clientY);if(a)NBQuickText.open(a.id,a.part);else{NBQuickText.close();if(PHOTO(q)&&!(q.image||q.imageRef))NBQuickText.pickPhoto(q.id)}return}
  NBQuickText.close();if(!q){U.sel.clear();selected=null}
@@ -69,8 +69,8 @@ window.addEventListener('click',ev=>{if(!on()||!onPaper(ev.target)||document.que
 /* ---------- view ---------- */
 const HINT={write:'칸을 누르면 바로 쓸 수 있습니다. 디자인은 움직이지 않습니다.',design:'요소를 누른 뒤 ✥ 손잡이나 방향 버튼으로 옮깁니다.'};
 /* on a narrow screen the paper takes the whole width and the page is the only thing that scrolls */
-function fit(){if(!slim.matches||zoom)return;const paper=$('paper'),[w,h]=dimensions(),W0=w*96/25.4,H0=h*96/25.4,k=Math.min(1,Math.max(.2,(canvas.clientWidth-20)/W0));if(!canvas.clientWidth)return;scale=k;paper.style.transform='scale('+k+')';$('paperHolder').style.width=W0*k+'px';$('paperHolder').style.height=H0*k+'px';$('zoomLabel').textContent=Math.round(k*100)+'%'}
-function mark(a){place=a||null;const paper=$('paper');if(!paper)return;paper.querySelectorAll('.wm-area,.wm-now').forEach(n=>n.classList.remove('wm-area','wm-now'));if(!on())return;if(!design()){const all=W.areas(page());for(const x of all)boxOf(x)?.classList.add('wm-area');hint.textContent=all.length?HINT.write:'이 쪽에는 쓸 칸이 없습니다. 디자인에서 요소를 더하거나 잠금을 풀 수 있습니다.'}else hint.textContent=HINT.design;if(place)boxOf(place)?.classList.add('wm-now')}
+function fit(){const pen=!slim.matches&&!design()&&on()&&body.classList.contains('pen-wide');if(!slim.matches&&!pen||zoom)return;const paper=$('paper'),[w,h]=dimensions(),W0=w*96/25.4,H0=h*96/25.4,k=Math.min(pen?1.6:1,Math.max(.2,(canvas.clientWidth-(pen?60:20))/W0));if(!canvas.clientWidth)return;scale=k;paper.style.transform='scale('+k+')';$('paperHolder').style.width=W0*k+'px';$('paperHolder').style.height=H0*k+'px';$('zoomLabel').textContent=Math.round(k*100)+'%'}
+function mark(a){place=a||null;const paper=$('paper');if(!paper)return;paper.querySelectorAll('.wm-area,.wm-now').forEach(n=>n.classList.remove('wm-area','wm-now'));if(!on())return;if(!design()){const all=W.areas(page());for(const x of all)boxOf(x)?.classList.add('wm-area');hint.textContent=all.length?HINT.write:'이 쪽에는 쓸 칸이 없습니다. 디자인에서 요소를 더하거나 잠금을 풀 수 있습니다.'}else hint.textContent=HINT.design;if(!design())hint.textContent=window.NBPen?.hintText()||hint.textContent;if(place)boxOf(place)?.classList.add('wm-now')}
 const base=renderPaper;renderPaper=function(){base();fit();mark(place);drawGrips();drawPick()};
 const baseSet=renderBlockSettings;renderBlockSettings=function(){baseSet();drawPick()};
 /* bring the place being written into the part of the screen above the sheet */
