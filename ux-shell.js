@@ -98,6 +98,11 @@ function showHome(){
  const hero=mk('header','ux-hero');const brand=mk('div','ux-hero-brand');
  const mark=mk('img','ux-hero-icon');mark.src='assets/icon-192.png?v=paper-atelier-1';mark.alt='';mark.width=56;mark.height=56;
  const word=mk('h1','ux-wordmark','Paper Atelier');word.lang='en';
+ // Render the wordmark only with its exact face; never flash the default heading.
+ if(document.fonts?.load)document.fonts.load('400 84px "PA Home Wordmark"',word.textContent)
+  .then(faces=>{if(faces.some(face=>face.family.replace(/["']/g,'')==='PA Home Wordmark'&&face.status==='loaded'))word.classList.add('ux-wordmark-ready')})
+  .catch(()=>{}); // The inline WOFF2 has no network dependency; keep other home controls available on decode failure.
+ else word.classList.add('ux-wordmark-ready');
  brand.append(mark,word,mk('p','ux-hero-ko','나만의 종이 공방'),mk('span','ux-hero-rule'),mk('p','ux-hero-tag','기록과 마음에 아름다움을 더하다'));
  const fig=mk('figure','ux-hero-art');const art=mk('img');art.src='assets/paper-atelier-hero.jpg?v=paper-atelier-1';art.alt='코튼 노트와 금빛 펜, 밀랍 인장 봉투';art.width=632;art.height=630;art.decoding='async';fig.append(art);
  hero.append(brand,fig);
