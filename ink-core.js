@@ -12,7 +12,7 @@
 (function(root){
 'use strict';
 const Paper=root.NBPaper||(typeof require==='function'?require('./paper-surface.js'):null);
-const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',AT=Object.fromEntries([...A].map((c,i)=>[c,i])),UNIT=.05,MARK_ALPHA=.42,LEVEL=.03,CHUNK=60,MAX=20000;
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',AT=Object.fromEntries([...A].map((c,i)=>[c,i])),UNIT=.05,MARK_ALPHA=.42,LEVEL=.03,CHUNK=60,MAX=20000,MAX_W=650;
 const r2=v=>Math.round(v*1000)/1000,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 /* ---------- points <-> text ---------- */
 function vlq(n){let v=n<0?-n*2+1:n*2,s='';do{const d=v%32;v=Math.floor(v/32);s+=A[d+(v?32:0)]}while(v);return s}
@@ -22,7 +22,7 @@ function decode(s){const n=[];let v=0,m=1;for(const c of s.d){const q=AT[c];v+=(
  const out=[];let x=0,y=0;for(let i=0;i+1<n.length;i+=2){x+=n[i];y+=n[i+1];out.push([x*UNIT,y*UNIT,s.f&&s.f[i/2]?AT[s.f[i/2]]/63:null])}return out}
 /* ---------- checking ---------- */
 const TEXT=/^[A-Za-z0-9+/]+$/;
-const validStroke=s=>!!s&&(s.t==='p'||s.t==='m')&&typeof s.c==='string'&&/^#[0-9a-f]{6}$/i.test(s.c)&&Number.isFinite(s.w)&&s.w>=.05&&s.w<=30&&typeof s.d==='string'&&s.d.length<=400000&&TEXT.test(s.d)&&(s.f==null||typeof s.f==='string'&&s.f.length<=200000&&TEXT.test(s.f))&&(s.r==null||s.t==='p'&&!!s.f&&Array.isArray(s.r)&&s.r.length===2&&s.r.every(Number.isFinite)&&s.r[0]>=.02&&s.r[0]<s.r[1]&&s.r[1]<=30)&&(s.o==null||Number.isFinite(s.o)&&s.o>=0&&s.o<=1)&&(s.cl==null||s.cl===true)&&(s.fc==null||typeof s.fc==='string'&&/^#[0-9a-f]{6}$/i.test(s.fc))&&(s.fo==null||Number.isFinite(s.fo)&&s.fo>=0&&s.fo<=1)&&(s.fr==null||s.fr==='nonzero'||s.fr==='evenodd')&&(s.sn==null||s.sn===true)&&(s.sf==null||Paper.valid(s.sf))&&(s.b==null||Paper.validBrush(s.b));
+const validStroke=s=>!!s&&(s.t==='p'||s.t==='m')&&typeof s.c==='string'&&/^#[0-9a-f]{6}$/i.test(s.c)&&Number.isFinite(s.w)&&s.w>=.05&&s.w<=MAX_W&&typeof s.d==='string'&&s.d.length<=400000&&TEXT.test(s.d)&&(s.f==null||typeof s.f==='string'&&s.f.length<=200000&&TEXT.test(s.f))&&(s.r==null||s.t==='p'&&!!s.f&&Array.isArray(s.r)&&s.r.length===2&&s.r.every(Number.isFinite)&&s.r[0]>=.02&&s.r[0]<s.r[1]&&s.r[1]<=MAX_W)&&(s.o==null||Number.isFinite(s.o)&&s.o>=0&&s.o<=1)&&(s.cl==null||s.cl===true)&&(s.fc==null||typeof s.fc==='string'&&/^#[0-9a-f]{6}$/i.test(s.fc))&&(s.fo==null||Number.isFinite(s.fo)&&s.fo>=0&&s.fo<=1)&&(s.fr==null||s.fr==='nonzero'||s.fr==='evenodd')&&(s.sn==null||s.sn===true)&&(s.sf==null||Paper.valid(s.sf))&&(s.b==null||Paper.validBrush(s.b));
 const valid=k=>!!k&&(k.paper==null||Paper.validState(k.paper))&&validBody(k);
 const validBody=k=>k?.v===4?!!k.L&&validArt(k)&&validFolders(k.L):k?.v===3?validBody({...k,v:k.L?2:1}):k?.v===2?validArt(k):!!k&&k.v===1&&Array.isArray(k.box)&&k.box.length===2&&k.box.every(n=>Number.isFinite(n)&&n>0&&n<=2000)&&Array.isArray(k.s)&&k.s.length<=MAX&&k.s.every(validStroke);
 /* ---------- a finished stroke ---------- */
@@ -35,7 +35,7 @@ function simplify(pts,w,tol=.045,r=null){if(pts.length<3)return pts.slice();cons
  return pts.filter((_,i)=>keep[i])}
 function stroke({tool,color,width,points,range=null,opacity=null,closed=false,fillColor=null,fillOpacity=null,fillRule=null,strokeNone=false}){const f=points.map(p=>p[2]).filter(v=>v!=null),felt=tool==='p'&&f.length===points.length&&Math.max(...f)-Math.min(...f)>.02,src=felt?points:points.map(p=>[p[0],p[1],null]),r=range&&tool==='p'&&f.length===points.length?range.map(r2):null;
  /* one pressure all along is one width */
- if(r)width=clamp(r2(widthAt(0,f.reduce((a,b)=>a+b,0)/f.length,r)),.05,30);
+ if(r)width=clamp(r2(widthAt(0,f.reduce((a,b)=>a+b,0)/f.length,r)),.05,MAX_W);
  const pts=simplify(src,width,.045,felt?r:null),s={t:tool,c:color,w:width,d:encode(pts)};if(felt){s.f=pressures(pts);if(r)s.r=r}if(opacity!=null&&Number.isFinite(opacity)&&opacity<1&&opacity>=0)s.o=r2(clamp(opacity,0,1));if(closed&&pts.length>=3)s.cl=true;if(fillColor&&/^#[0-9a-f]{6}$/i.test(fillColor)){s.fc=fillColor.toLowerCase();if(fillOpacity!=null&&Number.isFinite(fillOpacity)&&fillOpacity<1&&fillOpacity>=0)s.fo=r2(clamp(fillOpacity,0,1));if(fillRule==='evenodd')s.fr='evenodd'}if(strokeNone)s.sn=true;return s}
 const add=(ink,s,box)=>({...ink,v:ink?.v===3||s.b||s.sf?3:1,box:ink?ink.box:box.map(r2),s:[...(ink?ink.s:[]),s]});
 const without=(ink,gone)=>{const s=ink.s.filter(q=>!gone.has(q));return s.length?{...ink,s}:ink.paper?{...ink,s:[]}:null};
@@ -102,7 +102,7 @@ const bounds=list=>list.reduce((b,s)=>{const q=boxOf(s);return [Math.min(b[0],q[
 function rows(list){const out=[];for(const s of [...list].sort((a,b)=>shape(b).bb[3]-shape(b).bb[1]-(shape(a).bb[3]-shape(a).bb[1]))){const [,t,,b]=shape(s).bb,m=(t+b)/2,r=out.find(r=>m>=r.t-(r.b-r.t)*.25&&m<=r.b+(r.b-r.t)*.25);if(r){r.s.push(s);r.t=Math.min(r.t,t);r.b=Math.max(r.b,Math.min(b,r.b+(r.b-r.t)*.25))}else out.push({s:[s],t,b})}
  return out.sort((a,b)=>a.t-b.t).map(r=>({top:r.t,bottom:r.b,s:list.filter(s=>r.s.includes(s))}))}
 /* strokes back onto a page whose handwriting may have another measure */
-function join(ink,src,id){if(!ink)return {...src};if(ink.L){const s=join({v:1,box:ink.box,s:[]},src).s;return change(ink,ink.L.some(l=>l.i===id)?id:ink.L[0].i,l=>({s:[...l.s,...s]}))}const kx=ink.box[0]/src.box[0],ky=ink.box[1]/src.box[1],same=Math.abs(kx-1)<1e-6&&Math.abs(ky-1)<1e-6;return {...ink,v:ink.v===3||src.v===3?3:ink.v,s:[...ink.s,...(same?src.s:src.s.map(s=>({...s,w:clamp(Math.round(s.w*Math.sqrt(kx*ky)*1000)/1000,.05,30),...(s.r?{r:s.r.map(v=>clamp(r2(v*Math.sqrt(kx*ky)),.02,30))}:{}),d:encode(decode(s).map(q=>[q[0]*kx,q[1]*ky]))})))]}}
+function join(ink,src,id){if(!ink)return {...src};if(ink.L){const s=join({v:1,box:ink.box,s:[]},src).s;return change(ink,ink.L.some(l=>l.i===id)?id:ink.L[0].i,l=>({s:[...l.s,...s]}))}const kx=ink.box[0]/src.box[0],ky=ink.box[1]/src.box[1],same=Math.abs(kx-1)<1e-6&&Math.abs(ky-1)<1e-6;return {...ink,v:ink.v===3||src.v===3?3:ink.v,s:[...ink.s,...(same?src.s:src.s.map(s=>({...s,w:clamp(Math.round(s.w*Math.sqrt(kx*ky)*1000)/1000,.05,MAX_W),...(s.r?{r:s.r.map(v=>clamp(r2(v*Math.sqrt(kx*ky)),.02,MAX_W))}:{}),d:encode(decode(s).map(q=>[q[0]*kx,q[1]*ky]))})))]}}
 /* ---------- objects and layers (PA-ART-OBJECT-LAYER-STUDIO-INTEGRATION-01) ----------
    A page with nothing but strokes stays {v:1,s}. Layers or objects make it
      {v:2, box, L:[{i:id, n:name, h?:hidden, k?:locked, o?:opacity, u?:under the words, s:[item]}]}   bottom layer first
@@ -155,7 +155,7 @@ const boxOf=q=>isObj(q)?around(cornersOf(frame(q)).map(p=>put(q.m||ONE,p))):shap
 function leaves(items,m=ONE,out=[]){for(const q of items)if(q.t==='g')leaves(q.s,mul(m,q.m||ONE),out);else out.push({q,m:q.t==='i'?mul(m,q.m||ONE):m});return out}
 const assets=ink=>[...new Set([...layersOf(ink).flatMap(l=>leaves(l.s)).flatMap(x=>x.q.t==='i'?[x.q.a]:x.q.sf?.asset?[x.q.sf.asset]:[]),...([ink?.paper?.background?.asset,ink?.paper?.future?.asset].filter(Boolean))])];
 /* the strokes as they are seen, as plain strokes: for reading handwriting and measuring */
-function plain(items){return leaves(items).filter(x=>x.q.t!=='i').map(({q,m})=>{if(same1(m))return q;const k=Math.sqrt(Math.abs(det(m)));return {...q,w:clamp(r2(q.w*k),.05,30),...(q.r?{r:[clamp(r2(q.r[0]*k),.02,29),clamp(r2(q.r[1]*k),.03,30)]}:{}),d:encode(decode(q).map(p=>put(m,p)))}})}
+function plain(items){return leaves(items).filter(x=>x.q.t!=='i').map(({q,m})=>{if(same1(m))return q;const k=Math.sqrt(Math.abs(det(m)));return {...q,w:clamp(r2(q.w*k),.05,MAX_W),...(q.r?{r:[clamp(r2(q.r[0]*k),.02,MAX_W-1),clamp(r2(q.r[1]*k),.03,MAX_W)]}:{}),d:encode(decode(q).map(p=>put(m,p)))}})}
 const strokes=ink=>layersOf(ink).filter(l=>!l.f&&!layerState(ink,l).h).flatMap(l=>plain(l.s));
 /* ---------- finding ---------- */
 const inBox=(b,p)=>p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3];
@@ -198,6 +198,6 @@ function paintRun(ctx,list){const a=ctx.globalAlpha;for(const p of parts(list)){
 function paintItems(ctx,items){let run=[];const end=()=>{if(run.length)paintRun(ctx,run);run=[]};for(const q of items){if(!isObj(q)){run.push(q);continue}end();veil(ctx,q.o,boxOf(q),c=>{c.save();if(q.m)c.transform(...q.m);if(q.c){c.beginPath();c.rect(q.c[0],q.c[1],q.c[2]-q.c[0],q.c[3]-q.c[1]);c.clip()}if(q.t==='g')paintItems(c,q.s);else{const im=pics.get(q.a);if(im){c.imageSmoothingQuality='high';c.drawImage(im,q.x,q.y,q.w,q.h)}}c.restore()})}end()}
 /* the pictures must be there before paint(); returns the ones that are not */
 async function ready(ink){const lost=[];if(!ink?.L)return lost;await store()?.init?.();for(const id of assets(ink))try{pics.set(id,await store().image(id))}catch{pics.delete(id);lost.push(id)}return lost}
-const api={validFolders,layerState,renderLayers,mergeLayers,groupLayers,ungroupLayer,reorderLayers,keepPaper,ONE,mul,inv,put,det,isObj,BASE,LAYERS,DEEP,layersOf,compose,change,full,frame,boxOf,leaves,assets,plain,strokes,touches,topAt,rub,rubFade,moved,lift,swap,deep,group,canOpen,openGroup,merge,objNode,ready,inside,bounds,rows,join,UNIT,MAX,encode,decode,valid,simplify,stroke,add,without,lines,runs,contour,parts,scale,paint,layer,update,pathNode,hits,widthAt,withinRule,pathLength};
+const api={validFolders,layerState,renderLayers,mergeLayers,groupLayers,ungroupLayer,reorderLayers,keepPaper,ONE,mul,inv,put,det,isObj,BASE,LAYERS,DEEP,layersOf,compose,change,full,frame,boxOf,leaves,assets,plain,strokes,touches,topAt,rub,rubFade,moved,lift,swap,deep,group,canOpen,openGroup,merge,objNode,ready,inside,bounds,rows,join,UNIT,MAX,MAX_W,encode,decode,valid,simplify,stroke,add,without,lines,runs,contour,parts,scale,paint,layer,update,pathNode,hits,widthAt,withinRule,pathLength};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NBInk=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

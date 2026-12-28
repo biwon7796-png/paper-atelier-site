@@ -44,7 +44,7 @@ function brushStudio(host,opts){
  if(customPresets.length){
   const cBox=mk('div','brush-studio-strip');cBox.append(mk('span','pen-label','저장한 화구 프리셋'));
   const cRow=mk('div','brush-chip-row');
-  for(const cp of customPresets){const grp=mk('span','brush-custom-item');grp.append(button(cp.name,()=>onSelect(P.clone(cp.brush)),'brush-chip'),button('×',()=>onDeletePreset?.(cp.id),'brush-chip-del'));cRow.append(grp)}
+  for(const cp of customPresets){const grp=mk('span','brush-custom-item');const lbl=cp.width?cp.name+' ('+(cp.width>=10?Math.round(cp.width):cp.width)+'mm)':cp.name;grp.append(button(lbl,()=>onSelect(P.clone(cp.brush),cp.width),'brush-chip'),button('×',()=>onDeletePreset?.(cp.id),'brush-chip-del'));cRow.append(grp)}
   cBox.append(cRow);wrap.append(cBox);
  }
  if(curB&&curDef){

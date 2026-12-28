@@ -23,7 +23,7 @@ function pages(){const i=state.pages.indexOf(page());where.textContent=(i+1)+' /
 const big=mk('button','pen-focus-btn','집중 드로잉',()=>focus(true));big.title='종이만 크게 놓고 그리기';tools.after(big);
 function options(){opts.replaceChildren();const s=set[tool];if(s&&tool!=='fill')last=tool;
  if(tool==='fill'){const fs=set.fill;opts.append(colours(fs,()=>{fs.none=false;addRecentColor(fs.color);options()}),on(btn('pen-nofill','채우기 없음',()=>{fs.none=!fs.none;options()}),fs.none),inlineSlider('투명도',0,100,5,Math.round(fs.opacity*100),v=>v+'%',v=>{fs.opacity=+v/100}),eyedropBtn(c=>{fs.color=c;fs.none=false;options()}))}
- else if(s){const bm=btn('pen-brush-lib-btn',activeMaterial?'화구: '+(NBPaper.C.brushes.find(x=>x.id===activeMaterial.id)?.name||'화구'):'전문 화구',()=>show_('brush',bm));bm.setAttribute('aria-haspopup','dialog');bm.setAttribute('aria-expanded','false');if(activeMaterial)bm.classList.add('is-active');opts.append(bm,colours(s,()=>{addRecentColor(s.color);options()}),widths(tool,options),inlineSlider('투명도',5,100,5,Math.round((s.opacity??1)*100),v=>v+'%',v=>{s.opacity=v/100}),eyedropBtn(c=>{s.color=c;options()}),on(btn('pen-autoclose','자동 닫힘',()=>{autoClose=!autoClose;keepPrefs();options()}),autoClose));if(tool==='pen'){const b=btn('pen-press-btn','필압',()=>show_('press',b));b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');opts.append(b)}}
+ else if(s){const bm=btn('pen-brush-lib-btn',activeMaterial?'화구: '+(NBPaper.C.brushes.find(x=>x.id===activeMaterial.id)?.name||'화구'):'전문 화구',()=>show_('brush',bm));bm.setAttribute('aria-haspopup','dialog');bm.setAttribute('aria-expanded','false');if(activeMaterial)bm.classList.add('is-active');const sz=btn('pen-size-pill',(s.width>=10?Math.round(s.width):Number(s.width).toFixed(2))+'mm',()=>show_('brush',sz));sz.title='브러시 크기 조절 (0.05~'+maxBrushWidth()+'mm)';opts.append(bm,colours(s,()=>{addRecentColor(s.color);options()}),widths(tool,options),sz,inlineSlider('투명도',5,100,5,Math.round((s.opacity??1)*100),v=>v+'%',v=>{s.opacity=v/100}),eyedropBtn(c=>{s.color=c;options()}),on(btn('pen-autoclose','자동 닫힘',()=>{autoClose=!autoClose;keepPrefs();options()}),autoClose));if(tool==='pen'){const b=btn('pen-press-btn','필압',()=>show_('press',b));b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');opts.append(b)}}
  if(tool==='eraser')opts.append(inlineSlider('크기',.5,20,.5,eraser.size,v=>Number(v).toFixed(1)+'mm',v=>{eraser.size=+v}),inlineSlider('지우기 강도',10,100,5,Math.round(eraser.opacity*100),v=>v+'%',v=>{eraser.opacity=v/100}),mk('button','pen-clear',clearName(),clear));
  if(tool==='select'&&art.picked.length)opts.append(...chosen());
  if(s||tool==='eraser'||!M.desk&&tool==='select'&&!art.picked.length)opts.append(byHand(options));
@@ -38,22 +38,54 @@ function choose(k,stay){if(eyedropper)stopEyedropper();if(live)stop(false);shut(
    A pen with pressure takes its width from the hand alone, from thin to thick; the chosen width is for a mouse, a finger and
    a pen without pressure. raw -> 0..1 within what this pen really gives (lo, hi) -> curve -> a place between thin and thick
    by ratio (NBInk.widthAt). The three feels differ in the curve only, so each reaches both ends. Kept in nb-ux. */
-const CURVE={soft:.6,standard:1,firm:1.7},FEELS=[['soft','부드럽게'],['standard','표준'],['firm','단단하게']],EVEN={lo:.02,hi:.8,thin:.1,thick:8},feel={mode:'standard',...EVEN};
-try{const ux=JSON.parse(localStorage.getItem('nb-ux')||'{}'),v=ux.penPressure||{},n=Number.isFinite;if(Object.hasOwn(CURVE,v.mode))feel.mode=v.mode;if(n(v.lo)&&n(v.hi)&&v.lo>=0&&v.hi<=1&&v.hi-v.lo>=.1)Object.assign(feel,{lo:v.lo,hi:v.hi});if(n(v.thin)&&n(v.thick)&&v.thin>=.1&&v.thin<=1&&v.thick>v.thin&&v.thick<=8)Object.assign(feel,{thin:v.thin,thick:v.thick});if(typeof ux.autoClose==='boolean')autoClose=ux.autoClose;if(Array.isArray(ux.recentColors))recentColors=ux.recentColors.filter(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)).map(c=>c.toLowerCase()).slice(0,12);if(Array.isArray(ux.recentBrushes))recentBrushes=ux.recentBrushes.filter(x=>x&&typeof x.id==='string'&&typeof x.preset==='string').slice(0,8);if(Array.isArray(ux.favoriteBrushes))favoriteBrushes=ux.favoriteBrushes.filter(id=>typeof id==='string').slice(0,15);if(Array.isArray(ux.customBrushPresets))customBrushPresets=ux.customBrushPresets.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&NBPaper.validBrush(x.brush)).slice(0,24)}catch{}
-const keepPrefs=()=>{try{localStorage.setItem('nb-ux',JSON.stringify({...JSON.parse(localStorage.getItem('nb-ux')||'{}'),penPressure:{...feel},autoClose,recentColors,recentBrushes,favoriteBrushes,customBrushPresets}))}catch{}};
+const CURVE={soft:.38,standard:.6,firm:1},FEELS=[['soft','부드럽게'],['standard','표준'],['firm','단단하게']],TARGETS=[['size','크기'],['opacity','투명도'],['both','크기+투명도'],['none','적용 안 함']],EVEN={lo:.02,hi:.8,thin:.1,thick:8,target:'size',minRatio:.4},feel={v:2,mode:'standard',...EVEN};
+const WIDE_MODES=new Set(['watercolor','oil','acrylic','oriental','charcoal','pastel','crayon']);
+const pageShortSide=()=>{const [w,h]=dimensions();return Math.min(w,h)};
+const maxBrushWidth=()=>Math.min(I.MAX_W,Math.max(150,Math.round(pageShortSide()*1.5)));
+const r2w=v=>Math.round(v*100)/100;
+let diagHud=null,diagOn=false;
+try{const ux=JSON.parse(localStorage.getItem('nb-ux')||'{}'),v=ux.penPressure||{},n=Number.isFinite;
+ if(v&&Object.keys(v).length&&!v.v){
+  if(v.mode==='soft')feel.mode='standard';
+  else if(v.mode==='standard')feel.mode='firm';
+  else if(v.mode==='firm'){feel.mode='firm';feel.gamma=1.7}
+ }else if(Object.hasOwn(CURVE,v.mode)){feel.mode=v.mode;if(n(v.gamma)&&v.gamma>=.2&&v.gamma<=3)feel.gamma=v.gamma}
+ if(n(v.lo)&&n(v.hi)&&v.lo>=0&&v.hi<=1&&v.hi-v.lo>=.1)Object.assign(feel,{lo:v.lo,hi:v.hi});
+ if(n(v.thin)&&n(v.thick)&&v.thin>=.1&&v.thin<=1&&v.thick>v.thin&&v.thick<=8)Object.assign(feel,{thin:v.thin,thick:v.thick});
+ if(['size','opacity','both','none'].includes(v.target))feel.target=v.target;
+ if(n(v.minRatio)&&v.minRatio>=.05&&v.minRatio<=1)feel.minRatio=v.minRatio;
+ if(typeof ux.autoClose==='boolean')autoClose=ux.autoClose;
+ if(Array.isArray(ux.recentColors))recentColors=ux.recentColors.filter(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)).map(c=>c.toLowerCase()).slice(0,12);
+ if(Array.isArray(ux.recentBrushes))recentBrushes=ux.recentBrushes.filter(x=>x&&typeof x.id==='string'&&typeof x.preset==='string').slice(0,8);
+ if(Array.isArray(ux.favoriteBrushes))favoriteBrushes=ux.favoriteBrushes.filter(id=>typeof id==='string').slice(0,15);
+ if(Array.isArray(ux.customBrushPresets))customBrushPresets=ux.customBrushPresets.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&NBPaper.validBrush(x.brush)).slice(0,24)}catch{}
+const keepPrefs=()=>{try{localStorage.setItem('nb-ux',JSON.stringify({...JSON.parse(localStorage.getItem('nb-ux')||'{}'),penPressure:{...feel,v:2},autoClose,recentColors,recentBrushes,favoriteBrushes,customBrushPresets}))}catch{}};
 const keepFeel=keepPrefs;
 function addRecentColor(hex){if(typeof hex!=='string'||!/^#[0-9a-f]{6}$/i.test(hex))return;const c=hex.toLowerCase();recentColors=[c,...recentColors.filter(x=>x!==c)].slice(0,12);keepPrefs()}
 function addRecentBrush(b){if(!b?.id||!b?.preset)return;recentBrushes=[{id:b.id,preset:b.preset},...recentBrushes.filter(x=>!(x.id===b.id&&x.preset===b.preset))].slice(0,8);keepPrefs()}
-function selectMaterialBrush(b,close=true){if(!NBPaper.validBrush(b))return;activeMaterial=NBPaper.clone(b);addRecentBrush(activeMaterial);const k=b.id==='PA-BR-09'?'marker':'pen';set[k].width=clamp(Math.round(b.size/3.78*100)/100,.1,20);if(Number.isFinite(b.opacity))set[k].opacity=clamp(Math.round(b.opacity*20)/20,.05,1);if(close)shut();if(tool!==k)choose(k);else options()}
-const place=raw=>Math.pow(clamp((raw-feel.lo)/(feel.hi-feel.lo),0,1),CURVE[feel.mode]);
+function selectMaterialBrush(b,close=true,widthMm=null){if(!NBPaper.validBrush(b))return;activeMaterial=NBPaper.clone(b);addRecentBrush(activeMaterial);const k=b.id==='PA-BR-09'?'marker':'pen';const targetW=Number.isFinite(widthMm)?widthMm:Math.round(b.size/3.78*100)/100;set[k].width=clamp(r2w(targetW),.05,maxBrushWidth());if(Number.isFinite(b.opacity))set[k].opacity=clamp(Math.round(b.opacity*20)/20,.05,1);if(close)shut();if(tool!==k)choose(k);else options()}
+const place=raw=>Math.pow(clamp((raw-feel.lo)/(feel.hi-feel.lo),0,1),feel.gamma??CURVE[feel.mode]);
 /* a pen that has no pressure says 0.5 (or 0) all the time: until it says anything else, its width stays the chosen one */
 let presses=false,readout=null,lastRead='';
 const hold=()=>({felt:null,range:[feel.thin,feel.thick]});
 function sense(H,e){const p=e.pressure;if(p>0&&p!==.5)presses=true;if(p>0)H.felt=H.felt==null?p:H.felt*.25+p*.75;H.raw=p;return place(H.felt??.5)}
-function tell(H,width){lastRead=presses?'원본 '+Math.round((H.raw||H.felt||0)*100)+'% · 보정 '+Math.round(place(H.felt??.5)*100)+'% · 굵기 '+I.widthAt(0,place(H.felt??.5),H.range).toFixed(2)+'mm':'필압 없음 · 굵기 '+width.toFixed(2)+'mm';if(readout?.isConnected)readout.textContent=lastRead}
+function rangeFor(widthMm,mat){
+ if(feel.target==='none'||feel.target==='opacity')return null;
+ /* keep the original 0.1-8mm handwriting dynamic range only for default fine vector pen (no material, <=1.5mm) */
+ if(!mat&&widthMm<=1.5)return [feel.thin,feel.thick];
+ const mode=mat&&NBPaper.C.brushes.find(b=>b.id===mat.id)?.mode;
+ const isWide=widthMm>=15||WIDE_MODES.has(mode);
+ const floor=isWide?Math.max(feel.minRatio,.55):feel.minRatio;
+ const minW=Math.max(.05,r2w(widthMm*floor));
+ const maxW=Math.min(I.MAX_W,Math.max(minW+.05,r2w(widthMm)));
+ return [minW,maxW];
+}
+function setDiagnostics(v){diagOn=!!v;if(diagOn){if(!diagHud){diagHud=mk('output','pen-diag-hud','진단 대기 중 (펜·마우스로 그어 보세요)');body.append(diagHud)}diagHud.hidden=false}else if(diagHud)diagHud.hidden=true}
+function tell(H,width,ptrType='pen'){const corr=place(H.felt??.5),hasR=!!H.range,finalW=presses&&hasR?I.widthAt(width,corr,H.range):width;lastRead=presses?'원본 '+Math.round((H.raw||H.felt||0)*100)+'% · 보정 '+Math.round(corr*100)+'% · 굵기 '+finalW.toFixed(2)+'mm':'필압 없음 · 굵기 '+width.toFixed(2)+'mm';if(readout?.isConnected)readout.textContent=lastRead;if(diagOn&&diagHud){diagHud.textContent=`[${ptrType}] raw=${(H.raw??0).toFixed(2)} corr=${corr.toFixed(2)} | 설정=${width.toFixed(2)}mm | 적용=${feel.target} min=${Math.round(feel.minRatio*100)}% | 범위=${hasR?H.range.map(v=>v.toFixed(2)).join('~')+'mm':'고정'} -> 최종=${finalW.toFixed(2)}mm`}}
 /* what is drawn, on the page and in the trial field alike */
-const looks=L=>L.pen&&L.t==='p'&&presses&&L.pts.every(q=>q[2]!=null)?{pts:L.pts,w:L.width,r:L.range}:{pts:L.pts.map(q=>[q[0],q[1],null]),w:L.width,r:null};
-const finished=L=>{const v=looks(L);return {...I.stroke({tool:L.t,color:L.color,width:v.w,points:v.pts,range:v.r,opacity:L.opacity,closed:!!L.willClose}),...(L.material?{b:L.material}:{}),...(L.surface?{sf:L.surface}:{})}};
+const looks=L=>{const useSize=L.pen&&L.t==='p'&&presses&&L.range&&(feel.target==='size'||feel.target==='both')&&L.pts.every(q=>q[2]!=null);return useSize?{pts:L.pts,w:L.width,r:L.range}:{pts:L.pts.map(q=>[q[0],q[1],null]),w:L.width,r:null}};
+const opacityOf=L=>{const base=L.opacity??1;if(!L.pen||!presses||(feel.target!=='opacity'&&feel.target!=='both')||!L.pts.length)return base;const ps=L.pts.map(q=>q[2]).filter(v=>v!=null);if(!ps.length)return base;const avg=ps.reduce((a,b)=>a+b,0)/ps.length;return clamp(r2w(base*(feel.minRatio+(1-feel.minRatio)*avg)),.05,1)};
+const finished=L=>{const v=looks(L);return {...I.stroke({tool:L.t,color:L.color,width:v.w,points:v.pts,range:v.r,opacity:opacityOf(L),closed:!!L.willClose}),...(L.material?{b:L.material}:{}),...(L.surface?{sf:L.surface}:{})}};
 /* one press for mouse, finger and pen: a real pen slips a little, and then the browser sends no click */
 function tap(b,fn){let at=-1e9,down=null;b.addEventListener('pointerdown',e=>{down=e.pointerType==='pen'&&e.button===0?e.pointerId:null});b.addEventListener('pointerup',e=>{if(down!==e.pointerId)return;down=null;const r=b.getBoundingClientRect();if(e.clientX<r.left-6||e.clientX>r.right+6||e.clientY<r.top-6||e.clientY>r.bottom+6)return;at=now();fn(e)});b.addEventListener('click',e=>{if(now()-at>500)fn(e)});return b}
 const btn=(c,text,fn)=>tap(mk('button',c,text),fn),group=(label,...n)=>{const g=mk('div','pen-set');g.setAttribute('role','group');g.setAttribute('aria-label',label);g.append(...n);return g},on=(b,v)=>{b.setAttribute('aria-pressed',String(v));return b};
@@ -70,10 +102,12 @@ function trial(){const box=mk('div','pen-trial'),cv=el('canvas'),say=mk('p','pen
   if(step===1){light=v[Math.floor(v.length*.4)];step=2;say.textContent='2 / 2  힘껏 눌러 길게 한 번 그으세요.';return}
   const firm=v[Math.floor(v.length*.6)];if(firm-light<.12){step=1;say.textContent='두 힘의 차이가 작습니다. 다시, 아주 살살 한 번 그으세요.';return}step=0;Object.assign(feel,{lo:Math.round(light*1000)/1000,hi:Math.round(firm*1000)/1000});keepFeel();list.length=0;paint();say.textContent='내 펜에 맞췄습니다 (원본 '+Math.round(light*100)+'~'+Math.round(firm*100)+'%).'}
  const acts=mk('div','pen-set');acts.append(btn('','내 펜에 맞추기',()=>{step=1;list.length=0;paint();say.textContent='1 / 2  아주 살살, 길게 한 번 그으세요.'}),btn('','시험 영역 지우기',()=>{list.length=0;paint()}));box.append(cv,readout,say,acts);box.paint=paint;return box}
-function pressPanel(){const box=mk('div','pen-press'),modes=group('필압 감도');for(const [m,l] of FEELS){const b=btn('pen-pressure',l,()=>{feel.mode=m;keepFeel();for(const x of modes.children)on(x,x.dataset.pressure===m)});b.dataset.pressure=m;modes.append(on(b,feel.mode===m))}
+function pressPanel(){const box=mk('div','pen-press'),modes=group('필압 감도');for(const [m,l] of FEELS){const b=btn('pen-pressure',l,()=>{feel.mode=m;delete feel.gamma;keepFeel();for(const x of modes.children)on(x,x.dataset.pressure===m)});b.dataset.pressure=m;modes.append(on(b,feel.mode===m&&!feel.gamma))}
+ const targets=group('필압 적용 방식');for(const [k,l] of TARGETS){const b=btn('pen-pressure-target',l,()=>{feel.target=k;keepFeel();for(const x of targets.children)on(x,x.dataset.target===k)});b.dataset.target=k;targets.append(on(b,feel.target===k))}
+ const minRow=sliderRow('최소 크기 비율',10,100,5,Math.round(feel.minRatio*100),v=>v+'%',v=>{feel.minRatio=v/100;keepFeel()});
  const more=el('details','pen-more');more.append(el('summary','','필압 세부 설정'));const sync=[];
  for(const [label,key,min,max,step] of [['가장 가는 굵기','thin',.1,1,.05],['가장 굵은 굵기','thick',1.5,8,.5]]){const l=el('label','',label+' '),v=el('span'),r=el('input');Object.assign(r,{type:'range',min,max,step});r.setAttribute('aria-label',label);const show=()=>{r.value=feel[key];v.textContent=feel[key]+'mm'};r.oninput=()=>{feel[key]=+r.value;keepFeel();v.textContent=feel[key]+'mm'};show();sync.push(show);l.append(v,r);more.append(l)}
- more.append(btn('','처음 값으로',()=>{Object.assign(feel,EVEN);keepFeel();for(const f of sync)f()}));const t=trial();box.append(modes,t,more);box.shown=t.paint;return box}
+ more.append(on(btn('','실시간 입력 진단 표시',e=>{setDiagnostics(!diagOn);on(e.currentTarget,diagOn)}),diagOn),btn('','처음 값으로',()=>{Object.assign(feel,{v:2,mode:'standard',...EVEN});delete feel.gamma;keepFeel();for(const f of sync)f();for(const x of modes.children)on(x,x.dataset.pressure==='standard');for(const x of targets.children)on(x,x.dataset.target==='size')}));const t=trial();box.append(modes,targets,minRow,t,more);box.shown=t.paint;return box}
 /* ---------- brushes, colours, widths: the same parts in the row and in the menus ----------
    A new brush is one more line in BRUSHES; the bar itself never grows. */
 let activeMaterial=null;
@@ -109,7 +143,33 @@ const menu=mk('div','pen-menu');menu.hidden=true;menu.setAttribute('role','dialo
 function shut(){art?.endOpacity?.();if(!menuKind)return;show(page().ink||null);menuKind='';menu.hidden=true;menu.replaceChildren();readout=null;menuFrom?.setAttribute('aria-expanded','false');menuFrom=null}
 function show_(kind,from){const same=menuKind===kind;shut();if(same)return;fillMenu(kind);menuKind=kind;menuFrom=from;from?.setAttribute('aria-expanded','true');menu.hidden=false;menu.scrollTop=0;place_();menu.firstChild.shown?.()}
 function place_(){const a=(menuFrom?.isConnected?menuFrom:dock).getBoundingClientRect(),r=menu.getBoundingClientRect(),low=art.strip.contains(menuFrom),side=!low&&focused()&&dock.offsetHeight>dock.offsetWidth,x=side?a.right+12:a.left+a.width/2-r.width/2,y=side?a.top:low?a.top-r.height-14:focused()?dock.getBoundingClientRect().top-r.height-8:a.bottom+8;menu.style.left=clamp(x,8,Math.max(8,innerWidth-r.width-8))+'px';menu.style.top=clamp(y,8,Math.max(8,innerHeight-r.height-8))+'px'}
-function fillMenu(kind){const box=mk('div','pen-menu-in');menu.classList.toggle('art-layer-popover',kind==='art-layers');menu.setAttribute('aria-label',{brush:'브러시',color:'색상',press:'필압',eraser:'지우개',paper:'종이·캔버스'}[kind]||art.titles[kind]);
+function sizeControls(cs){
+ const minW=.05,maxW=maxBrushWidth(),short=pageShortSide();
+ const toPos=w=>Math.round(1000*Math.log(clamp(w,minW,maxW)/minW)/Math.log(maxW/minW));
+ const fromPos=pos=>{const raw=minW*Math.pow(maxW/minW,clamp(pos,0,1000)/1000);return raw<1?Math.round(raw*20)/20:raw<10?Math.round(raw*10)/10:Math.round(raw)};
+ const wrap=mk('div','pen-size-box'),top=mk('div','pen-size-row');
+ const rng=el('input');Object.assign(rng,{type:'range',min:0,max:1000,step:1,value:toPos(cs.width)});rng.setAttribute('aria-label','브러시 크기');
+ const num=el('input','pen-size-num');Object.assign(num,{type:'number',min:minW,max:maxW,step:'any',value:r2w(cs.width)});num.setAttribute('aria-label','브러시 크기 숫자');
+ const applyW=v=>{const w=clamp(r2w(v),minW,maxW);cs.width=w;rng.value=toPos(w);num.value=w;options()};
+ const stepOf=w=>w<1?.05:w<10?.5:w<50?2:10;
+ const minus=btn('pen-step-btn','−',()=>applyW(cs.width-stepOf(cs.width))),plus=btn('pen-step-btn','＋',()=>applyW(cs.width+stepOf(cs.width)));
+ minus.setAttribute('aria-label','크기 줄이기');plus.setAttribute('aria-label','크기 키우기');
+ rng.oninput=()=>applyW(fromPos(+rng.value));
+ num.onchange=()=>{const n=parseFloat(num.value);if(Number.isFinite(n))applyW(n);else num.value=r2w(cs.width)};
+ top.append(mk('span','','크기'),minus,rng,plus,num,mk('span','','mm'));
+ const quick=group('빠른 크기',
+  ...[
+   ['세필',1],
+   ['중형',10],
+   ['대형',40],
+   ['광폭',Math.round(short*.5)],
+   ['초대형',Math.round(short)],
+   ['150%',Math.min(I.MAX_W,Math.round(short*1.5))]
+  ].map(([lbl,val])=>{const b=btn('pen-quick-size',lbl,()=>applyW(val));b.dataset.quickSize=val;b.title=val+'mm';return b})
+ );
+ wrap.append(top,quick);return wrap;
+}
+function fillMenu(kind){const box=mk('div','pen-menu-in');menu.classList.toggle('art-layer-popover',kind==='art-layers');menu.setAttribute('aria-label',{brush:'브러시',color:'색상',fill:'채우기',press:'필압',eraser:'지우개',paper:'종이·캔버스'}[kind]||art.titles[kind]);
  if(kind==='color'){const s=tool==='fill'?set.fill:(set[tool]||set.pen);box.append(colours(s,c=>{if(tool==='fill')s.none=false;addRecentColor(s.color);shut();options()}));const rec=recentRow(c=>{s.color=c;if(tool==='fill')s.none=false;addRecentColor(c);shut();options()},s.color);if(rec)box.append(rec);box.append(eyedropBtn(c=>{s.color=c;if(tool==='fill')s.none=false;options()}));NBPaperUI.harmony(box,s.color,c=>{s.color=c;if(tool==='fill')s.none=false;addRecentColor(c);shut();options()})}
  else if(kind==='fill'){const fs=set.fill;box.append(colours(fs,()=>{fs.none=false;addRecentColor(fs.color);shut();options()}));const rec=recentRow(c=>{fs.color=c;fs.none=false;addRecentColor(c);shut();options()},fs.color);if(rec)box.append(rec);box.append(sliderRow('채우기 투명도',0,100,5,Math.round(fs.opacity*100),v=>v+'%',v=>{fs.opacity=v/100;options()}),group('채우기 옵션',on(btn('','채우기 없음',()=>{fs.none=!fs.none;shut();options()}),fs.none),eyedropBtn(c=>{fs.color=c;fs.none=false;options()})),group('채우기 규칙',on(btn('','Non-Zero',()=>{fs.rule='nonzero';shut();options()}),fs.rule==='nonzero'),on(btn('','Even-Odd',()=>{fs.rule='evenodd';shut();options()}),fs.rule==='evenodd')))}
  else if(kind==='paper')NBPaperUI.fill(box,{shut,options,flush,geo,keep,place:place_});
@@ -118,9 +178,9 @@ function fillMenu(kind){const box=mk('div','pen-menu-in');menu.classList.toggle(
  else if(kind==='press'){const p=pressPanel();box.append(p);box.shown=p.shown}
  else{const pickTool=k=>()=>{activeMaterial=null;shut();choose(k)},g=group('브러시');g.classList.add('pen-brushes');for(const [k,l] of BRUSHES){const b=btn('pen-brush',null,pickTool(k)),i=el('i');i.style.cssText='height:'+(k==='marker'?12:4)+'px;background:'+set[k].color+(k==='marker'?';opacity:.5':'');b.append(i,l);g.append(on(b,tool===k))}
   const curKey=set[tool]&&tool!=='fill'?tool:last,cs=set[curKey],sl=mk('div','pen-sliders');
-  sl.append(sliderRow('크기',curKey==='marker'?1:.1,curKey==='marker'?20:8,curKey==='marker'?.5:.05,cs.width,v=>Number(v).toFixed(curKey==='marker'?1:2)+'mm',v=>{cs.width=v;options()}),sliderRow('투명도',5,100,5,Math.round((cs.opacity??1)*100),v=>v+'%',v=>{cs.opacity=v/100;options()}));
+  sl.append(sizeControls(cs),sliderRow('투명도',5,100,5,Math.round((cs.opacity??1)*100),v=>v+'%',v=>{cs.opacity=v/100;options()}));
   const t=group('도구',on(btn('','손',pickTool('hand')),tool==='hand'),on(btn('','자동 닫힘',()=>{autoClose=!autoClose;keepPrefs();fillMenu('brush');options()}),autoClose));box.append(g,sl,t);
-  NBPaperUI.brushStudio(box,{active:activeMaterial,color:cs.color,recent:recentBrushes,favorites:favoriteBrushes,customPresets:customBrushPresets,onSelect:b=>{selectMaterialBrush(b,true)},onUpdate:b=>{if(!NBPaper.validBrush(b))return;activeMaterial=NBPaper.clone(b);options()},onToggleFav:id=>{favoriteBrushes=favoriteBrushes.includes(id)?favoriteBrushes.filter(x=>x!==id):[...favoriteBrushes,id].slice(0,15);keepPrefs();fillMenu('brush')},onSavePreset:(name,b)=>{if(!NBPaper.validBrush(b))return;customBrushPresets=[{id:'bp-'+Date.now().toString(36),name:name.slice(0,40),brush:b},...customBrushPresets].slice(0,24);keepPrefs();toast('화구 프리셋을 저장했습니다.');fillMenu('brush')},onDeletePreset:id=>{customBrushPresets=customBrushPresets.filter(x=>x.id!==id);keepPrefs();fillMenu('brush')},onResetBasic:()=>{activeMaterial=null;fillMenu('brush');options()},onPlace:place_});
+  NBPaperUI.brushStudio(box,{active:activeMaterial,color:cs.color,recent:recentBrushes,favorites:favoriteBrushes,customPresets:customBrushPresets,onSelect:(b,wMm)=>{selectMaterialBrush(b,true,wMm)},onUpdate:b=>{if(!NBPaper.validBrush(b))return;activeMaterial=NBPaper.clone(b);options()},onToggleFav:id=>{favoriteBrushes=favoriteBrushes.includes(id)?favoriteBrushes.filter(x=>x!==id):[...favoriteBrushes,id].slice(0,15);keepPrefs();fillMenu('brush')},onSavePreset:(name,b)=>{if(!NBPaper.validBrush(b))return;customBrushPresets=[{id:'bp-'+Date.now().toString(36),name:name.slice(0,40),brush:b,width:cs.width},...customBrushPresets].slice(0,24);keepPrefs();toast('화구 프리셋을 저장했습니다.');fillMenu('brush')},onDeletePreset:id=>{customBrushPresets=customBrushPresets.filter(x=>x.id!==id);keepPrefs();fillMenu('brush')},onResetBasic:()=>{activeMaterial=null;fillMenu('brush');options()},onPlace:place_});
   const s=curKey,more=el('details','pen-more');if(s==='pen')t.append(btn('','필압',()=>{const f=menuFrom;shut();show_('press',f)}));
   more.append(el('summary','','세부 설정'),mk('span','pen-label',s==='pen'?'마우스·필압 없는 펜의 굵기':'형광펜 굵기'),widths(s,()=>{shut();options()}),byHand(()=>{shut();options()}),btn('pen-clear',clearName(),()=>{shut();clear()}));more.ontoggle=place_;box.append(more)}
  menu.replaceChildren(box)}
@@ -174,11 +234,12 @@ function press(ev){if(menuKind)shut();const pen=ev.pointerType==='pen';if(pen&&w
  live={lasso,id:ev.pointerId,pen,touch:ev.pointerType==='touch',p,g,k,rub,ink:p.ink||null,items:art.cur().s,shift:ev.shiftKey,pts:[],mean:Math.sqrt(k[0]*k[1]),away:false,willClose:false,maxDist:0};
  if(!rub&&!lasso)Object.assign(live,{material:activeMaterial&&NBPaper.C.brushes.find(b=>b.id===activeMaterial.id).mode==='highlighter'===(tool==='marker')?activeMaterial:null,surface:p.ink?.paper?.future?NBPaper.clone(NBPaper.effective(p.ink.paper.future)):null,t:tool==='marker'?'m':'p',color:s.color.toLowerCase(),width:Math.round(s.width/live.mean*1000)/1000,opacity:s.opacity??1});
  if(rub)Object.assign(live,{eraserSize:eraser.size,eraserOpacity:eraser.opacity,rubSeen:new WeakSet()});
- if(pen&&live.t==='p'){Object.assign(live,hold());live.wide=live.range;live.range=live.range.map(v=>v/live.mean)}
+ if(pen&&live.t==='p'){Object.assign(live,hold());const rMm=rangeFor(s.width,live.material);live.wide=rMm;live.range=rMm?rMm.map(v=>v/live.mean):null}
  ev.preventDefault();getSelection()?.removeAllRanges();track(ev)}
 function track(ev){const L=live;L.last=ev;if(L.art){if(page()===L.p)art.moveTo(ev);return}for(const e of (ev.type==='pointermove'&&ev.getCoalescedEvents?.().length?ev.getCoalescedEvents():[ev])){const q=spot(e,L),last=L.pts.at(-1);
   if(L.rub){const a=last||q;L.pts=[q];if(!L.ink)continue;const r=(L.eraserSize??eraser.size)/L.mean/Math.max(.5,Math.min(2,scale)),left=I.rubFade(L.items,a,q,r,L.eraserOpacity??eraser.opacity,L.rubSeen);if(left!==L.items){L.items=left;L.changed=true}continue}
-  if(L.pen&&L.t==='p'){q[2]=sense(L,e);tell({...L,range:L.wide},L.width*L.mean)}
+  if(L.pen&&L.t==='p'){q[2]=sense(L,e);tell({...L,range:L.wide},L.width*L.mean,e.pointerType)}
+  else if(diagOn&&!L.rub&&!L.lasso){tell({felt:null,raw:e.pressure,range:null},L.width*L.mean,e.pointerType)}
   /* pressing harder on the spot makes the spot larger */
   if(last&&Math.hypot(q[0]-last[0],q[1]-last[1])<.04){if(q[2]!=null)last[2]=Math.max(last[2],q[2]);continue}
   L.pts.push(q);
@@ -259,6 +320,10 @@ addEventListener('pointermove',ev=>{if(pan&&ev.pointerId===pan.id){if(!ev.button
 addEventListener('pointerup',ev=>{const t=art.tapAt;if(t?.id===ev.pointerId){art.tapAt=null;if(!pinch&&Math.hypot(ev.clientX-t.x,ev.clientY-t.y)<8)art.tap(ev)}if(pan?.id===ev.pointerId)pan=null;if(mine(ev)){track(ev);stop(true)}},true);
 /* a pen that the system interrupts keeps what is written; a finger does not */
 addEventListener('pointercancel',ev=>{art.tapAt=null;if(pan?.id===ev.pointerId)pan=null;if(mine(ev))stop(live.pen)},true);
+const brushCursor=mk('div','pen-brush-cursor');brushCursor.hidden=true;brushCursor.setAttribute('aria-hidden','true');body.append(brushCursor);
+function updateCursor(ev){if(!write()||menuKind||eyedropper||ev.pointerType==='touch'||!['pen','marker','eraser'].includes(tool)||!onPaper(ev.target)){brushCursor.hidden=true;return}const wMm=tool==='eraser'?eraser.size*2:set[tool].width,diam=Math.max(4,wMm*scale*96/25.4);brushCursor.style.width=brushCursor.style.height=diam+'px';brushCursor.style.left=ev.clientX+'px';brushCursor.style.top=ev.clientY+'px';brushCursor.hidden=false}
+canvas.addEventListener('pointermove',updateCursor);
+canvas.addEventListener('pointerleave',()=>{brushCursor.hidden=true});
 /* near the screen a pen already announces itself: then nothing on the paper may scroll, not even under a resting palm */
 for(const t of ['pointerover','pointermove'])canvas.addEventListener(t,ev=>{if(ev.pointerType==='pen'&&!ev.buttons&&write()){if(!penSeen)saw(ev);if(draws()||M.desk&&tool==='hand'){lastPen=now();canvas.style.touchAction='none'}}});
 canvas.addEventListener('pointerleave',ev=>{if(ev.pointerType==='pen')canvas.style.touchAction=''});
@@ -272,6 +337,6 @@ addEventListener('keydown',ev=>{if(ev.isComposing||ev.keyCode===229)return;if(ev
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(live)stop(live.pen);flush()}});
 const baseSave=save;save=function(){dirty=false;clearTimeout(timer);return baseSave()};
 const baseRender=renderPaper;renderPaper=function(){baseRender();pages();art.refresh();dockNow()};
-window.NBPen={paper:()=>show_('paper',D.paper),openBrushStudio:()=>show_('brush',focused()?D.brush:row.querySelector('.pen-brush-lib-btn')||D.brush),material:()=>activeMaterial,setMaterial:b=>{if(b)selectMaterialBrush(b,false);else{activeMaterial=null;options()}},recentBrushes:()=>[...recentBrushes],favoriteBrushes:()=>[...favoriteBrushes],customBrushPresets:()=>[...customBrushPresets],brushState:()=>({pen:{width:set.pen.width,opacity:set.pen.opacity},marker:{width:set.marker.width,opacity:set.marker.opacity},fill:{color:set.fill.color,opacity:set.fill.opacity,none:set.fill.none,rule:set.fill.rule},eraser:{...eraser}}),setBrush:(k,v)=>{if(k==='fill'){if(typeof v.color==='string')set.fill.color=v.color;if(Number.isFinite(v.opacity))set.fill.opacity=clamp(v.opacity,0,1);if(typeof v.none==='boolean')set.fill.none=v.none;if(v.rule==='nonzero'||v.rule==='evenodd')set.fill.rule=v.rule}else if(set[k]){if(Number.isFinite(v.width))set[k].width=v.width;if(Number.isFinite(v.opacity))set[k].opacity=clamp(v.opacity,.05,1)}else if(k==='eraser'){if(Number.isFinite(v.size))eraser.size=clamp(v.size,.5,20);if(Number.isFinite(v.opacity))eraser.opacity=clamp(v.opacity,.1,1)}options()},get autoClose(){return autoClose},setAutoClose:v=>{autoClose=!!v;keepPrefs();options()},recentColors:()=>[...recentColors],addRecentColor,eyedrop:cb=>startEyedropper(cb||(c=>{const s=tool==='fill'?set.fill:(set[tool]||set.pen);s.color=c;if(tool==='fill')s.none=false;options()})),art,focus,drop,get focused(){return focused()},feel:()=>({...feel}),source,restore,refit,press,busy,hintText,flush,choose,get tool(){return tool},get seen(){return penSeen}};
+window.NBPen={paper:()=>show_('paper',D.paper),openBrushStudio:()=>show_('brush',focused()?D.brush:row.querySelector('.pen-brush-lib-btn')||D.brush),material:()=>activeMaterial,setMaterial:(b,wMm)=>{if(b)selectMaterialBrush(b,false,wMm);else{activeMaterial=null;options()}},maxBrushWidth,rangeFor,setDiagnostics,recentBrushes:()=>[...recentBrushes],favoriteBrushes:()=>[...favoriteBrushes],customBrushPresets:()=>[...customBrushPresets],brushState:()=>({pen:{width:set.pen.width,opacity:set.pen.opacity},marker:{width:set.marker.width,opacity:set.marker.opacity},fill:{color:set.fill.color,opacity:set.fill.opacity,none:set.fill.none,rule:set.fill.rule},eraser:{...eraser}}),setBrush:(k,v)=>{if(k==='fill'){if(typeof v.color==='string')set.fill.color=v.color;if(Number.isFinite(v.opacity))set.fill.opacity=clamp(v.opacity,0,1);if(typeof v.none==='boolean')set.fill.none=v.none;if(v.rule==='nonzero'||v.rule==='evenodd')set.fill.rule=v.rule}else if(set[k]){if(Number.isFinite(v.width))set[k].width=clamp(r2w(v.width),.05,I.MAX_W);if(Number.isFinite(v.opacity))set[k].opacity=clamp(v.opacity,.05,1)}else if(k==='eraser'){if(Number.isFinite(v.size))eraser.size=clamp(v.size,.5,20);if(Number.isFinite(v.opacity))eraser.opacity=clamp(v.opacity,.1,1)}options()},get autoClose(){return autoClose},setAutoClose:v=>{autoClose=!!v;keepPrefs();options()},recentColors:()=>[...recentColors],addRecentColor,eyedrop:cb=>startEyedropper(cb||(c=>{const s=tool==='fill'?set.fill:(set[tool]||set.pen);s.color=c;if(tool==='fill')s.none=false;options()})),art,focus,drop,get focused(){return focused()},feel:()=>({...feel,gamma:feel.gamma??CURVE[feel.mode]}),setFeel:v=>{if(v.mode&&Object.hasOwn(CURVE,v.mode)){feel.mode=v.mode;delete feel.gamma}if(['size','opacity','both','none'].includes(v.target))feel.target=v.target;if(Number.isFinite(v.minRatio))feel.minRatio=clamp(v.minRatio,.05,1);keepFeel()},place,CURVE,source,restore,refit,press,busy,hintText,flush,choose,get tool(){return tool},get seen(){return penSeen}};
 choose('text');
 })();

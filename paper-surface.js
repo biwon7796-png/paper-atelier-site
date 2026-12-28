@@ -33,15 +33,53 @@ function shiftHex(hex,d){const rgb=(hex||'#1f2937').slice(1).match(/../g).map(x=
 function parts(s,I){const b=s.b||brush(s.t==='m'?'PA-BR-09':'PA-BR-01'),mode=C.brushes.find(x=>x.id===b.id).mode,sf=s.sf||preset('pc_01'),wet=['watercolor','oriental','fountain'].includes(mode),dry=['pencil','colored_pencil','charcoal','crayon','pastel'].includes(mode),P=I.decode(s),out=[],groups=new Map();
  const add=(w,o,d,col=s.c)=>{w=Math.max(.025,Math.round(w*1000)/1000);o=clamp(Math.round(o*256)/256,.00390625,1);const key=col+':'+w+':'+o;let g=groups.get(key);if(!g){g={c:col,w,o,d:''};groups.set(key,g);out.push(g)}g.d+=d;};
  const num=x=>Math.round(x*1000)/1000,so=s.o??1,dark=mode==='oil'?shiftHex(s.c,-34):s.c,light=mode==='oil'?shiftHex(s.c,38):s.c;
- const draw=(x,y,X,Y,p,prog)=>{const heading=Math.atan2(Y-y,X-x),nib=mode==='calligraphy'?.22+.78*Math.abs(Math.sin(heading-(b.nibAngle||45)*Math.PI/180)):mode==='marker'&&b.tipStyle==='chisel'?.52+.48*Math.abs(Math.sin(heading-Math.PI/4)):mode==='marker'&&b.tipStyle==='brush'?.75+.5*(p??.5):1,w=I.widthAt(s.w,p,s.r)*nib,t=sample(sf,x,y),tex=clamp((b.texture??.2)*(.2+sf.roughness*.8)+(mode==='oriental'?(b.dryBrush||0)*.28:0),0,1),alpha=b.opacity*so*(dry?1-tex*(1-t)*.88:mode==='watercolor'?.48+sf.absorption*.24:wet?.62+sf.absorption*.25:1-tex*(1-t)*.18)*(.94+sf.absorption*.06)*(mode==='pencil'?1-(b.graphiteHardness||0)*.22:mode==='colored_pencil'?.78+(b.pigmentDensity||0)*.22:mode==='oriental'?.72+(b.inkDensity||0)*.28:mode==='watercolor'?.72+(b.pigmentLoad||.6)*.28:1);
+ const wide=s.w>=12;
+ if(wide&&(mode==='watercolor'||mode==='oil'||mode==='acrylic'||mode==='oriental'||mode==='charcoal'||mode==='pastel'||mode==='crayon')){
+  /* Continuous offset ribbons avoid overlapping round-cap bubbles on large strokes */
+  const pts=s.cl&&P.length>=3?[...P,P[0]]:P;
+  if(pts.length===1){const w=I.widthAt(s.w,pts[0][2],s.r);add(w,b.opacity*so,`M${num(pts[0][0])} ${num(pts[0][1])}h.01`);return out}
+  const total=pts.slice(1).reduce((n,p,i)=>n+Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]),0),step=Math.max(1.2,Math.min(s.w*.08,6),total/240),S=[];
+  for(let i=0;i<pts.length-1;i++){const a=pts[i],z=pts[i+1],L=Math.hypot(z[0]-a[0],z[1]-a[1]),n=Math.max(1,Math.ceil(L/step)),dx=(z[0]-a[0])/(L||1),dy=(z[1]-a[1])/(L||1);for(let j=0;j<n;j++){const t=j/n;S.push([mix(a[0],z[0],t),mix(a[1],z[1],t),a[2]==null?null:mix(a[2],z[2]??a[2],t),-dy,dx])}if(i===pts.length-2)S.push([z[0],z[1],z[2],-dy,dx])}
+  const avgP=S[0][2]==null?null:S.reduce((a,q)=>a+q[2],0)/S.length,W=I.widthAt(s.w,avgP,s.r),t0=sample(sf,S[0][0],S[0][1]),tex=clamp((b.texture??.4)*(.2+sf.roughness*.8)+(mode==='oriental'?(b.dryBrush||0)*.28:0),0,1);
+  const alpha=b.opacity*so*(dry?1-tex*(1-t0)*.55:mode==='watercolor'?.44+sf.absorption*.22:wet?.65+sf.absorption*.22:.92);
+  const ribbon=(off,ww,op,col=s.c,skipFn=null)=>{let d='',open=false;for(let i=0;i<S.length;i++){const q=S[i],x=q[0]+q[3]*off,y=q[1]+q[4]*off;if(skipFn&&skipFn(x,y,i/Math.max(1,S.length-1))){open=false;continue}d+=(open?'L':'M')+num(x)+' '+num(y);open=true}if(d)add(ww,op,d,col)};
+  if(mode==='watercolor'){
+   const water=b.waterAmount??.72,pig=b.pigmentLoad??.62,edge=b.bleedEdge??.76;
+   ribbon(0,W*.96,alpha*.42*(.7+pig*.3));
+   for(let j=0;j<5;j++){const u=(j/4-.5)*2;ribbon(u*W*.32,W*.34,alpha*.22*(.8+sample(sf,S[0][0]+u*W*.3,S[0][1])*.35))}
+   if(water>.2){ribbon(W*.46,Math.max(1,W*.09),alpha*.32*edge);ribbon(-W*.46,Math.max(1,W*.09),alpha*.32*edge)}
+   return out;
+  }
+  if(mode==='oil'||mode==='acrylic'){
+   const isOil=mode==='oil',imp=isOil?(b.impasto??.74):(b.brushMark??.65),nT=isOil?9:7;
+   if(isOil&&imp>.25)ribbon(Math.min(W*.08,3.5),W*.96,alpha*.32*imp,dark);
+   ribbon(0,W*.92,alpha*(isOil?.55:.68));
+   for(let j=0;j<nT;j++){const u=(j/(nT-1)-.5)*2;ribbon(u*W*.42,W*(isOil?.18:.2),alpha*(.48-Math.abs(u)*.14),s.c,(x,y)=>!isOil&&tex>.65&&sample(sf,x,y)<tex*.38)}
+   if(imp>.15){const rw=Math.max(.4,Math.min(W*.07,3));ribbon(W*.28,rw,imp*so*.34,isOil?light:s.c);ribbon(-W*.24,rw*.85,imp*so*.26,isOil?light:s.c)}
+   return out;
+  }
+  if(mode==='oriental'){
+   const dryV=b.dryBrush??.42,moist=b.moisture??.58,dens=b.inkDensity??.82;
+   if(moist>.2)ribbon(0,W*(1+moist*.16),alpha*dens*.16*moist);
+   ribbon(0,W*.82,alpha*dens*(.62-dryV*.35));
+   for(let j=0;j<9;j++){const u=(j/8-.5)*2;ribbon(u*W*.44,W*.15,alpha*dens*(.58-Math.abs(u)*.2),s.c,(x,y,prog)=>dryV>.18&&hash(Math.floor(x*3)+j,Math.floor(y*3),sf.seed+7)<Math.abs(u)*dryV*(.4+prog*.65))}
+   return out;
+  }
+  /* charcoal, pastel, crayon */
+  if(mode==='charcoal'||mode==='pastel')ribbon(0,W*1.12,alpha*(mode==='pastel'?.2:.16*(b.powder??.8)));
+  ribbon(0,W*.88,alpha*(mode==='crayon'?.46:.32));
+  for(let j=0;j<9;j++){const u=(j/8-.5)*2;ribbon(u*W*.42,W*.16,alpha*(mode==='crayon'?.55:.42),s.c,(x,y)=>sample(sf,x,y)<tex*(mode==='charcoal'?.52:.42))}
+  return out;
+ }
+ const draw=(x,y,X,Y,p,prog)=>{const heading=Math.atan2(Y-y,X-x),nib=mode==='calligraphy'?.22+.78*Math.abs(Math.sin(heading-(b.nibAngle||45)*Math.PI/180)):mode==='marker'&&b.tipStyle==='chisel'?.52+.48*Math.abs(Math.sin(heading-Math.PI/4)):1,w=I.widthAt(s.w,p,s.r)*nib,t0=sample(sf,x,y),tex=clamp((b.texture??.2)*(.2+sf.roughness*.8)+(mode==='oriental'?(b.dryBrush||0)*.28:0),0,1),baseAlpha=b.opacity*so*(dry?1-tex*(1-t0)*.88:mode==='watercolor'?.48+sf.absorption*.24:wet?.62+sf.absorption*.25:1-tex*(1-t0)*.18)*(.94+sf.absorption*.06)*(mode==='pencil'?1-(b.graphiteHardness||0)*.22:mode==='colored_pencil'?.78+(b.pigmentDensity||0)*.22:mode==='oriental'?.72+(b.inkDensity||0)*.28:mode==='watercolor'?.72+(b.pigmentLoad||.6)*.28:1);
   const dx=X-x,dy=Y-y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
   const tracks=mode==='charcoal'||mode==='pastel'||mode==='oil'||mode==='oriental'?5:mode==='crayon'||mode==='acrylic'?4:dry?3:1;
-  if(mode==='charcoal'||mode==='pastel'){add(w*(mode==='pastel'?1.35:1.25),alpha*(mode==='pastel'?.22:.16*(b.powder??.8)),`M${num(x)} ${num(y)}L${num(X)} ${num(Y)}`)}
-  if(mode==='watercolor'){const water=b.waterAmount??.72;if(water<.25&&t<tex*.55)return;add(w*(1+water*.26),alpha*.24*(b.bleedEdge??.76),`M${num(x)} ${num(y)}L${num(X)} ${num(Y)}`);add(w*.78,alpha*(.45+t*.3),`M${num(x)} ${num(y)}L${num(X)} ${num(Y)}`);if(sf.bleed>.12||water>.4)add(w*(1.08+water*.18),alpha*.14*water,`M${num(x+nx*w*.42)} ${num(y+ny*w*.42)}L${num(X+nx*w*.42)} ${num(Y+ny*w*.42)}M${num(x-nx*w*.42)} ${num(y-ny*w*.42)}L${num(X-nx*w*.42)} ${num(Y-ny*w*.42)}`);return}
-  if(mode==='oil'&&(b.impasto||0)>.25){const imp=b.impasto||.7;add(w*.92,alpha*.28*imp,`M${num(x+w*.14)} ${num(y+w*.14)}L${num(X+w*.14)} ${num(Y+w*.14)}`,dark)}
-  for(let j=0;j<tracks;j++){const u=tracks===1?0:(j/(tracks-1)-.5)*2;if((dry||mode==='acrylic'&&tex>.65)&&hash(Math.floor(x*13)+j,Math.floor(y*13),sf.seed)<tex*(1-t)*(mode==='charcoal'?.62:.52))continue;if(mode==='oriental'&&(b.dryBrush||0)>.18&&hash(Math.floor(x*11)+j,Math.floor(y*11),sf.seed+7)<Math.abs(u)*(b.dryBrush||0)*(.45+prog*.65))continue;const off=u*w*(mode==='oil'||mode==='oriental'?.38:.32),ww=tracks===1?w:w*(dry?.26:.32),o=tracks===1?alpha:alpha*(1-Math.abs(u)*.32);add(ww,o,`M${num(x+nx*off)} ${num(y+ny*off)}L${num(X+nx*off)} ${num(Y+ny*off)}`)}
-  if(wet&&(sf.bleed>.15||mode==='oriental'&&(b.moisture||0)>.3))add(w*(1+sf.bleed*.15+(mode==='oriental'?(b.moisture||0)*.2:0)),alpha*.14*(mode==='oriental'?(b.moisture||.5):.6),`M${num(x)} ${num(y)}L${num(X)} ${num(Y)}`);
-  if(mode==='oil'||mode==='acrylic'){const relief=mode==='oil'?(b.impasto||0):(b.brushMark||0);if(relief>.15)add(w*.12,relief*so*(.18+t*.18),`M${num(x+nx*w*.28)} ${num(y+ny*w*.28)}L${num(X+nx*w*.28)} ${num(Y+ny*w*.28)}`,mode==='oil'?light:s.c)}
+  if(mode==='charcoal'||mode==='pastel'){add(w*(mode==='pastel'?1.28:1.2),baseAlpha*(mode==='pastel'?.2:.15*(b.powder??.8)),`M${num(x)} ${num(y)}L${num(X)} ${num(Y)}`)}
+  if(mode==='watercolor'){const water=b.waterAmount??.72;if(water<.25&&t0<tex*.55)return;add(w*(1+water*.26),baseAlpha*.24*(b.bleedEdge??.76),`M${num(x)} ${num(y)}L${num(X)} ${num(Y)}`);add(w*.78,baseAlpha*(.45+t0*.3),`M${num(x)} ${num(y)}L${num(X)} ${num(Y)}`);if(sf.bleed>.12||water>.4)add(w*(1.08+water*.18),baseAlpha*.14*water,`M${num(x+nx*w*.42)} ${num(y+ny*w*.42)}L${num(X+nx*w*.42)} ${num(Y+ny*w*.42)}M${num(x-nx*w*.42)} ${num(y-ny*w*.42)}L${num(X-nx*w*.42)} ${num(Y-ny*w*.42)}`);return}
+  if(mode==='oil'&&(b.impasto||0)>.25){const imp=b.impasto||.7,sh=Math.min(w*.12,4);add(w*.94,baseAlpha*.28*imp,`M${num(x+sh)} ${num(y+sh)}L${num(X+sh)} ${num(Y+sh)}`,dark)}
+  for(let j=0;j<tracks;j++){const u=tracks===1?0:(j/(tracks-1)-.5)*2,off=u*w*(mode==='oil'||mode==='oriental'?.42:.38),tj=tracks===1?t0:sample(sf,x+nx*off,y+ny*off);if((dry||mode==='acrylic'&&tex>.65)&&hash(Math.floor((x+nx*off)*13)+j,Math.floor((y+ny*off)*13),sf.seed)<tex*(1-tj)*(mode==='charcoal'?.62:.52))continue;if(mode==='oriental'&&(b.dryBrush||0)>.18&&hash(Math.floor((x+nx*off)*11)+j,Math.floor((y+ny*off)*11),sf.seed+7)<Math.abs(u)*(b.dryBrush||0)*(.45+prog*.65))continue;const ww=tracks===1?w:w*(dry?.26:.32),o=tracks===1?baseAlpha:baseAlpha*(1-Math.abs(u)*.28)*(.75+tj*.35);add(ww,o,`M${num(x+nx*off)} ${num(y+ny*off)}L${num(X+nx*off)} ${num(Y+ny*off)}`)}
+  if(wet&&(sf.bleed>.15||mode==='oriental'&&(b.moisture||0)>.3))add(w*(1+sf.bleed*.12+(mode==='oriental'?(b.moisture||0)*.16:0)),baseAlpha*.14*(mode==='oriental'?(b.moisture||.5):.6),`M${num(x)} ${num(y)}L${num(X)} ${num(Y)}`);
+  if(mode==='oil'||mode==='acrylic'){const relief=mode==='oil'?(b.impasto||0):(b.brushMark||0);if(relief>.15){const rw=Math.max(.12,Math.min(w*.1,3.5));add(rw,relief*so*(.18+t0*.18),`M${num(x+nx*w*.28)} ${num(y+ny*w*.28)}L${num(X+nx*w*.28)} ${num(Y+ny*w*.28)}`,mode==='oil'?light:s.c)}}
  };
  const count=s.cl&&P.length>=3?P.length:Math.max(1,P.length-1),total=P.slice(1).reduce((n,p,i)=>n+Math.hypot(p[0]-P[i][0],p[1]-P[i][1]),0),step=Math.max(.55,total/1800);
  for(let i=0;i<count;i++){const a=P[i],z=P[(i+1)%P.length]||[a[0]+.001,a[1],a[2]],L=Math.hypot(z[0]-a[0],z[1]-a[1]),n=Math.max(1,Math.ceil(L/step));for(let j=0;j<n;j++){const t=j/n,u=(j+1)/n,p=a[2]==null?null:mix(a[2],z[2]??a[2],(t+u)/2);draw(mix(a[0],z[0],t),mix(a[1],z[1],t),mix(a[0],z[0],u),mix(a[1],z[1],u),p,(i+t)/count)}}return out;}
