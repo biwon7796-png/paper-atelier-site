@@ -32,7 +32,7 @@ const commands=[
 ];
 const drawing=()=>editor()&&!!window.NBPen?.busy()&&!window.NBPen.art.dragging&&!document.activeElement?.closest?.('input,textarea,select,[contenteditable]');
 for(const [name,label,shortcut,handler] of [
- ['move','이동','V',()=>NBPen.choose('select',true)],['rect','사각형 선택','M',()=>NBPen.art.command('rect')],['lasso','올가미 선택','L',()=>NBPen.art.command('lasso')],['brush','브러시','B',()=>NBPen.choose('pen')],['eraser','지우개','E',()=>NBPen.choose('eraser')],
+ ['move','이동','V',()=>NBPen.choose('select',true)],['rect','사각형 선택','M',()=>NBPen.art.command('rect')],['lasso','올가미 선택','L',()=>NBPen.art.command('lasso')],['brush','브러시','B',()=>NBPen.choose('pen')],['fill','채우기','G',()=>NBPen.choose('fill')],['eyedropper','스포이드','I',()=>NBPen.eyedrop()],['eraser','지우개','E',()=>NBPen.choose('eraser')],
  ...[['duplicate','선택 복제','Ctrl+J'],['down','아래 레이어와 병합','Ctrl+E'],['visible','보이는 레이어 병합','Ctrl+Shift+E'],['group','선택 그룹화','Ctrl+G'],['ungroup','그룹 해제','Ctrl+Shift+G'],['transform','자유 변형','Ctrl+T'],['deselect','선택 해제','Ctrl+D'],['panels','도구 패널 숨김·복원','Tab']].map(([k,l,s])=>[k,l,s,()=>NBPen.art.command(k)])
 ])commands.push({commandId:'art.'+name,label,shortcut,scope:'app',context:'그리기 도구 사용 중',enabled:drawing,handler,editableContext:false,showKeyHint:false});
 for(const [id,label,key] of [['undoEdit','실행 취소','Ctrl+Z'],['redoEdit','다시 실행','Ctrl+Shift+Z']])commands.push({commandId:'art.'+id,label,shortcut:key,scope:'app',context:'그리기 도구 사용 중',enabled:()=>editor()&&!!window.NBPen?.busy()&&!window.NBPen.art.dragging&&!document.activeElement?.closest?.('input:not([type=range]),textarea,select,[contenteditable]'),handler:press(id),editableContext:true});
