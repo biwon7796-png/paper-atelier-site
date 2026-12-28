@@ -38,7 +38,7 @@ function choose(k,stay){if(eyedropper)stopEyedropper();if(live)stop(false);shut(
    A pen with pressure takes its width from the hand alone, from thin to thick; the chosen width is for a mouse, a finger and
    a pen without pressure. raw -> 0..1 within what this pen really gives (lo, hi) -> curve -> a place between thin and thick
    by ratio (NBInk.widthAt). The three feels differ in the curve only, so each reaches both ends. Kept in nb-ux. */
-const CURVE={soft:.38,standard:.6,firm:1},FEELS=[['soft','부드럽게'],['standard','표준'],['firm','단단하게']],TARGETS=[['size','크기'],['opacity','투명도'],['both','크기+투명도'],['none','적용 안 함']],EVEN={lo:.02,hi:.8,thin:.1,thick:8,target:'size',minRatio:.4},feel={v:2,mode:'standard',...EVEN};
+const CURVE={soft:.38,standard:.6,firm:1},FEELS=[['soft','부드럽게'],['standard','표준'],['firm','단단하게']],TARGETS=[['size','크기'],['opacity','투명도'],['both','크기+투명도'],['none','적용 안 함']],EVEN={lo:.02,hi:.8,thin:.1,thick:8,target:'size',minRatio:.15},feel={v:2,mode:'standard',...EVEN};
 const WIDE_MODES=new Set(['watercolor','oil','acrylic','oriental','charcoal','pastel','crayon']);
 const pageShortSide=()=>{const [w,h]=dimensions();return Math.min(w,h)};
 const maxBrushWidth=()=>Math.min(I.MAX_W,Math.max(150,Math.round(pageShortSide()*1.5)));
@@ -73,14 +73,14 @@ function rangeFor(widthMm,mat){
  if(feel.target==='none'||feel.target==='opacity')return null;
  /* keep the original 0.1-8mm handwriting dynamic range only for default fine vector pen (no material, <=1.5mm) */
  if(!mat&&widthMm<=1.5)return [feel.thin,feel.thick];
- const mode=mat&&NBPaper.C.brushes.find(b=>b.id===mat.id)?.mode;
- const isWide=widthMm>=15||WIDE_MODES.has(mode);
- const floor=isWide?Math.max(feel.minRatio,.55):feel.minRatio;
- const minW=Math.max(.05,r2w(widthMm*floor));
+ if(feel.minRatio>=.99)return null;
+ const minW=Math.max(.05,r2w(widthMm*feel.minRatio));
  const maxW=Math.min(I.MAX_W,Math.max(minW+.05,r2w(widthMm)));
  return [minW,maxW];
 }
-function setDiagnostics(v){diagOn=!!v;if(diagOn){if(!diagHud){diagHud=mk('output','pen-diag-hud','진단 대기 중 (펜·마우스로 그어 보세요)');body.append(diagHud)}diagHud.hidden=false}else if(diagHud)diagHud.hidden=true}
+function setDiagnostics(v){diagOn=!!v;if(diagOn){if(!diagHud){diagHud=mk('output','pen-diag-hud','진단 대기 중 (실제 노트에 펜·마우스로 그어 보세요)');body.append(diagHud)}diagHud.hidden=false}else if(diagHud)diagHud.hidden=true}
+if(location.search.includes('diag=1'))setDiagnostics(true);
+function tellSaved(st,ptrType){if(!diagOn||!diagHud||!st)return;const ps=I.parts([st]).map(p=>p.w).filter(Number.isFinite),lo=ps.length?Math.min(...ps):st.w,hi=ps.length?Math.max(...ps):st.w;diagHud.textContent=`[저장완료/${ptrType}] s.w=${st.w}mm s.r=${st.r?st.r.join('~')+'mm':'없음'} s.f=${st.f?st.f.length+'점':'없음'} | 렌더굵기=${lo.toFixed(2)}~${hi.toFixed(2)}mm | o=${st.o??1}`}
 function tell(H,width,ptrType='pen'){const corr=place(H.felt??.5),hasR=!!H.range,finalW=presses&&hasR?I.widthAt(width,corr,H.range):width;lastRead=presses?'원본 '+Math.round((H.raw||H.felt||0)*100)+'% · 보정 '+Math.round(corr*100)+'% · 굵기 '+finalW.toFixed(2)+'mm':'필압 없음 · 굵기 '+width.toFixed(2)+'mm';if(readout?.isConnected)readout.textContent=lastRead;if(diagOn&&diagHud){diagHud.textContent=`[${ptrType}] raw=${(H.raw??0).toFixed(2)} corr=${corr.toFixed(2)} | 설정=${width.toFixed(2)}mm | 적용=${feel.target} min=${Math.round(feel.minRatio*100)}% | 범위=${hasR?H.range.map(v=>v.toFixed(2)).join('~')+'mm':'고정'} -> 최종=${finalW.toFixed(2)}mm`}}
 /* what is drawn, on the page and in the trial field alike */
 const looks=L=>{const useSize=L.pen&&L.t==='p'&&presses&&L.range&&(feel.target==='size'||feel.target==='both')&&L.pts.every(q=>q[2]!=null);return useSize?{pts:L.pts,w:L.width,r:L.range}:{pts:L.pts.map(q=>[q[0],q[1],null]),w:L.width,r:null}};
@@ -104,7 +104,7 @@ function trial(){const box=mk('div','pen-trial'),cv=el('canvas'),say=mk('p','pen
  const acts=mk('div','pen-set');acts.append(btn('','내 펜에 맞추기',()=>{step=1;list.length=0;paint();say.textContent='1 / 2  아주 살살, 길게 한 번 그으세요.'}),btn('','시험 영역 지우기',()=>{list.length=0;paint()}));box.append(cv,readout,say,acts);box.paint=paint;return box}
 function pressPanel(){const box=mk('div','pen-press'),modes=group('필압 감도');for(const [m,l] of FEELS){const b=btn('pen-pressure',l,()=>{feel.mode=m;delete feel.gamma;keepFeel();for(const x of modes.children)on(x,x.dataset.pressure===m)});b.dataset.pressure=m;modes.append(on(b,feel.mode===m&&!feel.gamma))}
  const targets=group('필압 적용 방식');for(const [k,l] of TARGETS){const b=btn('pen-pressure-target',l,()=>{feel.target=k;keepFeel();for(const x of targets.children)on(x,x.dataset.target===k)});b.dataset.target=k;targets.append(on(b,feel.target===k))}
- const minRow=sliderRow('최소 크기 비율',10,100,5,Math.round(feel.minRatio*100),v=>v+'%',v=>{feel.minRatio=v/100;keepFeel()});
+ const minRow=sliderRow('최소 크기 비율',5,100,5,Math.round(feel.minRatio*100),v=>v+'%',v=>{feel.minRatio=v/100;keepFeel()});
  const more=el('details','pen-more');more.append(el('summary','','필압 세부 설정'));const sync=[];
  for(const [label,key,min,max,step] of [['가장 가는 굵기','thin',.1,1,.05],['가장 굵은 굵기','thick',1.5,8,.5]]){const l=el('label','',label+' '),v=el('span'),r=el('input');Object.assign(r,{type:'range',min,max,step});r.setAttribute('aria-label',label);const show=()=>{r.value=feel[key];v.textContent=feel[key]+'mm'};r.oninput=()=>{feel[key]=+r.value;keepFeel();v.textContent=feel[key]+'mm'};show();sync.push(show);l.append(v,r);more.append(l)}
  more.append(on(btn('','실시간 입력 진단 표시',e=>{setDiagnostics(!diagOn);on(e.currentTarget,diagOn)}),diagOn),btn('','처음 값으로',()=>{Object.assign(feel,{v:2,mode:'standard',...EVEN});delete feel.gamma;keepFeel();for(const f of sync)f();for(const x of modes.children)on(x,x.dataset.pressure==='standard');for(const x of targets.children)on(x,x.dataset.target==='size')}));const t=trial();box.append(modes,targets,minRow,t,more);box.shown=t.paint;return box}
@@ -235,6 +235,7 @@ function press(ev){if(menuKind)shut();const pen=ev.pointerType==='pen';if(pen&&w
  if(!rub&&!lasso)Object.assign(live,{material:activeMaterial&&NBPaper.C.brushes.find(b=>b.id===activeMaterial.id).mode==='highlighter'===(tool==='marker')?activeMaterial:null,surface:p.ink?.paper?.future?NBPaper.clone(NBPaper.effective(p.ink.paper.future)):null,t:tool==='marker'?'m':'p',color:s.color.toLowerCase(),width:Math.round(s.width/live.mean*1000)/1000,opacity:s.opacity??1});
  if(rub)Object.assign(live,{eraserSize:eraser.size,eraserOpacity:eraser.opacity,rubSeen:new WeakSet()});
  if(pen&&live.t==='p'){Object.assign(live,hold());const rMm=rangeFor(s.width,live.material);live.wide=rMm;live.range=rMm?rMm.map(v=>v/live.mean):null}
+ try{ev.target?.setPointerCapture?.(ev.pointerId)}catch{}
  ev.preventDefault();getSelection()?.removeAllRanges();track(ev)}
 function track(ev){const L=live;L.last=ev;if(L.art){if(page()===L.p)art.moveTo(ev);return}for(const e of (ev.type==='pointermove'&&ev.getCoalescedEvents?.().length?ev.getCoalescedEvents():[ev])){const q=spot(e,L),last=L.pts.at(-1);
   if(L.rub){const a=last||q;L.pts=[q];if(!L.ink)continue;const r=(L.eraserSize??eraser.size)/L.mean/Math.max(.5,Math.min(2,scale)),left=I.rubFade(L.items,a,q,r,L.eraserOpacity??eraser.opacity,L.rubSeen);if(left!==L.items){L.items=left;L.changed=true}continue}
@@ -249,7 +250,7 @@ function draw(L){if(page()!==L.p||!$('paper'))return;const rest=()=>I.change(L.i
  const under=!L.lasso&&art.cur().u,base=sheet(under).firstChild,box=!L.lasso&&L.p.ink?.L&&[...base.children].find(c=>c.__id===art.cur().i)||base;if(!L.p.ink)box.setAttribute('transform','translate('+L.g.l+' '+L.g.t+')');if(!L.node||L.node.parentNode!==box){L.node=document.createElementNS('http://www.w3.org/2000/svg','g');box.append(L.node)}
  if(L.lasso){L.node.replaceChildren(dash('path',{d:'M'+ringOf(L).map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join('L')+(art.shape==='rect'?'Z':'')}));return}
  if(L.material||L.surface){const nodes=I.parts([finished(L)]).map(I.pathNode);if(L.willClose)nodes.push(closeSnapNode(L));L.node.replaceChildren(...nodes);return}
- const s={t:L.t,c:L.color,w:L.width},op=L.opacity??1,nodes=(L.t==='m'?[{c:s.c,w:s.w,o:Math.round(.42*op*1000)/1000,d:I.lines(L.pts,s.w,null,L.willClose).map(l=>l.d).join('')}]:(v=>I.runs(v.pts,v.w,v.r,L.willClose))(looks(L)).map(l=>({c:s.c,w:l.w,o:op,d:l.d}))).map(I.pathNode);if(L.willClose)nodes.push(closeSnapNode(L));L.node.replaceChildren(...nodes)}
+ const s={t:L.t,c:L.color,w:L.width},op=opacityOf(L),nodes=(L.t==='m'?[{c:s.c,w:s.w,o:Math.round(.42*op*1000)/1000,d:I.lines(L.pts,s.w,null,L.willClose).map(l=>l.d).join('')}]:(v=>I.runs(v.pts,v.w,v.r,L.willClose))(looks(L)).map(l=>({c:s.c,w:l.w,o:op,d:l.d}))).map(I.pathNode);if(L.willClose)nodes.push(closeSnapNode(L));L.node.replaceChildren(...nodes)}
 function closeSnapNode(L){const p0=L.pts[0],p1=L.pts.at(-1),g=document.createElementNS('http://www.w3.org/2000/svg','g'),r=clamp(2.2/L.mean,1.2,4.5);g.append(dash('line',{x1:p1[0].toFixed(2),y1:p1[1].toFixed(2),x2:p0[0].toFixed(2),y2:p0[1].toFixed(2),'stroke-width':r*.22}),dash('circle',{cx:p0[0].toFixed(2),cy:p0[1].toFixed(2),r:r.toFixed(2),fill:'#2c75c828','stroke-width':r*.28,'stroke-dasharray':'none'}));return g}
 /* what is drawn round things: the line itself, or a rectangle from its two ends */
 const ringOf=L=>{if(art.shape!=='rect')return L.pts;const a=L.pts[0],b=L.pts.at(-1);return [a,[b[0],a[1]],b,[a[0],b[1]]]};
@@ -258,7 +259,9 @@ function stop(ok){const L=live;if(!L)return;live=null;cancelAnimationFrame(L.fra
  if(L.rub){if(!L.changed)return;if(ok)keep(L.p,I.change(L.ink,art.cur().i,()=>({s:L.items})));else show(L.p.ink||null);return}
  if(!ok||!L.pts.length)return;if(I.layersOf(L.p.ink).reduce((n,l)=>n+(L.p.ink?.L?I.leaves(l.s):l.s).length,0)>=I.MAX-1){toast('한 쪽에 쓸 수 있는 필기 양을 넘었습니다.');return}
  addRecentColor(L.color);
- keep(L.p,I.change(L.p.ink||null,art.cur().i,l=>({s:[...l.s,finished(L)]}),[L.g.cw,L.g.ch]))}
+ const doneStroke=finished(L);
+ keep(L.p,I.change(L.p.ink||null,art.cur().i,l=>({s:[...l.s,doneStroke]}),[L.g.cw,L.g.ch]));
+ tellSaved(doneStroke,L.pen?'pen':L.touch?'touch':'mouse')}
 /* one stroke = one step of 실행 취소 at once; the browser storage is written when the pen rests, so writing never waits for it */
 function keep(p,ink,replace=false){if(!replace)ink=I.keepPaper(p.ink,ink);if(ink)p.ink=ink;else delete p.ink;show(p.ink||null);NBEditStep();if(!dirty){dirty=true;since=now()}clearTimeout(timer);timer=setTimeout(flush,now()-since>4000?0:500)}
 function flush(){if(!dirty)return;clearTimeout(timer);dirty=false;if(save())warned=false;else if(!warned){warned=true;storageWarning()}}

@@ -139,6 +139,7 @@ body.art-panels-hidden .pen-dock,body.art-panels-hidden .pen-row,body.art-panels
 }
 @media(max-height:450px){.art-layer-panel.pen-menu-in{max-height:calc(100dvh - 18px)}}
 .pen-nofill[aria-pressed=true],.pen-autoclose[aria-pressed=true]{background:#1f3a5c;color:#fff;border-color:#1f3a5c}
+body.pen-on #paper{touch-action:none}
 .pen-row button{min-height:44px;min-width:44px}
 .pen-recent-wrap{display:flex;flex-direction:column;gap:4px}
 .art-style-sec{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid #e5ded3}
