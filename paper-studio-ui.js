@@ -13,6 +13,93 @@ function thumb(s,bid){const key=bid||'PA-BR-03',sig=key+'|'+JSON.stringify(s);if
 function triggerApply(surface){try{if(!P.valid(surface))throw Error('종이 설정을 확인하세요.');if(mode==='all')preview(P.clone(surface));else{apply(surface,mode);X.openRefresh?.()}}catch(e){err(e)}}
 function preview(s){const was={page:page(),ink:page().ink},g=X.geo(),next=P.change(was.ink||null,s,'all',box());X.shut();const host=openStudio('전체 획 재표현 미리보기','좌표·필압·색·화구·레이어는 보존합니다. 적용하기 전에는 작품을 바꾸지 않습니다.',false),grid=mk('div','paper-compare');
  for(const [title,k]of [['현재 작품',was.ink],['새 표면 · '+s.ko,next]]){const c=mk('canvas');c.width=720;c.height=Math.round(c.width*g.h/g.w);const figure=mk('figure');figure.append(mk('figcaption','',title),c);grid.append(figure);I.ready(k).then(()=>renderTo(c,k,g,k?.paper?.background||active())).catch(err)}host.append(grid,button('전체 획에 적용',()=>{try{apply(s,'all',was);closeStudio()}catch(e){err(e)}},'primary'),button('취소',()=>closeStudio()));}
+const BRUSH_CATS=[['all','전체'],['fav','즐겨찾기'],['pen','펜·필기'],['draw','드로잉'],['paint','회화'],['marker','마커']];
+const BRUSH_CAT_OF={ballpoint:'pen',fountain:'pen',brushpen:'pen',calligraphy:'pen',pencil:'draw',colored_pencil:'draw',charcoal:'draw',crayon:'draw',pastel:'draw',oriental:'paint',watercolor:'paint',oil:'paint',acrylic:'paint',marker:'marker',highlighter:'marker'};
+const BRUSH_FIELDS={texture:['질감',0,1,.05,v=>Math.round(v*100)+'%'],graphiteHardness:['흑연 경도',0,1,.05,v=>Math.round(v*100)+'%'],pigmentDensity:['안료 밀도',0,1,.05,v=>Math.round(v*100)+'%'],powder:['목탄 가루',0,1,.05,v=>Math.round(v*100)+'%'],nibAngle:['촉 각도',0,90,5,v=>Math.round(v)+'°'],inkDensity:['먹 농도',0,1,.05,v=>Math.round(v*100)+'%'],moisture:['수분',0,1,.05,v=>Math.round(v*100)+'%'],dryBrush:['갈필',0,1,.05,v=>Math.round(v*100)+'%'],waterAmount:['수분량',0,1,.05,v=>Math.round(v*100)+'%'],pigmentLoad:['안료량',0,1,.05,v=>Math.round(v*100)+'%'],bleedEdge:['가장자리 번짐',0,1,.05,v=>Math.round(v*100)+'%'],impasto:['임파스토',0,1,.05,v=>Math.round(v*100)+'%'],bristle:['붓결',0,1,.05,v=>Math.round(v*100)+'%'],brushMark:['붓자국',0,1,.05,v=>Math.round(v*100)+'%']};
+const brushThumbCache=new Map();
+let brushCat='all';
+function brushStrokePreview(b,color='#1f2937'){
+ const sf=P.effective(active()),key=b.id+':'+b.preset+':'+color+':'+(b.texture??'')+':'+(b.nibAngle??'')+':'+(b.tipStyle??'')+':'+sf.id;
+ if(brushThumbCache.has(key)){const c0=brushThumbCache.get(key),cv=mk('canvas','brush-preview');cv.width=c0.width;cv.height=c0.height;cv.getContext('2d').drawImage(c0,0,0);return cv}
+ const cv=mk('canvas','brush-preview');cv.width=200;cv.height=44;
+ const pts=Array.from({length:28},(_,i)=>{const t=i/27;return [4+t*52,7+Math.sin(t*Math.PI*2)*3.2,.15+.8*Math.sin(Math.PI*t)]});
+ const w=Math.max(.35,Math.min(4.2,(b.size||8)/4.8)),st={...I.stroke({tool:b.id==='PA-BR-09'?'m':'p',color,width:w,points:pts,range:[.2,Math.min(5.5,w*1.6)]}),b,sf:P.clone(sf)};
+ const ctx=cv.getContext('2d');ctx.save();ctx.scale(cv.width/60,cv.height/14);I.paint(ctx,{v:3,box:[60,14],s:[st]},{w:60,h:14,l:0,t:0,cw:60,ch:14});ctx.restore();
+ if(brushThumbCache.size<120)brushThumbCache.set(key,cv);
+ const copy=mk('canvas','brush-preview');copy.width=cv.width;copy.height=cv.height;copy.getContext('2d').drawImage(cv,0,0);return copy;
+}
+function brushStudio(host,opts){
+ const {active:curB,color='#1f2937',recent=[],favorites=[],customPresets=[],onSelect,onUpdate,onToggleFav,onSavePreset,onDeletePreset,onResetBasic,onPlace}=opts;
+ const wrap=mk('div','brush-studio');
+ const head=mk('div','brush-studio-head'),curDef=curB&&P.C.brushes.find(x=>x.id===curB.id),curPre=curDef?.presets.find(p=>p.id===curB.preset);
+ head.append(mk('strong','',curDef?curDef.name+' · '+(curPre?.name||curB.preset):'기본 벡터 펜'));
+ if(curB&&onResetBasic)head.append(button('기본 펜',onResetBasic,'brush-chip'));
+ wrap.append(head);
+ if(recent.length){
+  const rBox=mk('div','brush-studio-strip');rBox.append(mk('span','pen-label','최근 사용 화구'));
+  const rRow=mk('div','brush-chip-row');
+  for(const item of recent){const def=P.C.brushes.find(x=>x.id===item.id),pre=def?.presets.find(p=>p.id===item.preset);if(!def||!pre)continue;const isOn=curB?.id===def.id&&curB?.preset===pre.id;const bt=button(def.name+' '+pre.name,()=>onSelect(P.brush(def.id,pre.id)),'brush-chip'+(isOn?' active':''));bt.dataset.recentBrush=def.id+':'+pre.id;rRow.append(bt)}
+  if(rRow.childElementCount){rBox.append(rRow);wrap.append(rBox)}
+ }
+ if(customPresets.length){
+  const cBox=mk('div','brush-studio-strip');cBox.append(mk('span','pen-label','저장한 화구 프리셋'));
+  const cRow=mk('div','brush-chip-row');
+  for(const cp of customPresets){const grp=mk('span','brush-custom-item');grp.append(button(cp.name,()=>onSelect(P.clone(cp.brush)),'brush-chip'),button('×',()=>onDeletePreset?.(cp.id),'brush-chip-del'));cRow.append(grp)}
+  cBox.append(cRow);wrap.append(cBox);
+ }
+ if(curB&&curDef){
+  const optBox=mk('div','brush-studio-opts');
+  const oHead=mk('div','brush-studio-opts-head');oHead.append(mk('span','pen-label','화구 전문 옵션 ('+curDef.name+')'));
+  const oActs=mk('div','brush-chip-row');
+  oActs.append(button('기본값',()=>onSelect(P.brush(curB.id,curB.preset)),'brush-chip'));
+  if(onSavePreset)oActs.append(button('프리셋 저장',()=>{const n=curDef.name+' '+(curPre?.name||'')+' 사용자';onSavePreset(n.trim(),P.clone(curB))},'brush-chip'));
+  oHead.append(oActs);optBox.append(oHead);
+  if(Object.hasOwn(curB,'tipStyle')){
+   const tr=mk('div','brush-chip-row');tr.append(mk('span','pen-label','촉 모양'));
+   for(const [val,lbl] of [['round','라운드'],['chisel','사각촉'],['brush','브러시촉']]){const b0=button(lbl,()=>{const next={...curB,tipStyle:val};onUpdate?.(next)},'brush-chip'+(curB.tipStyle===val?' active':''));tr.append(b0)}
+   optBox.append(tr);
+  }
+  const grid=mk('div','brush-opt-grid');
+  for(const [k,[lbl,min,max,step,fmt]] of Object.entries(BRUSH_FIELDS)){
+   if(!Object.hasOwn(curB,k))continue;
+   const inp=range(curB[k],min,max,step),out=mk('output','paper-val',fmt(curB[k]));
+   inp.setAttribute('aria-label',lbl);
+   inp.oninput=()=>{const v=+inp.value;out.textContent=fmt(v);onUpdate?.({...curB,[k]:v})};
+   grid.append(label(lbl,inp,out));
+  }
+  if(grid.childElementCount)optBox.append(grid);
+  wrap.append(optBox);
+ }
+ const tabs=mk('div','brush-cat-tabs'),list=mk('div','brush-studio-list');
+ const renderList=()=>{
+  list.replaceChildren();
+  const matched=P.C.brushes.filter(b=>brushCat==='all'||(brushCat==='fav'?favorites.includes(b.id):BRUSH_CAT_OF[b.mode]===brushCat));
+  if(!matched.length){list.append(mk('p','pen-label','즐겨찾기한 화구가 없습니다. 화구 옆 ☆를 눌러 추가하세요.'));return}
+  for(const b of matched){
+   const isCurBrush=curB?.id===b.id,isFav=favorites.includes(b.id);
+   const card=mk('div','brush-card'+(isCurBrush?' is-active':''));card.dataset.brushId=b.id;
+   const top=mk('div','brush-card-top');
+   const favBtn=button(isFav?'★':'☆',()=>onToggleFav?.(b.id),'brush-fav-btn'+(isFav?' on':''));favBtn.setAttribute('aria-label',b.name+(isFav?' 즐겨찾기 해제':' 즐겨찾기'));
+   top.append(mk('strong','',b.name),brushStrokePreview(P.brush(b.id,isCurBrush?curB.preset:b.presets[0].id),color),favBtn);
+   const presets=mk('div','brush-preset-row');
+   for(const p of b.presets){
+    const isOn=isCurBrush&&curB?.preset===p.id;
+    const go=button(p.name,()=>onSelect(P.brush(b.id,p.id)),'brush-preset-btn'+(isOn?' active':''));
+    go.dataset.material=b.id;go.dataset.preset=p.id;go.setAttribute('aria-pressed',String(isOn));
+    presets.append(go);
+   }
+   card.append(top,presets);list.append(card);
+  }
+  onPlace?.();
+ };
+ for(const [id,title] of BRUSH_CATS){
+  const tb=button(title,()=>{brushCat=id;for(const x of tabs.children)x.classList.toggle('active',x.dataset.cat===id);renderList()},'brush-cat-btn'+(brushCat===id?' active':''));
+  tb.dataset.cat=id;tabs.append(tb);
+ }
+ renderList();
+ wrap.append(tabs,list,mk('p','pen-label','디지털 화구 모사 · 필압은 기존 개인 보정(0.1~8mm)을 사용합니다. 물리 유체 혼합은 지원하지 않습니다.'));
+ host.append(wrap);
+}
 function brushMenu(host,choose){const details=mk('details','paper-brush-catalog');details.append(mk('summary','','전문 화구 15종 · 프리셋 45종'));const grid=mk('div','paper-brush-grid');for(const b of P.C.brushes){const row=mk('div');row.append(mk('strong','',b.name));for(const p of b.presets){const go=button(p.name,()=>choose(P.brush(b.id,p.id)));go.dataset.material=b.id;go.dataset.preset=p.id;row.append(go)}grid.append(row)}details.append(grid,mk('p','pen-label','디지털 화구 모사 · 필압은 기존 개인 보정과 0.1~8mm 범위를 사용합니다.'));host.append(details);}
 function swatch(s){const dot=mk('span','paper-swatch');if(s.transparent||s.baseColor==='transparent')dot.classList.add('is-transparent');else dot.style.background=s.baseColor;return dot}
 function gallery(host){const options=[['all','전체 컬렉션'],...P.C.collections.map(c=>[c.id,c.ko]),['personal','내 종이']];host.append(label('컬렉션',pick(options,collection,v=>{collection=v;galleryRefresh()})));const grid=mk('div','paper-surface-grid');host.append(grid);function galleryRefresh(){const curBg=active();grid.replaceChildren();for(const s of all().filter(s=>collection==='all'||(collection==='personal'?!P.C.presets.includes(s):s.col===collection))){const isSelected=draft.id===s.id,isApplied=curBg.id===s.id;const card=mk('div','paper-surface-card'+(isSelected?' is-selected':'')+(isApplied?' is-applied':''));card.dataset.surface=s.id;card.setAttribute('aria-pressed',String(isSelected));const selectBtn=button('',()=>{draft=P.clone(s);X.openRefresh()},'paper-card-select');selectBtn.setAttribute('aria-pressed',String(isSelected));selectBtn.append(thumb(s),mk('strong','',s.ko),mk('small','',s.name||s.recField||'개인 종이'));const foot=mk('div','paper-card-foot');if(isApplied)foot.append(mk('span','paper-card-badge','적용 중'));else if(isSelected)foot.append(mk('span','paper-card-badge is-pick','선택됨'));else foot.append(mk('span','paper-card-badge is-empty',''));const applyOne=button(isApplied?'다시 적용':'적용',e=>{e.stopPropagation();draft=P.clone(s);triggerApply(draft)},'paper-card-apply');applyOne.setAttribute('aria-label',s.ko+' 적용');foot.append(applyOne);card.append(selectBtn,foot);grid.append(card)}}galleryRefresh();}
@@ -76,5 +163,5 @@ function fill(host,helpers){X=helpers;X.openRefresh=()=>fill(host,X);if(!draft||
 }
 document.addEventListener('paste',e=>{if(tab!=='designer'||!document.querySelector('.paper-studio')||document.querySelector('.pen-menu')?.hidden)return;const f=[...e.clipboardData?.items||[]].find(x=>['image/png','image/jpeg','image/webp'].includes(x.type))?.getAsFile();if(f){e.preventDefault();e.stopImmediatePropagation();external(f).then(()=>X.openRefresh()).catch(err)}},true);
 function harmony(host,color,choose){const rgb=color.slice(1).match(/../g).map(v=>parseInt(v,16)/255),max=Math.max(...rgb),min=Math.min(...rgb),d=max-min,L=(max+min)/2,S=d?d/(1-Math.abs(2*L-1)):0;let H=0;if(d){H=(max===rgb[0]?(rgb[1]-rgb[2])/d%6:max===rgb[1]?(rgb[2]-rgb[0])/d+2:(rgb[0]-rgb[1])/d+4)*60}const hex=(h,s,l)=>{h=(h+720)%360;const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(h/60%2-1)),m=l-c/2,a=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return '#'+a.map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('')},group=mk('div','paper-harmony');for(const [name,angles]of [['유사색',[-30,-15,0,15,30]],['보색',[0,15,165,180,195]],['삼각 배색',[0,120,240]],['명도 배색',[0,0,0,0,0]]]){const row=mk('div');row.append(mk('span','pen-label',name));angles.forEach((a,i)=>{const c=hex(H+a,Math.max(.15,S),name==='명도 배색'?.18+i*.16:Math.max(.22,Math.min(.72,L))),b=button(c,()=>choose(c),'paper-color');b.style.background=c;b.style.color=(i%2?'white':'black');b.setAttribute('aria-label',name+' '+c);row.append(b)});group.append(row)}host.append(group);}
-window.NBPaperUI={fill,harmony,brushMenu,renderTo,sampleInk,apply,preview,artIn,external,get draft(){return draft},set draft(v){draft=v}};
+window.NBPaperUI={fill,harmony,brushMenu,brushStudio,brushStrokePreview,renderTo,sampleInk,apply,preview,artIn,external,get draft(){return draft},set draft(v){draft=v}};
 })();
