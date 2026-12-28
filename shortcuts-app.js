@@ -30,6 +30,12 @@ const commands=[
  {commandId:'paperatelier.publish-check',label:'출판 검사와 출력',description:'전문 조판 문서의 출력 창 (출판 검사 포함)',shortcut:'',scope:'app',context:'전문 조판',enabled:()=>book()&&!!window.NBEdUI.state,handler:press('eduOutput'),showKeyHint:false,keywords:['출판 사전 검수','인쇄 전 검사']},
  {commandId:'paperatelier.cover',label:'표지 편집',description:'앞표지, 책등, 뒤표지',shortcut:'',scope:'app',context:'전문 조판',enabled:()=>book()&&!!window.NBEdUI.state,handler:()=>window.NBEdUI.coverDialog(),showKeyHint:false,keywords:['표지','책등']}
 ];
+const drawing=()=>editor()&&!!window.NBPen?.busy()&&!window.NBPen.art.dragging&&!document.activeElement?.closest?.('input,textarea,select,[contenteditable]');
+for(const [name,label,shortcut,handler] of [
+ ['move','이동','V',()=>NBPen.choose('select',true)],['rect','사각형 선택','M',()=>NBPen.art.command('rect')],['lasso','올가미 선택','L',()=>NBPen.art.command('lasso')],['brush','브러시','B',()=>NBPen.choose('pen')],['eraser','지우개','E',()=>NBPen.choose('eraser')],
+ ...[['duplicate','선택 복제','Ctrl+J'],['down','아래 레이어와 병합','Ctrl+E'],['visible','보이는 레이어 병합','Ctrl+Shift+E'],['group','선택 그룹화','Ctrl+G'],['ungroup','그룹 해제','Ctrl+Shift+G'],['transform','자유 변형','Ctrl+T'],['deselect','선택 해제','Ctrl+D'],['panels','도구 패널 숨김·복원','Tab']].map(([k,l,s])=>[k,l,s,()=>NBPen.art.command(k)])
+])commands.push({commandId:'art.'+name,label,shortcut,scope:'app',context:'그리기 도구 사용 중',enabled:drawing,handler,editableContext:false,showKeyHint:false});
+for(const [id,label,key] of [['undoEdit','실행 취소','Ctrl+Z'],['redoEdit','다시 실행','Ctrl+Shift+Z']])commands.push({commandId:'art.'+id,label,shortcut:key,scope:'app',context:'그리기 도구 사용 중',enabled:()=>editor()&&!!window.NBPen?.busy()&&!window.NBPen.art.dragging&&!document.activeElement?.closest?.('input:not([type=range]),textarea,select,[contenteditable]'),handler:press(id),editableContext:true});
 const keys=createShortcuts({appName:'Paper Atelier',commands,load:()=>UX.pref().shortcuts,save:v=>UX.setPref({shortcuts:v}),
  isModal:()=>!!document.querySelector('dialog[open],#eduRoot:not([hidden]) .edu-dlg,.sig-zoom'),reserved:['Ctrl+D','Ctrl+G','Ctrl+Shift+G']});
 window.NBKeys=keys;

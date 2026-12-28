@@ -6,8 +6,8 @@ function contentKey(state){const {active,...content}=state;return JSON.stringify
 /* Handwriting (page.ink) can be long, and a stroke only adds to it: the steps hold a short name for it and share the strokes. */
 const strokeSum=new WeakMap(),inkName=new WeakMap();
 function sum(text,h1=0xdeadbeef,h2=0x41c6ce57){for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}return [h1>>>0,h2>>>0]}
-function nameOf(ink){let n=inkName.get(ink);if(!n){const parts=ink.s.map(s=>{let q=strokeSum.get(s);if(!q){q=sum(JSON.stringify(s)).join('.');strokeSum.set(s,q)}return q});n=parts.length+'-'+sum(ink.v+'|'+ink.box+'|'+parts.join()).join('-');inkName.set(ink,n)}return n}
-const hasInk=p=>!!p&&!!p.ink&&Array.isArray(p.ink.s);
+function nameOf(ink){let n=inkName.get(ink);if(!n){const of=l=>l.map(s=>{let q=strokeSum.get(s);if(!q){q=sum(JSON.stringify(s)).join('.');strokeSum.set(s,q)}return q}),parts=ink.L?ink.L.flatMap(({s,...l})=>[JSON.stringify(l),...of(s)]):of(ink.s);n=parts.length+'-'+sum(ink.v+'|'+ink.box+'|'+parts.join()).join('-');inkName.set(ink,n)}return n}
+const hasInk=p=>!!p&&!!p.ink&&(Array.isArray(p.ink.s)||Array.isArray(p.ink.L));
 class EditHistory{
  constructor(initial,{limit=50,budget=12*1024*1024}={}){this.limit=limit;this.budget=budget;this.inks=new Map();this.reset(initial)}
  capture(value){let v=value;const inks=[];if(Array.isArray(value.pages)&&value.pages.some(hasInk))v={...value,pages:value.pages.map(p=>{if(!hasInk(p))return p;const name=nameOf(p.ink);if(!this.inks.has(name))this.inks.set(name,p.ink);inks.push(name);return {...p,ink:{kept:name}}})};return {project:value.projectId||null,key:contentKey(v),state:JSON.stringify(v),inks}}

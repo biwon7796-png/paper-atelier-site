@@ -37,11 +37,13 @@ body.wm-write.pen-on #paper .wm-area{outline:none;cursor:default}body.wm-write.p
 .pen-nav{display:none}body.pen-wide .pen-nav{display:flex;align-items:center;gap:4px;margin-left:auto}.pen-where{min-width:52px;text-align:center;font-size:13px}.pen-panels{min-height:44px}
 .pen-count{font-size:13px;color:#5b6a7c}.pen-opts>button{min-height:44px}.pen-source{display:block;max-width:100%;max-height:30vh;border:1px solid #dce4ed;border-radius:8px;background:#fff}.pen-say{margin:10px 0;color:#44546a}.pen-words{width:100%;font-size:18px;line-height:1.6;min-height:150px;margin:8px 0;padding:10px;border:1px solid #a8bfd7;border-radius:8px}.pen-guess{display:flex;flex-wrap:wrap;gap:6px}.pen-guess button{min-height:44px}
 .pen-credit{display:inline-block;margin-top:12px;font-size:12px;color:#5b6a7c}.pen-orig{display:flex;align-items:center;gap:10px;margin-bottom:8px}.pen-orig .pen-source{max-height:72px;max-width:60%;min-width:0}.pen-orig button{min-height:44px}
+/* PA-DESKTOP-PEN-DRAWING-01: a computer with a pen tablet */
+body.wm .wm-start,body.wm .wm-start-focus{display:none}body.wm-desk.wm-write.pen-on.pen-hand #paper{cursor:grab}body.wm-desk .qte.qte-dock{left:50%;transform:translateX(-50%);width:min(760px,100%)}
 /* room to write by hand into the sheet with the device's own handwriting input */
 @media(min-width:651px){body.wm.pen-seen .qte.qte-dock textarea{min-height:150px}}
 @media(min-width:651px){body.wm-write.pen-wide .workspace{grid-template-columns:minmax(0,1fr)}body.wm-write.pen-wide .workspace>.left,body.wm-write.pen-wide .workspace>.right,body.wm-write.pen-wide .editkeys{display:none}
 body.wm .canvas{justify-content:flex-start}body.wm #paperHolder{margin:0 auto;flex:none}}
-@media(max-width:650px){body.wm-write:not(.pen-seen) .pen-row,body.pen-wide .pen-nav{display:none}}
+@media(max-width:650px){body.wm-write:not(.pen-seen):not(.wm-desk) .pen-row,body.pen-wide .pen-nav{display:none}}
 @media(max-width:650px){
  body.wm .ux-flow,body.wm-write .toolbar,body.wm-write .foot span:first-child,body.wm-write aside.right{display:none}
  body.wm .workspace main{min-height:0}
@@ -55,3 +57,84 @@ body.wm .canvas{justify-content:flex-start}body.wm #paperHolder{margin:0 auto;fl
 }
 @media(max-width:360px){.wm-pick,body.wm-design .wm-pick:not([hidden]){gap:4px}.wm-pick .wm-icon{min-width:40px}.wm-pick button{padding:6px}}
 @media print{.wm-bar,.wm-pick,.wm-grips,.qte{display:none!important}body.wm-picked,body.wm.qte-open{padding-bottom:0!important}}
+/* PA-PEN-DYNAMIC-RANGE-AND-FOCUS-MODE-01 */
+.pen-dock,.pen-corner,.pen-menu{display:none}
+.pen-menu:not([hidden]){display:block;position:fixed;z-index:110;width:max-content;max-width:min(380px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;background:#fff;border:1px solid #d3dce7;border-radius:14px;box-shadow:0 12px 36px #1c293c40;padding:12px;color:#1c293c}
+.pen-menu-in,.pen-press,.pen-trial{display:flex;flex-direction:column;gap:8px}.pen-menu .pen-set{flex-wrap:wrap;gap:6px}.pen-menu button,.pen-focus-btn,.pen-press-btn{min-height:44px;touch-action:none}.pen-menu button[aria-pressed=true]:not(.pen-color):not(.pen-width):not(.art-layer-icon):not(.paper-card-select){background:#1f3a5c;color:#fff;border-color:#1f3a5c}
+.pen-sliders{display:flex;flex-direction:column;gap:4px;padding:6px 8px;background:#f6f2eb;border:1px solid #e4ddd1;border-radius:8px}.pen-slider-row{display:grid;grid-template-columns:56px minmax(90px,1fr) 46px;align-items:center;gap:6px;font-size:12px;color:#3d352e}.pen-slider-row input[type=range]{width:100%;min-width:0;min-height:28px;margin:0}.pen-slider-row output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:#1f3a5c;white-space:nowrap}.pen-inline-sliders{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.pen-inline-slider{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#3d352e;white-space:nowrap}.pen-inline-slider input[type=range]{width:76px;min-height:28px;margin:0}.pen-inline-slider output{min-width:34px;font-variant-numeric:tabular-nums;font-size:11px;color:#1f3a5c;font-weight:600}.pen-eraser-note{margin:0;font-size:11px;line-height:1.35;color:#6b6258}
+.pen-brushes{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));min-width:200px}.pen-brush{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:64px!important}.pen-brush i{display:block;width:56px;border-radius:9px}.pen-brush[aria-pressed=true] i{box-shadow:0 0 0 2px #fff}
+.pen-more summary{min-height:36px;display:flex;align-items:center;cursor:pointer;color:#44546a}.pen-more summary::after{content:"▾";margin-left:6px}.pen-more[open] summary::after{content:"▴"}.pen-more[open]>*{margin-bottom:8px}.pen-more label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:13px}.pen-more input[type=range]{grid-column:1/-1;width:100%;min-height:32px}.pen-label{display:block;font-size:12px;color:#5b6a7c}
+.pen-trial canvas{width:340px;max-width:100%;height:150px;border:1px solid #c9d3df;border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}.pen-pressure-readout{font-size:13px;font-variant-numeric:tabular-nums}.pen-say2{margin:0;font-size:13px;color:#17457c;font-weight:600}.pen-say2:empty{display:none}
+body.pen-focus{overflow:hidden}body.pen-focus header.top,body.pen-focus .workspace>aside,body.pen-focus .toolbar,body.pen-focus .wm-bar,body.pen-focus .foot{visibility:hidden}
+body.wm.pen-focus .canvas{position:fixed;inset:0;z-index:80;width:auto;height:auto!important;min-height:0;box-sizing:border-box;display:flex;flex-direction:row;align-items:flex-start;justify-content:flex-start;overflow:auto!important;overscroll-behavior:none;background:#ebe5dc radial-gradient(#6e625424 1px,transparent 1px) 0 0/22px 22px;touch-action:pan-x pan-y;padding:12px 86px;outline:none}body.wm.pen-focus #paperHolder{margin:auto;flex:none}
+body.pen-focus .pen-dock{display:flex;flex-direction:column;gap:4px;position:fixed;z-index:90;left:calc(8px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);max-height:calc(100dvh - 16px);overflow:auto;padding:6px;background:#fffffff2;border:1px solid #d3dce7;border-radius:16px;box-shadow:0 6px 22px #1c293c2e}
+.pen-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:58px;min-height:50px;padding:4px 0;border:0;background:none;border-radius:11px;font-size:11px;white-space:nowrap;touch-action:none}.pen-dock i{font-style:normal;font-size:18px;line-height:22px;height:22px}.pen-dock [data-dock=color] i{width:22px;border-radius:50%;box-shadow:0 0 0 1px #0003}.pen-dock button[aria-pressed=true],.pen-dock button[aria-expanded=true]{background:#e3edf9;color:#17457c;font-weight:700}.pen-dock button:disabled{opacity:.35}
+body.pen-focus .pen-corner{display:flex;align-items:center;gap:2px;position:fixed;z-index:85;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));padding:3px;background:#ffffffd9;border-radius:12px;font-size:12px;font-variant-numeric:tabular-nums}.pen-corner button{border:0;background:none;min-width:40px;min-height:40px;font-size:16px;touch-action:none}.pen-corner [hidden]{display:none}.pen-pct{min-width:40px;text-align:center}
+body.pen-focus #toast{top:12px;bottom:auto;max-width:70vw}
+@media(orientation:portrait){body.wm.pen-focus .canvas{padding:10px 10px calc(82px + env(safe-area-inset-bottom))}body.pen-focus .pen-dock{flex-direction:row;left:50%;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 12px)}}
+@media(orientation:portrait) and (max-width:700px){body.pen-focus .pen-corner{bottom:auto;top:calc(8px + env(safe-area-inset-top))}}
+@media(max-width:480px){.pen-dock button{width:auto;min-width:44px;flex:1;font-size:10px;padding:4px 1px}body.pen-focus .pen-dock{gap:0;padding:4px}}
+/* PA-ART-OBJECT-LAYER-STUDIO-INTEGRATION-01: the warm desk and panels of the Gemini prototype with Paper Atelier's navy */
+.pen-box{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:6}.pen-box .pen-picked{fill:#2f6fed0d;stroke:#2f6fed;stroke-width:1.5}.pen-box .whole{fill:none;stroke:#2f6fed;stroke-dasharray:5 4}.pen-box rect,.pen-box circle{fill:#fff;stroke:#2f6fed;stroke-width:1.5}.pen-box line{stroke:#2f6fed}.pen-box.locked .pen-picked{stroke:#8a8176;stroke-dasharray:5 4;fill:none}
+.art-bar{position:fixed;z-index:95;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:2px;max-width:calc(100vw - 12px);overflow:auto;padding:4px 6px;background:#fdfbf7f5;border:1px solid #ddd5c7;border-radius:14px;box-shadow:0 8px 26px #241f1b2e}.art-bar[hidden],.art-bar [hidden]{display:none}.art-bar button{border:0;background:none;min-height:44px;min-width:48px;padding:4px 10px;border-radius:10px;white-space:nowrap;touch-action:none}.art-bar button[aria-expanded=true]{background:#e3edf9;color:#17457c;font-weight:700}.art-dim{padding:0 8px;font-size:12px;color:#6e655b;white-space:nowrap;font-variant-numeric:tabular-nums}
+.art-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 8px;font-size:13px;margin:0}.art-row input:not([type=checkbox]){min-width:0;width:100%;min-height:36px;font-size:15px}.art-row input[type=checkbox]{width:22px;height:22px}
+.art-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:34vh;overflow:auto}.art-card{display:flex;flex-direction:column;gap:3px;min-width:0}.art-card button{width:100%;min-width:0;padding:4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px}.art-card img{width:100%;height:64px;object-fit:contain;background:repeating-conic-gradient(#eee7db 0 25%,#fff 0 50%) 0 0/12px 12px;border-radius:5px}.art-card span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pen-menu .art-open{min-height:34px}
+body.pen-focus .pen-dock,.pen-menu:not([hidden]){background:#fdfbf7;border-color:#ddd5c7}
+@media(orientation:portrait){body.pen-focus .art-bar{bottom:calc(78px + env(safe-area-inset-bottom))}}
+@media(max-width:700px){body.pen-focus .pen-dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:calc(100vw - 16px);max-width:420px}.pen-dock button{width:auto}body.wm.pen-focus .canvas{padding-bottom:calc(126px + env(safe-area-inset-bottom))}body.pen-focus .art-bar{bottom:calc(126px + env(safe-area-inset-bottom))}.art-bar button{padding:4px 7px;min-width:42px}.art-dim{display:none}}
+@media print{.art-bar,.pen-box{display:none!important}.pen-dock,.pen-corner,.pen-menu{display:none!important}}
+
+/* PA-ART-LAYER-USABILITY-01 */
+.art-layer[aria-selected=true]{background:#e5edf8;border-color:#a5bddc}
+.art-layer.active{box-shadow:inset 3px 0 #315f9d}
+.art-layer[data-insert=after]{border-top:3px solid #315f9d}
+.art-layer[data-insert=before]{border-bottom:3px solid #315f9d}
+.art-layer[data-insert=inside]{outline:2px solid #315f9d;background:#d6e6fa}
+.art-row input[type=number]{width:64px;min-width:0}.art-row input[type=range]{min-width:60px;flex:1}
+body.art-panels-hidden .pen-dock,body.art-panels-hidden .pen-row,body.art-panels-hidden .pen-corner,body.art-panels-hidden .pen-menu,body.art-panels-hidden .art-bar{visibility:hidden}
+
+/* The layer panel stays in the drawing toolbar's existing popover. */
+.pen-menu.art-layer-popover{width:min(344px,calc(100vw - 16px));box-sizing:border-box;padding:0;overflow:hidden}
+.art-layer-panel.pen-menu-in{display:flex;gap:0;max-height:min(548px,calc(100dvh - 18px));min-height:0}
+.art-layer-header,.art-layer-footer{flex:none;padding:4px 8px}
+.art-layer-header{border-bottom:1px solid #ded9d0}
+.art-layer-heading{display:flex;align-items:center;gap:4px}
+.art-layer-heading strong{flex:1;padding-inline:4px;font-size:14px}
+.art-layer-opacity.art-row{grid-template-columns:auto minmax(0,1fr) 55px auto;gap:6px;padding:2px 4px 4px;white-space:nowrap}
+.art-layer-opacity.art-row input{min-height:30px;width:100%;min-width:0}
+.art-layer-footer{display:flex;justify-content:flex-end;gap:6px;border-top:1px solid #ded9d0}
+.art-layer-panel [hidden]{display:none!important}
+.art-layers{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:3px 4px;scrollbar-gutter:stable}
+.art-layer{position:relative;display:flex;align-items:center;box-sizing:border-box;height:34px;min-height:34px;gap:2px;padding-right:4px;border-radius:4px;touch-action:pan-y}
+.art-layer[aria-selected=true]{background:#e5edf8}
+.art-layer.is-locked{background:#f4ede6;color:#63584f}
+.art-layer.is-locked[aria-selected=true]{background:#e3e7f0}
+.art-layer.is-locked.active{box-shadow:inset 3px 0 #a14d27}
+.art-layer.is-locked .art-name{cursor:not-allowed;color:#63584f}
+.art-layer.is-hidden .art-name{opacity:.56}
+.art-state-badge{flex:none;font-size:10px;line-height:1;font-weight:700;padding:3px 5px;border-radius:999px;background:#f4dfd0;color:#823618;border:1px solid #d9a788;white-space:nowrap}
+.art-layer[data-lock-inherited=true] .art-state-badge{background:#f8eee5;border-style:dashed;color:#935334}
+.art-layer-tree{display:flex;justify-content:flex-end;flex:none;width:calc(22px + var(--layer-indent))}
+.pen-menu .art-layer-panel .art-layer-icon{display:grid;place-items:center;flex:none;width:30px;min-width:0;min-height:30px;padding:0;border:1px solid transparent;border-radius:4px;background:transparent;color:#38485b;touch-action:pan-y}
+.pen-menu .art-layer-panel .art-layer:not(:hover) .art-layer-icon[aria-pressed=false]{color:#6e6a64}
+.pen-menu .art-layer-panel .art-layer-icon:hover,.pen-menu .art-layer-panel .art-layer-icon:focus-visible{background:#e7e3dc;color:#163c6b}
+.pen-menu .art-layer-panel .art-lock-btn[aria-pressed=true]{background:#f4dfd0;border-color:#d49772;color:#8a3817}
+.pen-menu .art-layer-panel .art-lock-btn[aria-pressed=true] svg circle{fill:#f4dfd0}
+.pen-menu .art-layer-panel .art-lock-btn[aria-pressed=true]:hover,.pen-menu .art-layer-panel .art-lock-btn[aria-pressed=true]:focus-visible{background:#eccab2;color:#69250b}
+.pen-menu .art-layer-panel .art-lock-btn[data-lock-inherited=true]{background:#f8eee5;border-style:dashed;border-color:#cf9d7f;color:#9a5230}
+.pen-menu .art-layer-panel .art-layer-tree .art-layer-icon{width:22px}
+.pen-menu .art-layer-panel .art-name{flex:1;min-width:0;min-height:32px;display:flex;align-items:center;gap:6px;text-align:left;padding:1px 5px;border:0;background:none;touch-action:pan-y;cursor:grab}
+.art-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.art-thumb{width:22px;height:26px;object-fit:contain;background:white;border-radius:3px;flex:none}
+.art-layer-rename{flex:1;min-width:0;width:0;font-size:16px}
+.art-context{position:fixed;z-index:2;width:min(232px,calc(100vw - 16px));box-sizing:border-box;max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;padding:4px;background:#fdfbf7;border:1px solid #d3ccc1;border-radius:8px;box-shadow:0 8px 24px #211c1833}
+.pen-menu .art-context button{display:block;width:100%;min-height:32px;padding:4px 9px;border:0;background:transparent;text-align:left;touch-action:pan-y}
+.pen-menu .art-context button:disabled{opacity:.42;cursor:default}
+.pen-menu .art-context button:enabled:hover,.pen-menu .art-context button:focus-visible{background:#e5edf8}
+@media(pointer:coarse){
+ .art-layer{height:auto;min-height:44px}
+ .pen-menu .art-layer-panel .art-layer-icon,.pen-menu .art-layer-panel .art-layer-tree .art-layer-icon{width:44px;min-height:44px}
+ .art-layer-tree{width:calc(44px + var(--layer-indent))}
+ .pen-menu .art-layer-panel .art-name,.pen-menu .art-context button{min-height:44px}
+}
+@media(max-height:450px){.art-layer-panel.pen-menu-in{max-height:calc(100dvh - 18px)}}

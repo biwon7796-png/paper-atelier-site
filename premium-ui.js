@@ -53,8 +53,8 @@ function openLegacyPremium(){
  form.append(kl,tl,cl,fl,actions);box.append(cv,form);body.append(box,el('h3','','내 인장'),saved);sealPreview(cv,draft);drawSaved();
  /* paper texture */
  body.append(el('h3','','종이 질감'));
- const cur=page().texture,[tl2,ts]=selector('질감',[['none','없음'],...P.textures.map(t=>[t[0],t[1]])],cur?.id||'none'),sl=el('label','','질감 강도'),sr=el('input'),[scl,sc]=selector('적용 범위',[['current','현재 페이지'],['all','바인더 전체']],'current');
- sr.type='range';sr.min=0;sr.max=100;sr.value=Math.round((cur?.strength??.6)*100);sl.append(sr);
+ const cur=page().texture,[tl2,ts]=selector('질감',[['none','없음'],...P.textures.map(t=>[t[0],t[1]])],cur?.id||'none'),sl=el('label','','질감 강도 '),srVal=el('span','premium-val',Math.round((cur?.strength??.6)*100)+'%'),sr=el('input'),[scl,sc]=selector('적용 범위',[['current','현재 페이지'],['all','바인더 전체']],'current');
+ sr.type='range';sr.min=0;sr.max=100;sr.value=Math.round((cur?.strength??.6)*100);sr.oninput=()=>{srVal.textContent=sr.value+'%'};sl.append(srVal,sr);
  const row=el('div','premium-row');row.append(btn('질감 적용',()=>{const t=ts.value==='none'?null:{id:ts.value,strength:Number(sr.value)/100};if(t&&!P.validTexture(t))return;
   if(edit((p,next)=>{for(const q of sc.value==='all'?next.pages:[p]){if(t)q.texture={...t};else delete q.texture}})){closeStudio();toast(t?'종이 질감을 적용했습니다.':'종이 질감을 제거했습니다.')}},'primary'));
  body.append(tl2,sl,scl,row,el('p','premium-note','질감은 화면·바로 인쇄·PDF에 같은 무늬로 그려집니다. 실제 종이 재질을 바꾸지는 않으므로, 실물 질감은 코튼지·한지 같은 용지 선택과 함께 쓰는 것이 가장 자연스럽습니다.'));

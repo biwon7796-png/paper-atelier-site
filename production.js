@@ -1,3 +1,4 @@
+/* PAPER-MERGE-WIRED */
 'use strict';
 /* object-fit:cover for photo slots (PA-COMPLETE-TEMPLATE-AND-SIMPLE-UX-01): crop the source to the box aspect around posX/posY */
 function coverCrop(iw,ih,bw,bh,px=50,py=50){const k=Math.max(bw/iw,bh/ih),sw=bw/k,sh=bh/k;return {sx:(iw-sw)*((px??50)/100),sy:(ih-sh)*((py??50)/100),sw,sh}}
@@ -38,7 +39,7 @@ async function paint(s,i,opts,preview=false){
  let ratio=preview?Math.min(1200/(g.w+2*b),1400/(g.h+2*b)):spec.dpi/25.4;
  canvas.width=preview?Math.round((g.w+2*b)*ratio):spec.pxW;canvas.height=preview?Math.round((g.h+2*b)*ratio):spec.pxH;
  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas 출력 미지원');
- ctx.setTransform(canvas.width/(g.w+2*b),0,0,canvas.height/(g.h+2*b),0,0);ctx.fillStyle=color(p.background,'#ffffff');ctx.fillRect(0,0,g.w+2*b,g.h+2*b);if(typeof NBPremium!=='undefined'&&p.texture&&NBPremium.validTexture(p.texture))NBPremium.paintTexture(ctx,p.texture,g.w+2*b,g.h+2*b,color(p.background,'#ffffff'));ctx.translate(b,b);
+ ctx.setTransform(canvas.width/(g.w+2*b),0,0,canvas.height/(g.h+2*b),0,0);ctx.fillStyle=color(p.background,'#ffffff');ctx.fillRect(0,0,g.w+2*b,g.h+2*b);if(typeof NBPremium!=='undefined'&&p.texture&&NBPremium.validTexture(p.texture))NBPremium.paintTexture(ctx,p.texture,g.w+2*b,g.h+2*b,color(p.background,'#ffffff'));if(p.ink?.paper&&typeof NBPaper!=='undefined'){const pbg=p.ink.paper.background;if(!pbg.transparent){ctx.clearRect(0,0,g.w+2*b,g.h+2*b);NBPaper.paint(ctx,pbg,g.w+2*b,g.h+2*b)}}ctx.translate(b,b);
  const mood=p.mood&&typeof NBMood!=='undefined'&&NBMood.valid(p.mood)?p.mood:null;
  const warnings=[],links=[],warn=(code,detail,level='warning')=>warnings.push({page:i+1,code,detail,level});
  if(p.paperAsset&&typeof NBAssetStore!=='undefined'&&NBAssetStore.validPaper(p.paperAsset)){const pm=NBAssetStore.get(p.paperAsset.id);if(!pm)warn('ASSET_MISSING','종이 텍스처 자산을 찾을 수 없음','error');else{try{const img=await NBAssetStore.image(pm.id),W=g.w+2*b,H=g.h+2*b;ctx.save();ctx.globalAlpha=p.paperAsset.opacity;
@@ -46,6 +47,8 @@ async function paint(s,i,opts,preview=false){
   if(p.paperAsset.fit!=='tile'&&NBAssetStore.dpiAt(pm,W,H)<150)warn('ASSET_LOW_DPI',pm.name+' 해상도 낮음 ('+Math.round(NBAssetStore.dpiAt(pm,W,H))+' DPI)');if(pm.status!=='approved'&&!String(pm.id).startsWith('usr-'))warn('ASSET_PENDING',pm.name+' 라이선스·디자인 승인 대기')}catch{warn('ASSET_READ','종이 텍스처 자산을 읽지 못함','error')}}}
  if(p.backgroundImage&&typeof NBMood!=='undefined'&&NBMood.imageOK(p.backgroundImage)){try{const img=await loadImg(p.backgroundImage);const [x,y,w,h]=NBMood.cover(img.naturalWidth,img.naturalHeight,g.w+2*b,g.h+2*b);ctx.save();ctx.globalAlpha=p.backgroundOpacity??.15;ctx.drawImage(img,x-b,y-b,w,h);ctx.restore();if(Math.min(img.naturalWidth/(w/25.4),img.naturalHeight/(h/25.4))<spec.dpi*.95)warn('LOW_BG_DPI','배경 이미지 해상도 확인')}catch{warn('BG_IMAGE_READ','배경 이미지 읽기 실패','error')}}
  let cw=g.w-g.l-g.r,ch=g.h-g.t-g.b;
+ const ink=p.ink&&typeof NBInk!=='undefined'&&NBInk.valid(p.ink)?p.ink:null,inkAt={l:g.l,t:g.t,cw,ch};
+ if(ink?.L){for(const id of await NBInk.ready(ink))warn('ASSET_MISSING','그림에 쓴 이미지를 찾을 수 없음 ('+id+')','error');const [kx,ky]=NBInk.scale(ink,inkAt);for(const l of ink.L)if(!l.h)for(const {q,m} of NBInk.leaves(l.s))if(q.t==='i'){const am=NBAssetStore.get(q.a);if(!am)continue;const dpi=NBAssetStore.dpiAt(am,q.w*Math.hypot(m[0]*kx,m[1]*ky),q.h*Math.hypot(m[2]*kx,m[3]*ky));if(dpi<150)warn('ASSET_LOW_DPI',am.name+' 해상도 낮음 ('+Math.round(dpi)+' DPI)')}NBInk.paint(ctx,ink,inkAt,true)}
  const accent=color(p.accent,'#315f8c'),title=pageTitle(p),titleH=ch*.1;
  if(title){if(write(ctx,title,g.l,g.t+titleH*.25,cw,titleH*.68,5,{bold:true,color:accent,leading:1.1,family:mood?.titleFont}))warn('TITLE_OVERFLOW','페이지 제목 넘침','error');if(p.titleLine!==false)line(ctx,g.l,g.t+titleH,g.l+cw,g.t+titleH,accent,.3)}
  if(s.master?.enabled&&!p.masterOff){write(ctx,s.master.header||'',g.l,2,cw,Math.max(3,g.t-3),2.6,{color:color(s.master.color,'#64748b')});write(ctx,s.master.footer||'',g.l,g.h-5,cw,4,2.6,{color:color(s.master.color,'#64748b'),align:'right'})}
@@ -90,7 +93,7 @@ async function paint(s,i,opts,preview=false){
  
   }finally{if(flip)ctx.restore()}
  }
- if(p.ink&&typeof NBInk!=='undefined'&&NBInk.valid(p.ink))NBInk.paint(ctx,p.ink,{l:g.l,t:g.t,cw,ch});
+ if(ink)NBInk.paint(ctx,ink,inkAt);
  if(s.numbering&&!p.numberOff)write(ctx,String(i+1),0,g.h-5,g.w,4,2.7,{align:'center',color:'#64748b',leading:1.1});
  return {canvas,spec,warnings,links};
 }

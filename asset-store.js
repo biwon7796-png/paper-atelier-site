@@ -1,3 +1,4 @@
+/* PAPER-MERGE-WIRED */
 /* NB-DESIGN-ART-DIRECTION-RESET-01: design asset registry.
    - Built-in library: approved files shipped in dist/assets/library + manifest.json (same origin, original files untouched).
    - User assets: original Blob kept unchanged in IndexedDB; only references live in the binder JSON (localStorage stays small).
@@ -20,9 +21,13 @@ function validLicense(l){return !!(l&&has(LICENSES,l.type)&&str(l.source||'',300
 function validMeta(m){
  return !!(m&&idOK(m.id)&&str(m.name,80)&&m.name.trim()&&has(CATEGORIES,m.category)&&str(m.collection||'',60)&&Object.hasOwn(FORMATS,m.mime)&&Number.isInteger(m.width)&&Number.isInteger(m.height)&&m.width>0&&m.height>0&&m.width<=LIMITS.maxSide&&m.height<=LIMITS.maxSide&&Number.isInteger(m.bytes)&&m.bytes>0
   &&['approved','pending'].includes(m.status)&&validLicense(m.license)&&(m.sha256==null||/^[0-9a-f]{64}$/.test(m.sha256))&&(m.file==null||/^[a-z0-9-]+\/[a-z0-9-]+\.(png|webp|svg|jpg)$/.test(m.file))&&(m.id.startsWith('lib-')?m.status==='approved'&&typeof m.file==='string':true)
-  &&(m.id.startsWith('jda-')?m.status==='approved'&&m.source==='official'&&m.file==null&&!!J()?.validJdal(m.jdal):m.jdal==null)&&validTags(m.tags)&&(m.hidden==null||typeof m.hidden==='boolean'));
+  &&(m.id.startsWith('jda-')?m.status==='approved'&&m.source==='official'&&m.file==null&&!!J()?.validJdal(m.jdal):m.jdal==null)&&validTags(m.tags)&&(m.hidden==null||typeof m.hidden==='boolean')&&(m.art==null||m.id.startsWith('usr-')&&validArt(m.art)));
 }
 function validManifest(x){return !!(x&&x.version===1&&Array.isArray(x.assets)&&x.assets.length<=5000&&x.assets.every(a=>a.id.startsWith('lib-')&&validMeta(a))&&new Set(x.assets.map(a=>a.id)).size===x.assets.length)}
+/* PA-ART-OBJECT-LAYER-STUDIO-INTEGRATION-01: a drawing kept for reuse is a personal image like any other; meta.art holds the
+   strokes, layers and picture references it was made from (NBInk form), so it can be opened again. */
+const K=()=>root.NBInk||(typeof require==='function'?require('./ink-core.js'):null);
+const validArt=a=>!!a&&[2,3,4].includes(a.v)&&Array.isArray(a.L)&&!!K()?.valid(a);
 /* block / page references stored in the binder */
 const validRef=r=>!!(r&&idOK(r.id));
 const validAssetBlock=b=>!!(b&&b.type==='asset'&&validRef(b.asset)&&(b.angle==null||Number.isFinite(b.angle)&&b.angle>=-180&&b.angle<=180)&&(b.opacity==null||Number.isFinite(b.opacity)&&b.opacity>=.05&&b.opacity<=1)&&(b.flipX==null||typeof b.flipX==='boolean')&&(b.flipY==null||typeof b.flipY==='boolean'));
@@ -79,7 +84,7 @@ async function add(file,info){
  if(mime==='image/svg+xml'){if(file.size>LIMITS.svg)throw Error('SVG 파일이 너무 큽니다 (2MB 이하).');sanitizeSVG(await file.text())}else if(file.size>LIMITS.raster)throw Error('이미지는 25MB 이하로 등록해 주세요.');
  let [w,h]=mime==='image/svg+xml'?svgSize(await file.text()):await measure(file);if(w>LIMITS.maxSide||h>LIMITS.maxSide)throw Error('한 변이 12000px를 넘는 이미지는 등록할 수 없습니다.');
  const id='usr-'+slug(info.name)+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
- const meta={id,name:String(info.name||'').trim().slice(0,80),category:info.category,collection:String(info.collection||'').trim().slice(0,60),mime,width:w,height:h,bytes:file.size,status:info.approved?'approved':'pending',license:{type:info.license?.type||'unknown',source:String(info.license?.source||'').slice(0,300),author:String(info.license?.author||'').slice(0,120),note:String(info.license?.note||'').slice(0,500)},sha256:await sha256(file),addedAt:new Date().toISOString(),originalName:String(file.name||'').slice(0,120)};
+ const meta={id,name:String(info.name||'').trim().slice(0,80),category:info.category,collection:String(info.collection||'').trim().slice(0,60),mime,width:w,height:h,bytes:file.size,status:info.approved?'approved':'pending',license:{type:info.license?.type||'unknown',source:String(info.license?.source||'').slice(0,300),author:String(info.license?.author||'').slice(0,120),note:String(info.license?.note||'').slice(0,500)},sha256:await sha256(file),addedAt:new Date().toISOString(),originalName:String(file.name||'').slice(0,120),...(info.art?{art:info.art}:{})};
  if(!validMeta(meta))throw Error(!validLicense(meta.license)?'라이선스 정보를 확인해 주세요 (CC BY는 저작자 필수).':'자산 정보를 확인해 주세요.');
  const thumb=await thumbOf(file,w,h);const blob=file.slice(0,file.size,mime);
  await tx('readwrite',s=>s.put({id,meta,blob,thumb}));user.set(id,{...meta,thumb});urls.set(id,URL.createObjectURL(blob));emit();return {...meta};
@@ -90,9 +95,9 @@ async function update(id,patch){await init();const map=user.has(id)?user:officia
  const rec=await tx('readonly',s=>s.get(id));const meta={...rec.meta,...patch,id,mime:rec.meta.mime,width:rec.meta.width,height:rec.meta.height,bytes:rec.meta.bytes,sha256:rec.meta.sha256};if(!validMeta(meta))throw Error('자산 정보를 확인해 주세요.');await tx('readwrite',s=>s.put({...rec,meta}));map.set(id,{...meta,thumb:rec.thumb});emit();return meta}
 async function remove(id){await init();if(!user.has(id)||!db)throw Error(official.has(id)?'공식 디자인은 삭제하지 않고 숨김으로 관리합니다.':'기본 자산은 삭제할 수 없습니다.');await tx('readwrite',s=>s.delete(id));user.delete(id);const u=urls.get(id);if(u)URL.revokeObjectURL(u);urls.delete(id);images.delete(id);emit()}
 /* assets referenced by a binder (blocks + page paper) */
-function refs(binder){const out=new Set();for(const p of binder?.pages||[]){if(p.paperAsset?.id)out.add(p.paperAsset.id);for(const b of p.blocks||[])if(b.type==='asset'&&b.asset?.id)out.add(b.asset.id)}for(const t of binder?.custom||[])for(const b of t.blocks||[])if(b.type==='asset'&&b.asset?.id)out.add(b.asset.id);return [...out]}
+function refs(binder){const out=new Set();for(const p of binder?.pages||[]){if(p.ink)for(const id of K().assets(p.ink))out.add(id);if(p.paperAsset?.id)out.add(p.paperAsset.id);for(const b of p.blocks||[])if(b.type==='asset'&&b.asset?.id)out.add(b.asset.id)}for(const t of binder?.custom||[])for(const b of t.blocks||[])if(b.type==='asset'&&b.asset?.id)out.add(b.asset.id);return [...out]}
 /* backup pack: user assets used by the binder, original bytes as data URLs */
-async function exportPack(binder){await init();const out=[];for(const id of refs(binder)){if(!(id.startsWith('usr-')||id.startsWith('jda-'))||!db)continue;const rec=await tx('readonly',s=>s.get(id));if(!rec)continue;const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(rec.blob)});out.push({meta:rec.meta,data})}return out}
+async function exportPack(binder){await init();const out=[],ids=new Set(refs(binder));for(const id of ids){const a=get(id)?.art;if(a)for(const x of K().assets(a))ids.add(x)}for(const id of ids){if(!(id.startsWith('usr-')||id.startsWith('jda-'))||!db)continue;const rec=await tx('readonly',s=>s.get(id));if(!rec)continue;const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(rec.blob)});out.push({meta:rec.meta,data})}return out}
 const validPack=p=>Array.isArray(p)&&p.length<=500&&p.every(x=>x&&validMeta(x.meta)&&(x.meta.id.startsWith('usr-')||x.meta.id.startsWith('jda-'))&&typeof x.data==='string'&&x.data.startsWith('data:'+x.meta.mime+';base64,'));
 async function importPack(pack){await init();if(!validPack(pack))throw Error('백업의 디자인 자산 정보가 올바르지 않습니다.');if(!db)throw Error('자산 저장소를 쓸 수 없습니다.');let n=0;
  for(const {meta,data} of pack){const map=meta.id.startsWith('jda-')?official:user;if(map.has(meta.id))continue;const blob=await (await fetch(data)).blob();if(meta.sha256&&await sha256(blob)!==meta.sha256)throw Error('백업의 디자인 자산이 손상되었습니다: '+meta.name);if(meta.mime==='image/svg+xml')sanitizeSVG(await blob.text());const thumb=await thumbOf(blob,meta.width,meta.height);await tx('readwrite',s=>s.put({id:meta.id,meta,blob,thumb}));map.set(meta.id,{...meta,thumb});urls.set(meta.id,URL.createObjectURL(blob));n++}emit();return n}

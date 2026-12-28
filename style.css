@@ -148,8 +148,8 @@
 .legacy-badge{display:block;color:#8a6a2a;font-size:11px;margin:-6px 0 8px}
 /* PA-TEMPLATE-DECOR-THEMES-01: a page with a library background shows through text/line areas (matches PDF output) */
 .asset-paper .content{z-index:1}
-.asset-paper .block.text,.asset-paper .block.lines,.asset-paper .block.dots,.asset-paper .block.grid{background-color:transparent}
-.asset-paper .block.lines .label,.asset-paper .block.check .label{background:transparent}
+.asset-paper .block.text,.ink-below .block.text,.asset-paper .block.lines,.ink-below .block.lines,.asset-paper .block.dots,.ink-below .block.dots,.asset-paper .block.grid,.ink-below .block.grid{background-color:transparent}
+.asset-paper .block.lines .label,.ink-below .block.lines .label,.asset-paper .block.check .label,.ink-below .block.check .label{background:transparent}
 .paper{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* PA-MOBILE-PDF-OUTPUT-SAFETY-01 */
 .mp-dlg{border:0;padding:0;border-radius:12px;width:min(520px,calc(100vw - 24px));background:#fff}.mp-dlg::backdrop{background:rgba(20,26,34,.5)}.mp-dlg progress{width:100%;height:12px}.mp-dlg .edu-dlgact .edu-btn{min-height:46px}
