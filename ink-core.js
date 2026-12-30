@@ -17,26 +17,28 @@ const r2=v=>Math.round(v*1000)/1000,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 /* ---------- points <-> text ---------- */
 function vlq(n){let v=n<0?-n*2+1:n*2,s='';do{const d=v%32;v=Math.floor(v/32);s+=A[d+(v?32:0)]}while(v);return s}
 function encode(pts){let X=0,Y=0,d='';for(const p of pts){const x=Math.round(p[0]/UNIT),y=Math.round(p[1]/UNIT);d+=vlq(x-X)+vlq(y-Y);X=x;Y=y}return d}
-const pressures=pts=>pts.map(p=>A[Math.round(clamp(p[2]??.5,0,1)*63)]).join('');
+const pressures=(pts,axis=2)=>pts.map(p=>A[Math.round(clamp(p[axis]??.5,0,1)*63)]).join('');
+/* Optional af: pointwise opacity factor, independent of width f; absent on old strokes. */
+const pointCount=d=>[...d].filter(c=>AT[c]<32).length/2;
 function decode(s){const n=[];let v=0,m=1;for(const c of s.d){const q=AT[c];v+=(q%32)*m;if(q>=32)m*=32;else{n.push(v%2?-(v-1)/2:v/2);v=0;m=1}}
- const out=[];let x=0,y=0;for(let i=0;i+1<n.length;i+=2){x+=n[i];y+=n[i+1];out.push([x*UNIT,y*UNIT,s.f&&s.f[i/2]?AT[s.f[i/2]]/63:null])}return out}
+ const out=[];let x=0,y=0;for(let i=0;i+1<n.length;i+=2){x+=n[i];y+=n[i+1];const p=[x*UNIT,y*UNIT,s.f&&s.f[i/2]?AT[s.f[i/2]]/63:null];if(s.af)p.push(AT[s.af[i/2]]/63);out.push(p)}return out}
 /* ---------- checking ---------- */
 const TEXT=/^[A-Za-z0-9+/]+$/;
-const validStroke=s=>!!s&&(s.t==='p'||s.t==='m')&&typeof s.c==='string'&&/^#[0-9a-f]{6}$/i.test(s.c)&&Number.isFinite(s.w)&&s.w>=.05&&s.w<=MAX_W&&typeof s.d==='string'&&s.d.length<=400000&&TEXT.test(s.d)&&(s.f==null||typeof s.f==='string'&&s.f.length<=200000&&TEXT.test(s.f))&&(s.r==null||s.t==='p'&&!!s.f&&Array.isArray(s.r)&&s.r.length===2&&s.r.every(Number.isFinite)&&s.r[0]>=.02&&s.r[0]<s.r[1]&&s.r[1]<=MAX_W)&&(s.o==null||Number.isFinite(s.o)&&s.o>=0&&s.o<=1)&&(s.cl==null||s.cl===true)&&(s.fc==null||typeof s.fc==='string'&&/^#[0-9a-f]{6}$/i.test(s.fc))&&(s.fo==null||Number.isFinite(s.fo)&&s.fo>=0&&s.fo<=1)&&(s.fr==null||s.fr==='nonzero'||s.fr==='evenodd')&&(s.sn==null||s.sn===true)&&(s.sf==null||Paper.valid(s.sf))&&(s.b==null||Paper.validBrush(s.b));
+const validStroke=s=>!!s&&(s.t==='p'||s.t==='m')&&typeof s.c==='string'&&/^#[0-9a-f]{6}$/i.test(s.c)&&Number.isFinite(s.w)&&s.w>=.05&&s.w<=MAX_W&&typeof s.d==='string'&&s.d.length<=400000&&TEXT.test(s.d)&&(s.f==null||typeof s.f==='string'&&s.f.length<=200000&&TEXT.test(s.f))&&(s.af==null||typeof s.af==='string'&&s.af.length<=200000&&TEXT.test(s.af)&&s.af.length===pointCount(s.d))&&(s.r==null||!!s.f&&Array.isArray(s.r)&&s.r.length===2&&s.r.every(Number.isFinite)&&s.r[0]>=.02&&s.r[0]<s.r[1]&&s.r[1]<=MAX_W)&&(s.o==null||Number.isFinite(s.o)&&s.o>=0&&s.o<=1)&&(s.cl==null||s.cl===true)&&(s.fc==null||typeof s.fc==='string'&&/^#[0-9a-f]{6}$/i.test(s.fc))&&(s.fo==null||Number.isFinite(s.fo)&&s.fo>=0&&s.fo<=1)&&(s.fr==null||s.fr==='nonzero'||s.fr==='evenodd')&&(s.sn==null||s.sn===true)&&(s.sf==null||Paper.valid(s.sf))&&(s.b==null||Paper.validBrush(s.b));
 const valid=k=>!!k&&(k.paper==null||Paper.validState(k.paper))&&validBody(k);
 const validBody=k=>k?.v===4?!!k.L&&validArt(k)&&validFolders(k.L):k?.v===3?validBody({...k,v:k.L?2:1}):k?.v===2?validArt(k):!!k&&k.v===1&&Array.isArray(k.box)&&k.box.length===2&&k.box.every(n=>Number.isFinite(n)&&n>0&&n<=2000)&&Array.isArray(k.s)&&k.s.length<=MAX&&k.s.every(validStroke);
 /* ---------- a finished stroke ---------- */
 const widthAt=(w,p,r)=>p==null?w:r?r[0]*Math.pow(r[1]/r[0],p):w*(.4+1.2*p);
 /* drops the points a smooth line does not need; the pressure counts as a third direction */
-function simplify(pts,w,tol=.045,r=null){if(pts.length<3)return pts.slice();const keep=new Uint8Array(pts.length),st=[[0,pts.length-1]],z=r?p=>(p[2]??.5)*Math.log(r[1]/r[0]):p=>(p[2]??.5)*w*.6;keep[0]=keep[pts.length-1]=1;
- while(st.length){const [a,b]=st.pop(),P=pts[a],Q=pts[b],dx=Q[0]-P[0],dy=Q[1]-P[1],dz=z(Q)-z(P),L=dx*dx+dy*dy+dz*dz;let far=0,at=-1;
-  for(let i=a+1;i<b;i++){const p=pts[i],ex=p[0]-P[0],ey=p[1]-P[1],ez=z(p)-z(P),t=L?clamp((ex*dx+ey*dy+ez*dz)/L,0,1):0,e=Math.hypot(ex-t*dx,ey-t*dy,ez-t*dz);if(e>far){far=e;at=i}}
+function simplify(pts,w,tol=.045,r=null){if(pts.length<3)return pts.slice();const keep=new Uint8Array(pts.length),st=[[0,pts.length-1]],z=r?p=>(p[2]??.5)*Math.log(r[1]/r[0]):p=>(p[2]??.5)*w*.6,alphaAxis=p=>(p[3]??1)*4;keep[0]=keep[pts.length-1]=1;
+ while(st.length){const [a,b]=st.pop(),P=pts[a],Q=pts[b],dx=Q[0]-P[0],dy=Q[1]-P[1],dz=z(Q)-z(P),da=alphaAxis(Q)-alphaAxis(P),L=dx*dx+dy*dy+dz*dz+da*da;let far=0,at=-1;
+  for(let i=a+1;i<b;i++){const p=pts[i],ex=p[0]-P[0],ey=p[1]-P[1],ez=z(p)-z(P),ea=alphaAxis(p)-alphaAxis(P),t=L?clamp((ex*dx+ey*dy+ez*dz+ea*da)/L,0,1):0,e=Math.hypot(ex-t*dx,ey-t*dy,ez-t*dz,ea-t*da);if(e>far){far=e;at=i}}
   if(far>tol){keep[at]=1;st.push([a,at],[at,b])}}
  return pts.filter((_,i)=>keep[i])}
-function stroke({tool,color,width,points,range=null,opacity=null,closed=false,fillColor=null,fillOpacity=null,fillRule=null,strokeNone=false}){const f=points.map(p=>p[2]).filter(v=>v!=null),felt=tool==='p'&&f.length===points.length&&Math.max(...f)-Math.min(...f)>.02,src=felt?points:points.map(p=>[p[0],p[1],null]),r=range&&tool==='p'&&f.length===points.length?range.map(r2):null;
+function stroke({tool,color,width,points,range=null,opacity=null,closed=false,fillColor=null,fillOpacity=null,fillRule=null,strokeNone=false}){const f=points.map(p=>p[2]).filter(v=>v!=null),felt=(tool==='p'||!!range)&&f.length===points.length&&Math.max(...f)-Math.min(...f)>.02,alpha=points.length>0&&points.every(p=>Number.isFinite(p[3])&&p[3]>=0&&p[3]<=1),src=felt?points:points.map(p=>[p[0],p[1],null,p[3]]),r=range&&f.length===points.length?range.map(r2):null;
  /* one pressure all along is one width */
  if(r)width=clamp(r2(widthAt(0,f.reduce((a,b)=>a+b,0)/f.length,r)),.05,MAX_W);
- const pts=simplify(src,width,.045,felt?r:null),s={t:tool,c:color,w:width,d:encode(pts)};if(felt){s.f=pressures(pts);if(r)s.r=r}if(opacity!=null&&Number.isFinite(opacity)&&opacity<1&&opacity>=0)s.o=r2(clamp(opacity,0,1));if(closed&&pts.length>=3)s.cl=true;if(fillColor&&/^#[0-9a-f]{6}$/i.test(fillColor)){s.fc=fillColor.toLowerCase();if(fillOpacity!=null&&Number.isFinite(fillOpacity)&&fillOpacity<1&&fillOpacity>=0)s.fo=r2(clamp(fillOpacity,0,1));if(fillRule==='evenodd')s.fr='evenodd'}if(strokeNone)s.sn=true;return s}
+ const pts=simplify(src,width,.045,felt?r:null),s={t:tool,c:color,w:width,d:encode(pts)};if(felt){s.f=pressures(pts);if(r)s.r=r}if(alpha)s.af=pressures(pts,3);if(opacity!=null&&Number.isFinite(opacity)&&opacity<1&&opacity>=0)s.o=r2(clamp(opacity,0,1));if(closed&&pts.length>=3)s.cl=true;if(fillColor&&/^#[0-9a-f]{6}$/i.test(fillColor)){s.fc=fillColor.toLowerCase();if(fillOpacity!=null&&Number.isFinite(fillOpacity)&&fillOpacity<1&&fillOpacity>=0)s.fo=r2(clamp(fillOpacity,0,1));if(fillRule==='evenodd')s.fr='evenodd'}if(strokeNone)s.sn=true;return s}
 const add=(ink,s,box)=>({...ink,v:ink?.v===3||s.b||s.sf?3:1,box:ink?ink.box:box.map(r2),s:[...(ink?ink.s:[]),s]});
 const without=(ink,gone)=>{const s=ink.s.filter(q=>!gone.has(q));return s.length?{...ink,s}:ink.paper?{...ink,s:[]}:null};
 /* ---------- drawing: a smooth line through the points; a pressed pen is cut into runs of one width ---------- */
@@ -47,18 +49,18 @@ function loopPts(pts){if(pts.length<3)return pts;return Math.hypot(pts.at(-1)[0]
 function contour(pts){const p=loopPts(pts);if(p.length<3)return '';const N=p.length,seg=p.map((a,i)=>{const b=p[(i+1)%N];return [b[0]-a[0],b[1]-a[1]]}),len=seg.map(s=>Math.hypot(...s)||1e-6);
  const dir=(i,side)=>{const a=seg[(i-1+N)%N],b=seg[i%N];if((a[0]*b[0]+a[1]*b[1])/(len[(i-1+N)%N]*len[i%N])<.35)return side?[b[0]/len[i%N],b[1]/len[i%N]]:[a[0]/len[(i-1+N)%N],a[1]/len[(i-1+N)%N]];const L=len[(i-1+N)%N]+len[i%N];return [(a[0]+b[0])/L,(a[1]+b[1])/L]};
  let d='M'+n(p[0][0])+' '+n(p[0][1]);for(let i=0;i<N;i++){const P=p[i],Q=p[(i+1)%N],u=dir(i,1),v=dir(i+1,0),h=len[i]/3;d+='C'+[n(P[0]+u[0]*h)+' '+n(P[1]+u[1]*h),n(Q[0]-v[0]*h)+' '+n(Q[1]-v[1]*h),n(Q[0])+' '+n(Q[1])].join(' ')}return d+'Z'}
-function lines(pts,w,r,closed=false){if(!pts.length)return [];const lvl=p=>r?r2(ofRung(Math.round(rung(widthAt(w,p,r))))):Math.max(.06,Math.round(widthAt(w,p)/LEVEL)*LEVEL);
- if(pts.length===1)return [{w:pts[0][2]==null?w:lvl(pts[0][2]),d:'M'+n(pts[0][0])+' '+n(pts[0][1])+'h.01'}];
+function lines(pts,w,r,closed=false){if(!pts.length)return [];const alphaLevel=p=>p==null?null:Math.round(p*32)/32,lvl=p=>r?r2(ofRung(Math.round(rung(widthAt(w,p,r))))):Math.max(.06,Math.round(widthAt(w,p)/LEVEL)*LEVEL);
+ if(pts.length===1)return [{w:pts[0][2]==null?w:lvl(pts[0][2]),d:'M'+n(pts[0][0])+' '+n(pts[0][1])+'h.01',...(pts[0][3]!=null?{a:alphaLevel(pts[0][3])}:{})}];
  const useClosed=closed&&pts.length>=3,pList=useClosed?loopPts(pts):pts,N=pList.length,seg=[];for(let i=0;i<(useClosed?N:N-1);i++){const a=pList[i],b=pList[(i+1)%N];seg.push([b[0]-a[0],b[1]-a[1]])}const len=seg.map(s=>Math.hypot(...s)||1e-6);
  /* direction at a point: along both neighbours, but a corner stays a corner */
  const dir=(i,side)=>{const a=useClosed?seg[(i-1+N)%N]:seg[i-1],b=useClosed?seg[i%N]:seg[i];if(!a)return [b[0]/len[i],b[1]/len[i]];if(!b)return [a[0]/len[i-1],a[1]/len[i-1]];const ia=useClosed?(i-1+N)%N:i-1,ib=useClosed?i%N:i;if((a[0]*b[0]+a[1]*b[1])/(len[ia]*len[ib])<.35)return side?[b[0]/len[ib],b[1]/len[ib]]:[a[0]/len[ia],a[1]/len[ia]];const L=len[ia]+len[ib];return [(a[0]+b[0])/L,(a[1]+b[1])/L]};
  const out=[];let run=null;
- const put=(q,W)=>{if(!run||run.w!==W){run={w:W,d:'M'+n(q[0][0])+' '+n(q[0][1])};out.push(run)}run.d+='C'+q.slice(1).map(p=>n(p[0])+' '+n(p[1])).join(' ')};
+ const put=(q,W,A=null)=>{if(!run||run.w!==W||(run.a??null)!==A){run={w:W,d:'M'+n(q[0][0])+' '+n(q[0][1]),...(A!=null?{a:A}:{})};out.push(run)}run.d+='C'+q.slice(1).map(p=>n(p[0])+' '+n(p[1])).join(' ')};
  for(let i=0;i<seg.length;i++){const P=pList[i],Q=pList[(i+1)%N],u=dir(i,1),v=dir(i+1,0),h=len[i]/3;let q=[[P[0],P[1]],[P[0]+u[0]*h,P[1]+u[1]*h],[Q[0]-v[0]*h,Q[1]-v[1]*h],[Q[0],Q[1]]];
-  if(P[2]==null){put(q,w);continue}
-  const a=widthAt(w,P[2],r),b=widthAt(w,Q[2],r),k=r?Math.min(160,Math.max(1,Math.round(Math.abs(rung(b)-rung(a))))):Math.min(24,Math.max(1,Math.round(Math.abs(b-a)/LEVEL)));
-  for(let j=0;j<k;j++){const t=1/(k-j),m=(x,y)=>[x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t],A1=m(q[0],q[1]),B1=m(q[1],q[2]),C1=m(q[2],q[3]),D1=m(A1,B1),E1=m(B1,C1),F=m(D1,E1),W=r?lvl(P[2]+(Q[2]-P[2])*(j+.5)/k):Math.max(.06,Math.round((a+(b-a)*(j+.5)/k)/LEVEL)*LEVEL);
-   put(t===1?q:[q[0],A1,D1,F],r2(W));q=[F,E1,C1,q[3]]}}
+  if(P[2]==null&&P[3]==null){put(q,w);continue}
+  const a=widthAt(w,P[2],r),b=widthAt(w,Q[2],r),ak=P[3]==null?1:Math.max(1,Math.ceil(Math.abs((Q[3]??P[3])-P[3])*32)),k=Math.max(ak,r?Math.min(160,Math.max(1,Math.round(Math.abs(rung(b)-rung(a))))):Math.min(24,Math.max(1,Math.round(Math.abs(b-a)/LEVEL))));
+  for(let j=0;j<k;j++){const t=1/(k-j),m=(x,y)=>[x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t],A1=m(q[0],q[1]),B1=m(q[1],q[2]),C1=m(q[2],q[3]),D1=m(A1,B1),E1=m(B1,C1),F=m(D1,E1),W=P[2]==null?w:r?lvl(P[2]+(Q[2]-P[2])*(j+.5)/k):Math.max(.06,Math.round((a+(b-a)*(j+.5)/k)/LEVEL)*LEVEL),A=P[3]==null?null:alphaLevel(P[3]+((Q[3]??P[3])-P[3])*(j+.5)/k);
+   put(t===1?q:[q[0],A1,D1,F],r2(W),A);q=[F,E1,C1,q[3]]}}
  if(useClosed&&out.length===1&&pList[0][2]==null)out[0].d+='Z';
  return out}
 /* the same with one path for each width: for a stroke still being drawn */
@@ -66,8 +68,8 @@ function runs(pts,w,r,closed=false){const at=new Map();for(const l of lines(pts,
 const memo=new WeakMap(),shape=s=>{let m=memo.get(s);if(!m){const pts=decode(s);m={pts,lines:lines(pts,s.w,s.r,!!s.cl),fillD:s.cl?contour(pts):''};let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of pts){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}const e=s.sn?0:(s.r?widthAt(0,Math.max(...pts.map(p=>p[2])),s.r):widthAt(s.w,s.f?1:null))/2;m.bb=[a-e,b-e,c+e,d+e];memo.set(s,m)}return m};
 const fillPart=s=>s.cl&&s.fc&&(s.fo??1)>0&&shape(s).fillD?{fill:s.fc,fr:s.fr||'nonzero',o:r2(s.fo??1),d:shape(s).fillD}:null;
 /* highlighters lie under the pen; pen strokes of one colour and width share a path */
-function legacyParts(list){const out=[];for(const s of list)if(s.t==='m'){const fp=fillPart(s);if(fp)out.push(fp);if(!s.sn)out.push({c:s.c,w:s.w,o:r2(MARK_ALPHA*(s.o??1)),d:shape(s).lines.map(l=>l.d).join('')})}
- let at=null,key='';for(const s of list){if(s.t!=='p')continue;const fp=fillPart(s);if(fp){out.push(fp);at=null;key=''}if(s.sn)continue;const op=s.o??1,k=s.c+':'+op;if(k!==key){key=k;at=new Map()}for(const l of shape(s).lines){let q=at.get(l.w);if(!q){q={c:s.c,w:l.w,o:op,d:''};at.set(l.w,q);out.push(q)}q.d+=l.d}}return out}
+function legacyParts(list){const out=[];for(const s of list)if(s.t==='m'){const fp=fillPart(s);if(fp)out.push(fp);if(!s.sn){if(s.af||s.r)out.push(...shape(s).lines.map(l=>({c:s.c,w:l.w,o:r2(MARK_ALPHA*(s.o??1)*(l.a??1)),d:l.d})));else out.push({c:s.c,w:s.w,o:r2(MARK_ALPHA*(s.o??1)),d:shape(s).lines.map(l=>l.d).join('')})}}
+ let at=null,key='';for(const s of list){if(s.t!=='p')continue;const fp=fillPart(s);if(fp){out.push(fp);at=null;key=''}if(s.sn)continue;const op=s.o??1,k=s.c+':'+op;if(s.af){at=null;key='';out.push(...shape(s).lines.map(l=>({c:s.c,w:l.w,o:r2(op*(l.a??1)),d:l.d})));continue;}if(k!==key){key=k;at=new Map()}for(const l of shape(s).lines){let q=at.get(l.w);if(!q){q={c:s.c,w:l.w,o:op,d:''};at.set(l.w,q);out.push(q)}q.d+=l.d}}return out}
 const materialMemo=new WeakMap();
 function material(s){let a=materialMemo.get(s);if(!a){a=Paper.parts(s,{decode,widthAt});materialMemo.set(s,a)}return a}
 function parts(list){if(!list.some(s=>s.b||s.sf))return legacyParts(list);const out=[];for(const t of ['m','p']){let run=[];const end=()=>{out.push(...legacyParts(run));run=[]};for(const s of list.filter(s=>s.t===t)){if(s.b||s.sf){end();const fp=fillPart(s);if(fp)out.push(fp);if(!s.sn)out.push(...material(s))}else run.push(s)}end()}return out}

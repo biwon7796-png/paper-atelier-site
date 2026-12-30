@@ -34,23 +34,24 @@ function parts(s,I){const b=s.b||brush(s.t==='m'?'PA-BR-09':'PA-BR-01'),mode=C.b
  const add=(w,o,d,col=s.c)=>{w=Math.max(.025,Math.round(w*1000)/1000);o=clamp(Math.round(o*256)/256,.00390625,1);const key=col+':'+w+':'+o;let g=groups.get(key);if(!g){g={c:col,w,o,d:''};groups.set(key,g);out.push(g)}g.d+=d;};
  const num=x=>Math.round(x*1000)/1000,so=s.o??1,dark=mode==='oil'?shiftHex(s.c,-34):s.c,light=mode==='oil'?shiftHex(s.c,38):s.c;
  const wide=s.w>=12;
+ const pointAlpha=q=>q[3]??1;
  if(wide&&(mode==='watercolor'||mode==='oil'||mode==='acrylic'||mode==='oriental'||mode==='charcoal'||mode==='pastel'||mode==='crayon')){
   /* Continuous offset ribbons avoid overlapping round-cap bubbles while preserving per-point pen pressure */
   const pts=s.cl&&P.length>=3?[...P,P[0]]:P;
-  if(pts.length===1){const w=I.widthAt(s.w,pts[0][2],s.r);add(w,b.opacity*so,`M${num(pts[0][0])} ${num(pts[0][1])}h.01`);return out}
+  if(pts.length===1){const w=I.widthAt(s.w,pts[0][2],s.r);add(w,b.opacity*so*pointAlpha(pts[0]),`M${num(pts[0][0])} ${num(pts[0][1])}h.01`);return out}
   const total=pts.slice(1).reduce((n,p,i)=>n+Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]),0),step=Math.max(1.2,Math.min(s.w*.08,6),total/240),S=[];
-  for(let i=0;i<pts.length-1;i++){const a=pts[i],z=pts[i+1],L=Math.hypot(z[0]-a[0],z[1]-a[1]),n=Math.max(1,Math.ceil(L/step)),dx=(z[0]-a[0])/(L||1),dy=(z[1]-a[1])/(L||1);for(let j=0;j<n;j++){const t=j/n;S.push([mix(a[0],z[0],t),mix(a[1],z[1],t),a[2]==null?null:mix(a[2],z[2]??a[2],t),-dy,dx])}if(i===pts.length-2)S.push([z[0],z[1],z[2],-dy,dx])}
+  for(let i=0;i<pts.length-1;i++){const a=pts[i],z=pts[i+1],L=Math.hypot(z[0]-a[0],z[1]-a[1]),n=Math.max(1,Math.ceil(L/step)),dx=(z[0]-a[0])/(L||1),dy=(z[1]-a[1])/(L||1);for(let j=0;j<n;j++){const t=j/n;S.push([mix(a[0],z[0],t),mix(a[1],z[1],t),a[2]==null?null:mix(a[2],z[2]??a[2],t),-dy,dx,mix(pointAlpha(a),pointAlpha(z),t)])}if(i===pts.length-2)S.push([z[0],z[1],z[2],-dy,dx,pointAlpha(z)])}
   const hasP=S[0][2]!=null,qW=p=>{const raw=I.widthAt(s.w,p,s.r);return hasP?Math.max(.05,Math.round(raw*2)/2):raw},t0=sample(sf,S[0][0],S[0][1]),tex=clamp((b.texture??.4)*(.2+sf.roughness*.8)+(mode==='oriental'?(b.dryBrush||0)*.28:0),0,1);
   const alpha=b.opacity*so*(dry?1-tex*(1-t0)*.55:mode==='watercolor'?.44+sf.absorption*.22:wet?.65+sf.absorption*.22:.92);
   /* ribbon scales offset & width proportionally to local pressure-driven W(i), splitting cleanly only when width level changes */
   const ribbon=(offFrac,wFrac,op,col=s.c,skipFn=null,minW=0,maxW=1e9)=>{
-   let d='',curW=null,open=false;
-   const flush=()=>{if(d&&curW!=null)add(curW,op,d,col);d='';open=false};
+   let d='',curW=null,curA=null,open=false;
+   const flush=()=>{if(d&&curW!=null)add(curW,op*(curA??1),d,col);d='';open=false};
    for(let i=0;i<S.length;i++){
-    const q=S[i],W=qW(q[2]),off=offFrac*W,ww=clamp(W*wFrac,minW,maxW),x=q[0]+q[3]*off,y=q[1]+q[4]*off;
+    const q=S[i],W=qW(q[2]),off=offFrac*W,ww=clamp(W*wFrac,minW,maxW),x=q[0]+q[3]*off,y=q[1]+q[4]*off,A=s.af?Math.round(q[5]*32)/32:1;
     if(skipFn&&skipFn(x,y,i/Math.max(1,S.length-1))){open=false;continue}
-    if(curW!=null&&Math.abs(ww-curW)>.25){if(open)d+='L'+num(x)+' '+num(y);flush();curW=ww;d='M'+num(x)+' '+num(y);open=true;continue}
-    if(curW==null)curW=ww;
+    if(curW!=null&&(Math.abs(ww-curW)>.25||curA!==A)){if(open)d+='L'+num(x)+' '+num(y);flush();curW=ww;curA=A;d='M'+num(x)+' '+num(y);open=true;continue}
+    if(curW==null){curW=ww;curA=A;}
     d+=(open?'L':'M')+num(x)+' '+num(y);open=true;
    }
    flush();
@@ -83,7 +84,7 @@ function parts(s,I){const b=s.b||brush(s.t==='m'?'PA-BR-09':'PA-BR-01'),mode=C.b
   for(let j=0;j<9;j++){const u=(j/8-.5)*2;ribbon(u*.42,.16,alpha*(mode==='crayon'?.55:.42),s.c,(x,y)=>sample(sf,x,y)<tex*(mode==='charcoal'?.52:.42))}
   return out;
  }
- const draw=(x,y,X,Y,p,prog)=>{const heading=Math.atan2(Y-y,X-x),nib=mode==='calligraphy'?.22+.78*Math.abs(Math.sin(heading-(b.nibAngle||45)*Math.PI/180)):mode==='marker'&&b.tipStyle==='chisel'?.52+.48*Math.abs(Math.sin(heading-Math.PI/4)):1,w=I.widthAt(s.w,p,s.r)*nib,t0=sample(sf,x,y),tex=clamp((b.texture??.2)*(.2+sf.roughness*.8)+(mode==='oriental'?(b.dryBrush||0)*.28:0),0,1),baseAlpha=b.opacity*so*(dry?1-tex*(1-t0)*.88:mode==='watercolor'?.48+sf.absorption*.24:wet?.62+sf.absorption*.25:1-tex*(1-t0)*.18)*(.94+sf.absorption*.06)*(mode==='pencil'?1-(b.graphiteHardness||0)*.22:mode==='colored_pencil'?.78+(b.pigmentDensity||0)*.22:mode==='oriental'?.72+(b.inkDensity||0)*.28:mode==='watercolor'?.72+(b.pigmentLoad||.6)*.28:1);
+ const draw=(x,y,X,Y,p,prog,alpha=1)=>{const heading=Math.atan2(Y-y,X-x),nib=mode==='calligraphy'?.22+.78*Math.abs(Math.sin(heading-(b.nibAngle||45)*Math.PI/180)):mode==='marker'&&b.tipStyle==='chisel'?.52+.48*Math.abs(Math.sin(heading-Math.PI/4)):1,w=I.widthAt(s.w,p,s.r)*nib,t0=sample(sf,x,y),tex=clamp((b.texture??.2)*(.2+sf.roughness*.8)+(mode==='oriental'?(b.dryBrush||0)*.28:0),0,1),baseAlpha=b.opacity*so*alpha*(dry?1-tex*(1-t0)*.88:mode==='watercolor'?.48+sf.absorption*.24:wet?.62+sf.absorption*.25:1-tex*(1-t0)*.18)*(.94+sf.absorption*.06)*(mode==='pencil'?1-(b.graphiteHardness||0)*.22:mode==='colored_pencil'?.78+(b.pigmentDensity||0)*.22:mode==='oriental'?.72+(b.inkDensity||0)*.28:mode==='watercolor'?.72+(b.pigmentLoad||.6)*.28:1);
   const dx=X-x,dy=Y-y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
   const tracks=mode==='charcoal'||mode==='pastel'||mode==='oil'||mode==='oriental'?5:mode==='crayon'||mode==='acrylic'?4:dry?3:1;
   if(mode==='charcoal'||mode==='pastel'){add(w*(mode==='pastel'?1.28:1.2),baseAlpha*(mode==='pastel'?.2:.15*(b.powder??.8)),`M${num(x)} ${num(y)}L${num(X)} ${num(Y)}`)}
@@ -91,12 +92,12 @@ function parts(s,I){const b=s.b||brush(s.t==='m'?'PA-BR-09':'PA-BR-01'),mode=C.b
   if(mode==='oil'&&(b.impasto||0)>.25){const imp=b.impasto||.7,sh=Math.min(w*.12,4);add(w*.94,baseAlpha*.28*imp,`M${num(x+sh)} ${num(y+sh)}L${num(X+sh)} ${num(Y+sh)}`,dark)}
   for(let j=0;j<tracks;j++){const u=tracks===1?0:(j/(tracks-1)-.5)*2,off=u*w*(mode==='oil'||mode==='oriental'?.42:.38),tj=tracks===1?t0:sample(sf,x+nx*off,y+ny*off);if((dry||mode==='acrylic'&&tex>.65)&&hash(Math.floor((x+nx*off)*13)+j,Math.floor((y+ny*off)*13),sf.seed)<tex*(1-tj)*(mode==='charcoal'?.62:.52))continue;if(mode==='oriental'&&(b.dryBrush||0)>.18&&hash(Math.floor((x+nx*off)*11)+j,Math.floor((y+ny*off)*11),sf.seed+7)<Math.abs(u)*(b.dryBrush||0)*(.45+prog*.65))continue;const ww=tracks===1?w:w*(dry?.26:.32),o=tracks===1?baseAlpha:baseAlpha*(1-Math.abs(u)*.28)*(.75+tj*.35);add(ww,o,`M${num(x+nx*off)} ${num(y+ny*off)}L${num(X+nx*off)} ${num(Y+ny*off)}`)}
   if(wet&&(sf.bleed>.15||mode==='oriental'&&(b.moisture||0)>.3))add(w*(1+sf.bleed*.12+(mode==='oriental'?(b.moisture||0)*.16:0)),baseAlpha*.14*(mode==='oriental'?(b.moisture||.5):.6),`M${num(x)} ${num(y)}L${num(X)} ${num(Y)}`);
-  if(mode==='oil'||mode==='acrylic'){const relief=mode==='oil'?(b.impasto||0):(b.brushMark||0);if(relief>.15){const rw=Math.max(.12,Math.min(w*.1,3.5));add(rw,relief*so*(.18+t0*.18),`M${num(x+nx*w*.28)} ${num(y+ny*w*.28)}L${num(X+nx*w*.28)} ${num(Y+ny*w*.28)}`,mode==='oil'?light:s.c)}}
+  if(mode==='oil'||mode==='acrylic'){const relief=mode==='oil'?(b.impasto||0):(b.brushMark||0);if(relief>.15){const rw=Math.max(.12,Math.min(w*.1,3.5));add(rw,relief*so*alpha*(.18+t0*.18),`M${num(x+nx*w*.28)} ${num(y+ny*w*.28)}L${num(X+nx*w*.28)} ${num(Y+ny*w*.28)}`,mode==='oil'?light:s.c)}}
  };
  const count=s.cl&&P.length>=3?P.length:Math.max(1,P.length-1),total=P.slice(1).reduce((n,p,i)=>n+Math.hypot(p[0]-P[i][0],p[1]-P[i][1]),0),step=Math.max(.55,total/1800);
- for(let i=0;i<count;i++){const a=P[i],z=P[(i+1)%P.length]||[a[0]+.001,a[1],a[2]],L=Math.hypot(z[0]-a[0],z[1]-a[1]),n=Math.max(1,Math.ceil(L/step));for(let j=0;j<n;j++){const t=j/n,u=(j+1)/n,p=a[2]==null?null:mix(a[2],z[2]??a[2],(t+u)/2);draw(mix(a[0],z[0],t),mix(a[1],z[1],t),mix(a[0],z[0],u),mix(a[1],z[1],u),p,(i+t)/count)}}return out;}
+ for(let i=0;i<count;i++){const a=P[i],z=P[(i+1)%P.length]||[a[0]+.001,a[1],a[2]],L=Math.hypot(z[0]-a[0],z[1]-a[1]),n=Math.max(1,Math.ceil(L/step));for(let j=0;j<n;j++){const t=j/n,u=(j+1)/n,p=a[2]==null?null:mix(a[2],z[2]??a[2],(t+u)/2);draw(mix(a[0],z[0],t),mix(a[1],z[1],t),mix(a[0],z[0],u),mix(a[1],z[1],u),p,(i+t)/count,mix(pointAlpha(a),pointAlpha(z),(t+u)/2))}}return out;}
 function dimensions(w,h,dpi){if(![w,h,dpi].every(Number.isFinite)||w<20||h<20||w>420||h>594||![300,600].includes(dpi))throw Error('출력 크기는 20~420 × 20~594mm, 300/600ppi입니다.');const width=Math.round(w*dpi/25.4),height=Math.round(h*dpi/25.4);if(width*height>60000000)throw Error('출력 크기가 6천만 픽셀을 넘습니다. 300ppi나 작은 판형을 고르세요.');return {width,height,dpi};}
 function pngDensity(bytes,dpi){const a=new Uint8Array(bytes),view=new DataView(a.buffer,a.byteOffset,a.byteLength);if(a.length<33||view.getUint32(0)!==0x89504e47)throw Error('PNG 형식 오류');const p=new Uint8Array(21),v=new DataView(p.buffer);v.setUint32(0,9);p.set([112,72,89,115],4);v.setUint32(8,Math.round(dpi/0.0254));v.setUint32(12,Math.round(dpi/0.0254));p[16]=1;let crc=0xffffffff;for(const b of p.slice(4,17)){crc^=b;for(let j=0;j<8;j++)crc=crc&1?0xedb88320^(crc>>>1):crc>>>1}v.setUint32(17,(crc^0xffffffff)>>>0);const chunks=[a.slice(0,33),p];for(let at=33;at<a.length;){const n=view.getUint32(at)+12;if(at+n>a.length)throw Error('PNG 청크 오류');if(String.fromCharCode(...a.slice(at+4,at+8))!=='pHYs')chunks.push(a.slice(at,at+n));at+=n}const out=new Uint8Array(chunks.reduce((n,c)=>n+c.length,0));let pos=0;for(const c of chunks){out.set(c,pos);pos+=c.length}return out;}
-function validArtwork(k,I){if(!I.valid(k))return false;const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';for(const l of I.layersOf(k))for(const {q:s}of I.leaves(l.s)){if(s.t==='i')continue;let values=0,m=1;for(const c of s.d){const v=alphabet.indexOf(c);if(v<0)return false;if(v>=32){m*=32;if(m>1073741824)return false}else{values++;m=1}}if(m!==1||values<2||values%2||s.f!=null&&s.f.length!==values/2)return false;const pts=I.decode(s);if(pts.some(p=>!p.slice(0,2).every(n=>Number.isFinite(n)&&Math.abs(n)<=100000)))return false;}return true;}
+function validArtwork(k,I){if(!I.valid(k))return false;const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';for(const l of I.layersOf(k))for(const {q:s}of I.leaves(l.s)){if(s.t==='i')continue;let values=0,m=1;for(const c of s.d){const v=alphabet.indexOf(c);if(v<0)return false;if(v>=32){m*=32;if(m>1073741824)return false}else{values++;m=1}}if(m!==1||values<2||values%2||s.f!=null&&s.f.length!==values/2||s.af!=null&&s.af.length!==values/2)return false;const pts=I.decode(s);if(pts.some(p=>!p.slice(0,2).every(n=>Number.isFinite(n)&&Math.abs(n)<=100000)))return false;}return true;}
 const api={C,clone,valid,validArtwork,validState:validPaper,validList,preset,effective,sample,tile,paint,layer,background,change,brush,validBrush,parts,dimensions,pngDensity,cacheSize:()=>cache.size};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NBPaper=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

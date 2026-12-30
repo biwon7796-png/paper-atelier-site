@@ -105,8 +105,8 @@ function bar(){const v=!!picked.length&&X.selecting();strip.hidden=!v;if(!v)retu
 const row=(label,...n)=>{const r=mk('label','art-row');r.append(mk('span','',label),...n);return r};
 function number(label,v,done,unit){const i=el('input');Object.assign(i,{type:'number',step:'any',value:round(v)});i.setAttribute('aria-label',label);i.onchange=()=>{const n=parseFloat(i.value);if(Number.isFinite(n))done(n)};return row(label,i,mk('span','',unit))}
 function slider(label,v,done){const i=el('input'),t=mk('span','',v+'%');Object.assign(i,{type:'range',min:0,max:100,step:5,value:v});i.setAttribute('aria-label',label);i.oninput=()=>{t.textContent=i.value+'%'};i.onchange=()=>done(+i.value/100);return row(label,i,t)}
-const TITLES={'art-style':'채우기·선','art-size':'크기','art-turn':'회전','art-flip':'반전','art-fade':'투명도','art-more':'더보기','art-pick':'선택','art-insert':'삽입','art-layers':'레이어'};
-function fill(kind,b){const again=()=>X.reopen(kind),one=picked.length===1&&I.isObj(picked[0])?picked[0]:null,act1=(label,fn,stay)=>btn('',label,()=>{if(!stay)X.shut();fn();if(stay)again()});
+const TITLES={'art-style':'채우기·선','art-size':'크기','art-turn':'회전','art-flip':'반전','art-fade':'투명도','art-more':'더보기','art-pick':'선택','art-insert':'삽입','art-layers':'레이어','art-output':'작품 저장·출력'};
+function fill(kind,b){if(kind==='art-output'){b.append(group('작품 저장·출력',btn('primary','작품으로 저장',()=>{X.shut();keepArt(false)}),btn('','투명 PNG 300ppi',()=>{X.shut();out(300,false)}),btn('','투명 PNG 600ppi',()=>{X.shut();out(600,false)}),btn('','SVG',()=>{X.shut();out('svg',false)})));return}const again=()=>X.reopen(kind),one=picked.length===1&&I.isObj(picked[0])?picked[0]:null,act1=(label,fn,stay)=>btn('',label,()=>{if(!stay)X.shut();fn();if(stay)again()});
  if(kind==='art-style'){
   const list=allStrokes(picked),closedList=list.filter(s=>s.cl),canClose=list.some(canCloseStroke),first=list[0],firstC=closedList[0]||first;
   if(!list.length){b.append(mk('p','pen-label','선택한 그림에 편집할 벡터 패스가 없습니다.'));return}
@@ -219,8 +219,9 @@ function layerButton(glyph,label,run,title=label){
  button.append(icon);button.title=title;button.setAttribute('aria-label',label);
  return button;
 }
-function layerMenu(b,again){
- layerFocus=true;
+function layerMenu(b,again,passive=false){
+ if(!passive)layerFocus=true;
+ b.addEventListener("pointerdown",()=>{layerFocus=true},true);b.addEventListener("focusin",()=>{layerFocus=true});
  const L=layers(),active=cur(),ids=selectedLayers().map(l=>l.i);
  const header=mk('div','art-layer-header'),top=mk('div','art-layer-heading');
  const list=mk('div','art-layers'),footer=mk('div','art-layer-footer');
@@ -287,7 +288,7 @@ function layerMenu(b,again){
    layerPicked=new Set([layer.i]);layerAnchor=layer.i;act.set(page().id,layer.i);
    picked=[];refresh();X.options();again();
   }
-  document.querySelector('.pen-menu-in.art-layer-panel')?.showLayerCommands(x,y);
+  document.querySelector('.pen-menu:not([hidden]) .art-layer-panel')?.showLayerCommands(x,y);
  };
  for(const layer of [...L].reverse()){
   let depth=0,ancestor=layer,hidden=false;
@@ -424,7 +425,7 @@ function saveFile(f,ext){const a=el('a'),u=URL.createObjectURL(f);a.href=u;a.dow
 async function out(kind,chosen){const s=snapshot(chosen);if(!s){toast('내보낼 그림이 없습니다.');return}try{saveFile(kind==='svg'?await vector(s):await png(s,kind),kind==='svg'?'svg':'png');toast('그림을 내보냈습니다. 바탕은 투명합니다.')}catch(e){toast(trouble(e))}}
 /* kept as a personal image (a vector file while it is only strokes, else a clear PNG) that also carries its strokes and layers */
 function keepArt(chosen){const s=snapshot(chosen);if(!s){toast('저장할 그림이 없습니다.');return}const b=openStudio('작품으로 저장','획, 레이어, 원본 이미지를 함께 보관합니다. 다른 문서에서도 고쳐 쓸 수 있습니다.',false),name=el('input');Object.assign(name,{type:'text',maxLength:80,value:(page().title||'내 그림').slice(0,70)});name.setAttribute('aria-label','작품 이름');
- const go=mk('button','primary','저장',async()=>{const n=name.value.trim();if(!n){toast('작품 이름을 적어 주세요.');name.focus();return}go.disabled=true;try{let f=I.assets(s.art).length?null:await vector(s);if(!f||f.size>S().LIMITS.svg)f=await png(s,300);await S().add(new File([f],n,{type:f.type}),{name:n,category:'illustration',collection:'내 작품',license:{type:'own',source:'',author:'',note:I.assets(s.art).length?'외부 이미지가 들어 있는 작품':''},approved:true,art:s.art});closeStudio();toast('작품으로 저장했습니다. 「삽입」에서 다시 넣을 수 있습니다.')}catch(e){toast(trouble(e))}finally{go.disabled=false}}),a=mk('div','studio-actions');a.append(go);b.append(row('작품 이름',name),a);name.focus();name.select()}
+ const go=mk('button','primary','저장',async()=>{const n=name.value.trim();if(!n){toast('작품 이름을 적어 주세요.');name.focus();return}go.disabled=true;try{let f=I.assets(s.art).length?null:await vector(s);if(!f||f.size>S().LIMITS.svg)f=await png(s,300);await S().add(new File([f],n,{type:f.type}),{name:n,category:'illustration',collection:'내 작품',license:{type:I.assets(s.art).length?'unknown':'own',source:'',author:'',note:I.assets(s.art).length?'외부 이미지가 들어 있는 작품 · 권리 확인 필요':''},approved:!I.assets(s.art).length,art:s.art});closeStudio();toast('작품으로 저장했습니다. 「삽입」에서 다시 넣을 수 있습니다.')}catch(e){toast(trouble(e))}finally{go.disabled=false}}),a=mk('div','studio-actions');a.append(go);b.append(row('작품 이름',name),a);name.focus();name.select()}
 /* one object, or its layers above those of the page; a copy either way: the kept drawing and the page never change each other */
 function putArt(m,open){const a=JSON.parse(JSON.stringify(m.art)),p=P(),g=geo(),seen=I.renderLayers(a).filter(l=>!l.h&&l.s.length),b=I.bounds(seen.flatMap(l=>l.s)),k=Math.min(1,g.cw*.96/(b[2]-b[0]),g.ch*.96/(b[3]-b[1])),T=I.mul([1/p[0],0,0,1/p[3],0,0],[k,0,0,k,g.cw/2-(b[0]+b[2])/2*k,g.ch/2-(b[1]+b[3])/2*k]);if(T.every((v,i)=>Math.abs(v-I.ONE[i])<1e-6))T.splice(0,6,...I.ONE);
  if(open){const L=layers().length===1&&!layers()[0].s.length?[]:layers();if(L.length+a.L.length>I.LAYERS){toast('레이어는 '+I.LAYERS+'개까지 만들 수 있습니다.');return}const ids=new Map(a.L.map(l=>[l.i,uid()])),add=a.L.map(l=>({...l,i:ids.get(l.i),...(l.g?{g:ids.get(l.g)}:{}),s:l.s.length?[I.moved({t:'g',s:l.s},T)]:[]}));picked=[];setLayers([...L,...add],add.at(-1).i);refresh();X.options();toast('작품을 레이어째 넣었습니다.');return}
@@ -475,5 +476,5 @@ canvas.addEventListener('contextmenu',e=>{if((X.selecting()||X.filling())&&e.tar
 let paperHold=null,paperHoldPos=null;
 canvas.addEventListener('pointerdown',e=>{clearTimeout(paperHold);if(e.pointerType==='touch'&&e.isPrimary&&(X.selecting()||X.filling())&&e.target instanceof Element&&$('paper')?.contains(e.target)){paperHoldPos=[e.clientX,e.clientY];paperHold=setTimeout(()=>{paperHold=null;showObjContext(e,paperHoldPos[0],paperHoldPos[1])},520)}});
 for(const t of ['pointermove','pointerup','pointercancel'])canvas.addEventListener(t,e=>{if(t==='pointermove'&&paperHoldPos&&Math.hypot(e.clientX-paperHoldPos[0],e.clientY-paperHoldPos[1])<=9)return;clearTimeout(paperHold);paperHold=null;paperHoldPos=null});
-return {resetContext(){hideObjContext();lastLayerClick=null;layerFocus=false;layerPicked.clear()},command,endOpacity,cur,layers,blocked,set,grab,moveTo,end,tap,ring,drop,none,fill,fillAt,titles:TITLES,strip,refresh,bar,take,get layerFocused(){return layerFocus},get picked(){return picked},set picked(v){picked=v},get shape(){return shape},get dragging(){return !!drag},get cropping(){return !!crop},stopCrop(){crop=null;refresh()},get tapAt(){return tapAt},set tapAt(v){tapAt=v},active:id=>act.set(page().id,id)}};
+return {resetContext(){hideObjContext();lastLayerClick=null;layerFocus=false;layerPicked.clear()},command,endOpacity,cur,layers,blocked,embedLayers:(b,again)=>layerMenu(b,again,true),leaveLayerFocus:()=>{layerFocus=false},library:()=>[...arts(),...photos()],libraryInsert:(m,asLayers=false)=>{const current=S().get(m.id);if(!current||S().sourceOf(current.id)!=='user'){toast('개인 자산을 찾을 수 없습니다.');return}if(current.art)putArt(current,asLayers);else place(current)},librarySave:()=>keepArt(false),set,grab,moveTo,end,tap,ring,drop,none,fill,fillAt,titles:TITLES,strip,refresh,bar,take,get layerFocused(){return layerFocus},get picked(){return picked},set picked(v){picked=v},get shape(){return shape},get dragging(){return !!drag},get cropping(){return !!crop},stopCrop(){crop=null;refresh()},get tapAt(){return tapAt},set tapAt(v){tapAt=v},active:id=>act.set(page().id,id)}};
 })();
