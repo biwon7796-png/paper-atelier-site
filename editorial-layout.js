@@ -32,6 +32,14 @@ function paginate(units,env){
  const deltaFor=refs=>{if(!refs.length)return 0;/* long notes continue on later pages, so a page never reserves more than its note area */const cap=Math.max(0,contentH*noteMaxFrac-page.notesH-(page.notes.length?0:noteGap));/* a splittable note only needs its first lines on the reference page; the rest continues on the next page */const part=n=>{if(!n.split||n.h<=noteMinH)return n.h;if(partCache.has(n))return partCache.get(n);const sp=n.split(noteMinH);const v=sp&&sp.head.h>0?Math.min(n.h,sp.head.h):n.h;partCache.set(n,v);return v};const add=Math.min(cap,notesFor(refs).reduce((s,n)=>s+part(n),0));return add+(page.notes.length?0:noteGap)};
  const avail=()=>contentH-page.used-page.notesH;
  const place=u=>{page.units.push(u);page.used+=u.h;for(const r of newRefs(u)){placedNotes.add(r);const n=noteUnit(r);if(n)addNote(n,false)}if(u.chapterId&&!page.chapterId)page.chapterId=u.chapterId};
+ /* PA-PHASE-G-REAL-PUBLISHING-QUALITY-01 (env.refined, books with a publishing signature only): a block that goes over
+    whole takes the headings right above it along, so no heading stays alone at the foot of the page. */
+ const over=u=>{const back=[];if(env.refined&&page.units.some(x=>!x.keepWithNext))for(let nx=u;page.units.at(-1).keepWithNext&&!carriesNote(page.units.at(-1))&&!lone(page.units.at(-1),nx);nx=back[0]){const t=page.units.pop();page.used-=t.h;back.unshift(t)}newPage();q.unshift(...back,u)};
+ const carriesNote=u=>!!(u._run||u.refs&&u.refs.length);
+ /* a heading followed by a forced break, or by another heading of its own level, has no content to stay with */
+ const lone=(u,x)=>!!env.refined&&!!x&&(!!x.breakBefore||x.kind==='pagebreak'||x.keepWithNext&&x.kind===u.kind);
+ /* an ornament that closes a section is left out rather than printed alone on a page of its own */
+ const stop=x=>!x||!!x.breakBefore||x.kind==='pagebreak'||!!x.fullPage,closing=(x,next)=>!!env.refined&&x.kind==='divider'&&stop(next);
  const q=[...units];newPage(q[0]?.master);
  let guard=0;
  while(q.length){if(++guard>units.length*60+2000)throw Error('조판 반복 한도 초과 (무한 루프 방지)');
@@ -62,23 +70,24 @@ function paginate(units,env){
   /* PA-COMPLEX-CONTENT-TYPESETTING-01 (env.headFlow, new manuscripts only): a heading stays with its first substantial
      content. Short lead-in text between headings does not count as content, so "heading + one line" is never left at the
      foot of a page while the table it introduces starts on the next one. */
-  if(env.headFlow&&u.keepWithNext&&u.chainKeep&&!u._flowed&&page.units.length&&!page.units.every(x=>x.keepWithNext)){const start=x=>x.keepTogether?x.h:x.minH?x.minH():x.h;let sum=0,k=0,lead=0,full=false;
-   for(;k<q.length&&k<14;k++){const x=q[k];if(x.breakBefore||x.kind==='pagebreak'||x.fullPage)break;if(x.keepWithNext){sum+=x.h;continue}
+  if(env.headFlow&&u.keepWithNext&&u.chainKeep&&!lone(u,q[0])&&!u._flowed&&page.units.length&&!page.units.every(x=>x.keepWithNext)){const start=x=>x.keepTogether?x.h:x.minH?x.minH():x.h;let sum=0,k=0,lead=0,full=false;
+   for(;k<q.length&&k<14;k++){const x=q[k];if(x.breakBefore||x.kind==='pagebreak'||x.fullPage)break;if(x.keepWithNext){sum+=x.h;if(lone(x,q[k+1])){full=true;break}continue}
     const nx=q[k+1],open=nx&&!nx.breakBefore&&nx.kind!=='pagebreak'&&(nx.keepWithNext||['table','morph','diagram','figure','list'].includes(nx.kind));
     if(x.lead&&open&&lead<2){lead++;sum+=x.h;continue}sum+=start(x);full=true;break}
    if(full&&need+sum>avail()+EPS&&need+sum<=contentH){u._flowed=true;newPage(u.master&&u.master!=='body'?u.master:undefined);q.unshift(u);continue}}
   /* keep heading with the start of the next unit */
-  if(u.keepWithNext&&q.length&&page.units.length){const nx=q[0];let nxMin=nx.keepTogether?nx.h:nx.minH?nx.minH():nx.h;/* a two-column run never opens in less than two lines (below), so a heading kept with one needs that much room */if(nx.col&&!u.col)nxMin=Math.max(nxMin,gapLine*2);if(u.chainKeep&&nx.keepWithNext&&q[1]&&!q[1].breakBefore){const n2=q[1];nxMin=nx.h+(n2.keepTogether?n2.h:n2.minH?n2.minH():n2.h)}if(env.headsOnlyNoBreak&&u.chainKeep){/* 1.1.0: the whole heading group (kicker, heading, lead) goes with the start of what follows */let k=0,sum=0;while(q[k]&&q[k].keepWithNext&&!q[k].breakBefore&&k<(env.keepGroups?14:6)){sum+=q[k].h;k++}if(q[k]&&!q[k].breakBefore&&q[k].kind!=='pagebreak'){const z=q[k];sum+=env.fitFigures&&z.fit?z.fit.minH():z.keepTogether?z.h:z.minH?z.minH():z.h}if(sum<=contentH*.8)nxMin=env.fitFigures?sum:Math.max(nxMin,sum)}if(need+nxMin>avail()+EPS&&!(env.headsOnlyNoBreak&&page.units.every(x=>x.keepWithNext))){const back=[];if(env.keepGroups){/* 1.1.0+: a kicker/heading left at the foot of the page goes over with its heading */while(page.units.length>1){const t=page.units[page.units.length-1];if(!(t.keepWithNext&&t.chainKeep&&!t._run&&!(t.refs&&t.refs.length)))break;page.units.pop();page.used-=t.h;back.unshift(t)}}newPage(u.master&&u.master!=='body'?u.master:undefined);q.unshift(...back,u);continue}}/* a page holding only headings never pushes the next heading away (it would strand them) */
+  if(u.keepWithNext&&q.length&&page.units.length&&!lone(u,q[0])){const nx=q[0];let nxMin=nx.keepTogether?nx.h:nx.minH?nx.minH():nx.h;/* a two-column run never opens in less than two lines (below), so a heading kept with one needs that much room */if(nx.col&&!u.col)nxMin=Math.max(nxMin,gapLine*2);if(u.chainKeep&&nx.keepWithNext&&q[1]&&!q[1].breakBefore){const n2=q[1];nxMin=nx.h+(n2.keepTogether?n2.h:n2.minH?n2.minH():n2.h)}if(env.headsOnlyNoBreak&&u.chainKeep){/* 1.1.0: the whole heading group (kicker, heading, lead) goes with the start of what follows */let k=0,sum=0;while(q[k]&&q[k].keepWithNext&&!q[k].breakBefore&&k<(env.keepGroups?14:6)){sum+=q[k].h;k++}if(q[k]&&!q[k].breakBefore&&q[k].kind!=='pagebreak'){const z=q[k];sum+=env.fitFigures&&z.fit?z.fit.minH():z.keepTogether?z.h:z.minH?z.minH():z.h}if(sum<=contentH*.8)nxMin=env.fitFigures?sum:Math.max(nxMin,sum)}if(need+nxMin>avail()+EPS&&!(env.headsOnlyNoBreak&&page.units.every(x=>x.keepWithNext))){const back=[];if(env.keepGroups){/* 1.1.0+: a kicker/heading left at the foot of the page goes over with its heading */while(page.units.length>1){const t=page.units[page.units.length-1];if(!(t.keepWithNext&&t.chainKeep&&!t._run&&!(t.refs&&t.refs.length)))break;page.units.pop();page.used-=t.h;back.unshift(t)}}newPage(u.master&&u.master!=='body'?u.master:undefined);q.unshift(...back,u);continue}}/* a page holding only headings never pushes the next heading away (it would strand them) */
   /* runt look-ahead: u fits, but what follows up to the next forced break (e.g. a closing ornament, a last short
      paragraph) would not, and would be left as a runt page of a few lines. Split u so its last lines go with it,
      or move u whole when it cannot be split. Nothing is shrunk; the 2-line rule is kept by split(). */
   if(env.runtMinH&&need<=avail()+EPS&&page.units.length&&!u.fullPage&&!u.keepWithNext&&q.length&&!(q[0].breakBefore||q[0].kind==='pagebreak'||q[0].fullPage)){
-   let rest=0,k=0;for(;k<q.length&&!(q[k].breakBefore||q[k].kind==='pagebreak'||q[k].fullPage);k++)rest+=q[k].h;
+   let rest=0,k=0;for(;k<q.length&&!(q[k].breakBefore||q[k].kind==='pagebreak'||q[k].fullPage);k++)if(!closing(q[k],q[k+1]))rest+=q[k].h;
    if(rest>0&&rest<env.runtMinH&&need+rest>avail()+EPS){const want=Math.max(0,(env.runtTargetH||env.runtMinH*1.6)-rest);
     const sp=u.split&&u.split(Math.max(0,Math.min(avail(),u.h-want)-deltaFor(refs)));
     if(sp&&sp.head.h>0&&sp.head.h+deltaFor(newRefs(sp.head))<=avail()+EPS&&sp.tail.h+rest<=contentH*.9){place(sp.head);q.unshift(sp.tail);newPage();warnings.push({code:'RUNT_AVOIDED',id:u.blockId});continue}
-    if(!sp&&u.h+rest<=contentH*.5&&page.used>contentH*.5){newPage();q.unshift(u);warnings.push({code:'RUNT_AVOIDED',id:u.blockId,moved:true});continue}}}
+    if(!sp&&u.h+rest<=contentH*.5&&page.used>contentH*.5){over(u);warnings.push({code:'RUNT_AVOIDED',id:u.blockId,moved:true});continue}}}
   if(need<=avail()+EPS){place(u);continue}
+  if(page.units.length&&closing(u,q[0])){warnings.push({code:'DIVIDER_OMITTED',id:u.blockId});continue}
   /* 1.2.0 candidates: a figure that does not fit, on a page with much space left, is re-measured at smaller widths
      (down to fit.min) and the widest candidate that fits is used; text is never shrunk */
   if(env.fitFigures&&u.fit&&page.units.length&&avail()>contentH*.3&&!u._run){const f=u.fit;let done=false;for(let w=f.cur-3;w>=f.min-0.01;w-=3){const nu=f.rebuild(w);if(nu&&nu.h+deltaFor(refs)<=avail()+EPS){u.h=nu.h;u.render=nu.render;u.fitted=+(w/f.cur).toFixed(3);warnings.push({code:'FIGURE_FITTED',id:u.blockId,widthMm:+w.toFixed(1)});place(u);done=true;break}}if(done)continue}
@@ -86,7 +95,7 @@ function paginate(units,env){
   /* a figure that would leave its heading/chapter opener alone on the page is scaled into the remaining space (>=55%) */
   if(u.scalable&&!empty&&page.units.every(x=>x.keepWithNext)&&avail()/u.h>=(u.minScale??env.minFigScale??0.55)){u.scale=avail()/u.h;u.h=avail();place(u);warnings.push({code:'SCALED_WITH_HEADING',id:u.blockId,scale:+u.scale.toFixed(3)});continue}
   /* keep-together is soft for splittable blocks: moving them would leave more than softKeep of the page empty */
-  if(u.keepTogether&&u.h<=contentH&&!empty&&!(u.split&&avail()>contentH*(env.softKeep??0.3)&&u.h>contentH*0.25)){newPage();q.unshift(u);continue}
+  if(u.keepTogether&&u.h<=contentH&&!empty&&!(u.split&&avail()>contentH*(env.softKeep??0.3)&&u.h>contentH*0.25)){over(u);continue}
   if(u.split){
    /* largest head that fits together with the footnotes it brings (binary search on the height offered to split) */
    const fitsWithNotes=sp=>sp&&sp.head.h>0&&sp.head.h+deltaFor(newRefs(sp.head))<=avail()+EPS;
@@ -98,13 +107,13 @@ function paginate(units,env){
    /* runt control (PA-FINAL-RELEASE-AND-STABILIZATION-01): when the split would leave only a few lines as the last
       page of a section (next unit starts a new page, or the document ends), give that page more lines by moving
       lines from this page. Type size and spacing are never reduced; the 2-line widow/orphan rule still applies. */
-   if(sp&&env.runtMinH){let rest=sp.tail.h,k=0;for(;k<q.length&&!(q[k].breakBefore||q[k].kind==='pagebreak'||q[k].fullPage);k++)rest+=q[k].h;
+   if(sp&&env.runtMinH){let rest=sp.tail.h,k=0;for(;k<q.length&&!(q[k].breakBefore||q[k].kind==='pagebreak'||q[k].fullPage);k++)if(!closing(q[k],q[k+1]))rest+=q[k].h;
     if(rest<env.runtMinH){const want=(env.runtTargetH||env.runtMinH*1.6)-rest,sp2=u.split(Math.max(0,avail()-deltaFor(refs)-want));
      if(fitsWithNotes(sp2)&&sp2.head.h>=contentH*.25&&sp2.tail.h+rest-sp.tail.h<=contentH*.9){sp=sp2;warnings.push({code:'RUNT_AVOIDED',id:u.blockId})}
-     else if(u.h+rest-sp.tail.h<=contentH*.5&&page.used>contentH*.5){newPage();q.unshift(u);warnings.push({code:'RUNT_AVOIDED',id:u.blockId,moved:true});continue}}}
+     else if(u.h+rest-sp.tail.h<=contentH*.5&&page.used>contentH*.5){over(u);warnings.push({code:'RUNT_AVOIDED',id:u.blockId,moved:true});continue}}}
    if(sp){place(sp.head);q.unshift(sp.tail);newPage();continue}
    if(empty){const f=search({force:true});if(f){place(f.head);q.unshift(f.tail);newPage();warnings.push({code:'FORCED_SPLIT',id:u.blockId});continue}}}
-  if(!empty){newPage();q.unshift(u);continue}
+  if(!empty){over(u);continue}
   /* empty page and the unit still does not fit: scale (figures/diagrams) or place with a warning — never drop content */
   if(u.scalable){u.scale=Math.max(.2,avail()/u.h);u.h=avail();place(u);warnings.push({code:'SCALED_TO_FIT',id:u.blockId,scale:+u.scale.toFixed(3)});continue}
   place(u);warnings.push({code:'OVERFLOW',id:u.blockId});newPage()}

@@ -174,7 +174,7 @@ function build(doc,designId,opts={}){const D=root.document,d={...(DESIGNS.find(x
  const sub=I.subtitle||doc.subtitle||'',author=[I.author,I.translator&&I.translator+' 옮김',I.editor&&I.editor+' 엮음'].filter(Boolean).join(' · ')||doc.researcher||'',pub=I.publisher||'';
  const el=(tag,cls,css,text)=>{const e=D.createElement(tag);if(cls)e.className=cls;if(css)Object.assign(e.style,css);if(text!=null)e.textContent=text;return e};
  const mm=v=>v+'mm';const box=(x,y,w,h,css={},cls='bc-el',text)=>el('div',cls,{position:'absolute',left:mm(x),top:mm(y),width:mm(w),height:mm(h),boxSizing:'border-box',...css},text);
- const root_=el('div','bc-spread',{position:'relative',width:mm(g.width),height:mm(g.height),background:d.bg,color:d.ink,overflow:'hidden',fontFamily:"'Noto Serif KR',serif"});
+ const root_=el('div','bc-spread',{overflowWrap:'anywhere',position:'relative',width:mm(g.width),height:mm(g.height),background:d.bg,color:d.ink,overflow:'hidden',fontFamily:"'Noto Serif KR',serif"});
  root_.dataset.design=d.id;if(lostPhoto)root_.dataset.lostPhoto='1';root_.dataset.width=g.width;root_.dataset.height=g.height;
  const F=g.frontX,B=g.backX,T=g.top,W=g.trimW,H=g.trimH,serif="'Noto Serif KR','EB Garamond',serif",sans="'Noto Sans KR',sans-serif";
  const ft=frontTitle(doc,d),sp=ft.spec;

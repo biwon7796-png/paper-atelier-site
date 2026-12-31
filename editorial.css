@@ -459,3 +459,5 @@ body.edu-open #paInstallHint{display:none!important}
 .ed-ty.ed-ty-grc-ratio .ed-grc{font-size:var(--ty-grc-ratio)}
 .ed-ty.ed-ty-grc-color .ed-grc{color:var(--ty-grc-color)}
 /* type-elements:end */
+/* PA-PHASE-G-REAL-PUBLISHING-QUALITY-01: a title of one long word (a file name) breaks inside the page instead of being cut off; other titles are unchanged */
+.ed-ctitle,.ed-csub,.ed-ttitle{overflow-wrap:break-word;max-width:100%}
