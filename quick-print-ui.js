@@ -102,8 +102,9 @@ function applyChosenDesigns(doc){const TT=window.NBEdTemplates;
  if(S.pubSig){const G=window.PAPubSignature,o={skip:S.cover?[]:['cover']};S.pubNotes=G.plan(doc,S.pubSig.set,o).conflicts;G.apply(doc,S.pubSig,o)}return doc}
 const chosenCover=()=>S.cover&&S.coverDesign&&window.NBBookCover?{design:S.coverDesign,spineMm:0,platform:S.podPlatform||'kyobo',bleed:3,override:{},front:true}:null;
 function stepUnifiedForm(){
- const body=frame('원고와 조판 설정','원고를 입력하고 판형을 고르면 바로 미리보기로 이동합니다.');
- if(window.NBEdTemplates?.SAMPLES&&window.NBEdUI?.openSampleFlow){const sb=el('div','qp-samples');sb.append(el('h3','ux-step','완성된 견본 도서로 시작하기'),el('p','muted','신학서·에세이·묵상집 견본을 고르고 도서 정보와 원고만 넣으면 표지부터 내지까지 구성됩니다.'));const row=el('div','qp-sample-row');for(const [id,s] of Object.entries(NBEdTemplates.SAMPLES))if(NBEdTemplates.TEMPLATES[s.template]?.review!=='PENDING')row.append(btn(s.info.title+' · '+(NBEdTemplates.TEMPLATES[s.template]?.name||''),()=>{closeStudio();NBEdUI.openSampleFlow(id)}));sb.append(row);body.append(sb)}
+ const body=frame('원고를 넣고 책 모양 고르기','원고를 넣고 조판 방식을 고르면 바로 미리볼 수 있습니다.');
+ if(window.NBEdTemplates?.SAMPLES&&window.NBEdUI?.openSampleFlow){const sb=el('details','qp-start-option');sb.append(el('summary',null,'견본 도서로 시작하기'),el('p','muted','완성된 구성을 고른 뒤 도서 정보와 원고를 바꿉니다.'));const row=el('div','qp-sample-row');for(const [id,s] of Object.entries(NBEdTemplates.SAMPLES))if(NBEdTemplates.TEMPLATES[s.template]?.review!=='PENDING')row.append(btn(s.info.title+' · '+(NBEdTemplates.TEMPLATES[s.template]?.name||''),()=>{closeStudio();NBEdUI.openSampleFlow(id)}));sb.append(row);body.append(sb)}
+ body.append(el('h4','qp-section-title','1. 원고 준비'));
  const [tl,ti]=field('원고 제목 (선택)',S.title);ti.id='unifiedTitle';ti.oninput=()=>S.title=ti.value;
  const al=el('label','studio-field','원고');const ta=el('textarea');ta.id='uxManuscript';ta.rows=10;ta.value=S.text;ta.placeholder='원고를 붙여넣거나 Markdown 파일을 가져오세요.';al.append(ta);
  const count=el('p','muted qp-count');const update=()=>{S.text=ta.value;count.textContent=S.text.trim()?S.text.length.toLocaleString('ko-KR')+'자':'원고를 입력하세요.'};ta.oninput=update;update();
@@ -112,12 +113,14 @@ function stepUnifiedForm(){
  tools.append(btn('원고 파일 불러오기',()=>fi.click()),fi,btn('클립보드 붙여넣기',async()=>{try{const t=await navigator.clipboard.readText();if(t){ta.value+= (ta.value?'\n':'')+t;update()}}catch{toast('원고 칸에 Ctrl+V로 붙여넣어 주세요.')}}));
  const projs=(typeof projectList==='function'?projectList():[]).filter(p=>p.binder&&Q.extractText(p.binder).trim());
  if(projs.length){const [pl,ps]=selector('기존 바인더에서 글 가져오기',[['','선택…'],...projs.map(p=>[p.id,p.name||'제목 없음'])],'');ps.onchange=()=>{const p=projs.find(x=>x.id===ps.value);if(p){ta.value=Q.extractText(p.binder);update();if(!S.title){S.title=p.name||'';ti.value=S.title}}};tools.append(pl)}
- const pane=el('div','studio-two');
- const [sl,sz]=selector('판형',Q.SIZE_CHOICES.map(x=>[x.id,x.label+(x.w?' ('+x.w+'×'+x.h+')':'')]),S.sizeId);sz.id='unifiedSize';sz.onchange=()=>{S.sizeId=sz.value;custom.hidden=sz.value!=='custom'};
+  /* choices that depend on the folded settings unfold them: own size (width, height) and a chosen signature */
+  const showAdvanced=()=>{const d=body.querySelector('.qp-form-advanced');if(d)d.open=true};
+  const pane=el('div','qp-size-field');
+ const [sl,sz]=selector('판형',Q.SIZE_CHOICES.map(x=>[x.id,x.label+(x.w?' ('+x.w+'×'+x.h+')':'')]),S.sizeId);sz.id='unifiedSize';sz.onchange=()=>{S.sizeId=sz.value;custom.hidden=sz.value!=='custom';if(!custom.hidden)showAdvanced()};
  /* PA-POD-PREFLIGHT: publishing platform → only that platform's official trim sizes; margins follow the official minimum */
  const PS=window.NBPodUI&&window.NBPodSpecs;let pfl=null;const podSizes=()=>{const sp=PS&&PS.get(S.podPlatform);const keep=S.sizeId;for(const o of sz.options)o.hidden=o.disabled=!!sp&&!sp.formats.some(f=>f.id===o.value);if(sp&&!sp.formats.some(f=>f.id===keep))S.sizeId=sp.id==='kyobo'?'kb-kuk':'bk-a5';sz.value=S.sizeId;custom.hidden=S.sizeId!=='custom';ml.hidden=!!sp;ol.hidden=!!sp};
  if(PS){const [pl,ps]=selector('출판 플랫폼',[['','일반 인쇄 (플랫폼 없음)'],...PS.list().map(p=>[p.id,p.name])],S.podPlatform||'');ps.id='unifiedPlatform';ps.onchange=()=>{S.podPlatform=ps.value;bySig()};pfl=pl}
- const [ml,ms]=selector('여백',Q.MARGINS.map(x=>[x[0],x[1]+' '+x[2]+'mm']),S.margin);ms.id='unifiedMargin';ms.onchange=()=>S.margin=ms.value;pane.append(sl,ml);
+  const [ml,ms]=selector('여백',Q.MARGINS.map(x=>[x[0],x[1]+' '+x[2]+'mm']),S.margin);ms.id='unifiedMargin';ms.onchange=()=>S.margin=ms.value;pane.append(sl);
  const custom=el('div','studio-two');const [wl,wi]=field('너비 (mm)',S.customW,'number'),[hl,hi]=field('높이 (mm)',S.customH,'number');wi.min=hi.min=70;wi.max=hi.max=420;wi.oninput=()=>S.customW=wi.value;hi.oninput=()=>S.customH=hi.value;custom.append(wl,hl);custom.hidden=S.sizeId!=='custom';
  const [ol,os]=selector('방향',[['portrait','세로'],['landscape','가로']],S.orientation);os.onchange=()=>S.orientation=os.value;
  const [fl,fs]=selector('조판 스타일',[['auto','자동 추천'],['book','일반 서적 (장별 페이지 나눔)'],['academic','전문 학술 연구 (연속 조판)'],['worbs','WORBS 성경 연구'],['plain','일반 노트·디자인 (원문 기호 유지)']],S.style);fs.id='unifiedStyle';
@@ -130,9 +133,9 @@ function stepUnifiedForm(){
   if(S.coverDesign===undefined)S.coverDesign='le-type';cs.value=S.coverDesign;cs.onchange=()=>{S.coverDesign=cs.value;if(cs.value&&!S.cover){S.cover=true;cv.c.checked=true}};cdSel=cl;designBox.append(cl)}
  if(TT&&TT.BOOKS){const [bl,bs]=selector('본문 조판 디자인',[['','조판 스타일 기준 (기본)'],...TT.BOOKS.map(id=>[id,TT.TEMPLATES[id].name])],S.bodyTemplate||'');bs.id='unifiedBodyTemplate';bs.onchange=()=>S.bodyTemplate=bs.value;designBox.append(bl)}
  /* PA-PHASE-F: a publishing signature decides size, margins, body and cover, so those choices step back */
- let sigBox=null;const bySig=()=>{const on=!!S.pubSig&&S.style!=='plain',cov=on&&!!S.pubSig.set['coverSpec.design'];podSizes();ol.hidden=on||ol.hidden;pane.hidden=on&&!S.podPlatform;if(pane.hidden)custom.hidden=true;designBox.querySelectorAll('.studio-field').forEach(x=>x.hidden=on&&(x!==cdSel||cov));if(sigBox)sigBox.hidden=S.style==='plain'};
+ let sigBox=null;const bySig=()=>{const on=!!S.pubSig&&S.style!=='plain',cov=on&&!!S.pubSig.set['coverSpec.design'];podSizes();ol.hidden=on||ol.hidden;ml.hidden=on||ml.hidden;if(on||S.sizeId==='custom')showAdvanced();pane.hidden=on&&!S.podPlatform;if(pane.hidden)custom.hidden=true;designBox.querySelectorAll('.studio-field').forEach(x=>x.hidden=on&&(x!==cdSel||cov));if(sigBox)sigBox.hidden=S.style==='plain'};
  if(window.PAPubSignatureUI){sigBox=window.PAPubSignatureUI.picker({value:S.pubSig,fresh:S.pubSig===undefined,change:v=>{S.pubSig=v;bySig()}})}
- const desc=el('p','hint');desc.id='unifiedMessage';desc.setAttribute('role','status');const say=(t,bad)=>{desc.textContent=t;desc.className=bad?'hint qp-error':'hint';if(bad)desc.scrollIntoView({block:'center'})};const goBtn=btn('자동 조판 및 미리보기',async()=>{if(S.style==='plain'){S.format='plain';structured=null;built=null;return go(3)}if(!S.text.trim()){if(window.NBBookPackageUI?.start())return;const t='아직 원고가 없습니다. 위 칸에 원고를 넣거나, 아래 「원고 패키지 가져오기」에서 파일을 먼저 불러오세요.';return say(t,true)}
+  const desc=el('p','hint');desc.id='unifiedMessage';desc.setAttribute('role','status');const say=(t,bad)=>{desc.textContent=t;desc.className=bad?'hint qp-error':'hint';if(bad)desc.scrollIntoView({block:'center'})};const goBtn=btn('자동 조판 및 미리보기',async()=>{if(S.style==='plain'){S.format='plain';structured=null;built=null;return go(3)}if(!S.text.trim()){packageDetails.open=true;if(window.NBBookPackageUI?.start())return;const t='아직 원고가 없습니다. 위 칸에 원고를 넣거나, 「여러 파일·패키지 가져오기」에서 파일을 먼저 불러오세요.';return say(t,true)}
   goBtn.disabled=true;goBtn.textContent='조판 중…';say('조판하는 중입니다. 잠시 기다려 주세요.');
   try{await new Promise(r=>setTimeout(r,40));if(!body.isConnected)return;
    const z=Q.sizeOf(S),land=S.orientation==='landscape',w=land?Math.max(z.w,z.h):Math.min(z.w,z.h),h=land?Math.min(z.w,z.h):Math.max(z.w,z.h),m=(Q.MARGINS.find(x=>x[0]===S.margin)||Q.MARGINS[1])[2];
@@ -144,9 +147,11 @@ function stepUnifiedForm(){
  },'primary full');goBtn.id='uxManuscriptGo';
  function updateStyle(){const plain=S.style==='plain';desc.className='hint';cv.l.hidden=tc.l.hidden=plain;designBox.hidden=plain;goBtn.textContent=plain?'노트 디자인·글 설정':'자동 조판 및 미리보기';desc.textContent=plain?'줄·모눈·도트, 기존 노트 디자인 및 PNG 출력은 다음 화면에서 선택합니다.':'제목·본문·표·인용문을 자동 조판합니다. 표지와 목차는 선택 사항입니다.'}
  fs.onchange=()=>{S.style=fs.value;if(S.style==='book'){S.cover=S.toc=true;cv.c.checked=tc.c.checked=true}updateStyle();bySig()};updateStyle();
- const secondary=el('details','qp-more');secondary.append(el('summary','','기존 전문 문서·템플릿·JSON'),btn('저장된 조판 문서와 템플릿 열기',()=>{closeStudio();NBEdUI.openLibrary()}),btn('기존 줄맞춤 바인더 만들기',()=>window.NBUX?.openLegacyManuscriptFlow?.()));
+  const secondary=el('details','qp-more');secondary.append(el('summary','','기존 전문 문서·템플릿·JSON'),btn('저장된 조판 문서와 템플릿 열기',()=>{closeStudio();NBEdUI.openLibrary()}),btn('기존 줄맞춤 바인더 만들기',()=>window.NBUX?.openLegacyManuscriptFlow?.()));
  cv.c.addEventListener('change',()=>updateStyle());
- body.append(tl,al,count,tools,...(sigBox?[sigBox]:[]),...(pfl?[pfl]:[]),pane,custom,ol,fl,choices,designBox,desc,goBtn,secondary);podSizes();bySig();window.NBBookPackageUI?.section(body,{cover:chosenCover});/* PA-BOOK-PACKAGE: folder · ZIP · several manuscripts */
+  const advanced=el('details','qp-form-advanced');advanced.append(el('summary',null,'표지·목차·디자인·출판 세부 설정'),...(sigBox?[sigBox]:[]),...(pfl?[pfl]:[]),ml,custom,ol,choices,designBox);
+  const packageDetails=el('details','qp-start-option qp-package-option');packageDetails.append(el('summary',null,'여러 파일·패키지 가져오기'));
+  body.append(tl,al,count,tools,el('h4','qp-section-title','2. 책 모양'),fl,pane,advanced,desc,goBtn,packageDetails,secondary);podSizes();bySig();window.NBBookPackageUI?.section(packageDetails,{cover:chosenCover});/* PA-BOOK-PACKAGE: folder · ZIP · several manuscripts */
 }
 function stepContent(){
  const body=frame('① 무엇을 인쇄할까요?','글을 붙여넣거나 파일을 열고, 판형과 디자인만 고르면 인쇄·PDF까지 바로 갑니다. 원고는 요약·수정하지 않습니다.');
