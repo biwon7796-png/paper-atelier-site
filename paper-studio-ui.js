@@ -29,7 +29,7 @@ function brushStrokePreview(b,color='#1f2937'){
  const copy=mk('canvas','brush-preview');copy.width=cv.width;copy.height=cv.height;copy.getContext('2d').drawImage(cv,0,0);return copy;
 }
 function brushStudio(host,opts){
- const {active:curB,color='#1f2937',recent=[],favorites=[],customPresets=[],onSelect,onUpdate,onToggleFav,onSavePreset,onDeletePreset,onResetBasic,onPlace}=opts;
+ const {active,color='#1f2937',recent=[],favorites=[],customPresets=[],onSelect,onUpdate,onToggleFav,onSavePreset,onDeletePreset,onResetBasic,onPlace}=opts;const curB=active?P.clone(active):null;
  const wrap=mk('div','brush-studio');
  const head=mk('div','brush-studio-head'),curDef=curB&&P.C.brushes.find(x=>x.id===curB.id),curPre=curDef?.presets.find(p=>p.id===curB.preset);
  head.append(mk('strong','',curDef?curDef.name+' · '+(curPre?.name||curB.preset):'기본 벡터 펜'));
@@ -56,7 +56,7 @@ function brushStudio(host,opts){
   oHead.append(oActs);optBox.append(oHead);
   if(Object.hasOwn(curB,'tipStyle')){
    const tr=mk('div','brush-chip-row');tr.append(mk('span','pen-label','촉 모양'));
-   for(const [val,lbl] of [['round','라운드'],['chisel','사각촉'],['brush','브러시촉']]){const b0=button(lbl,()=>{const next={...curB,tipStyle:val};onUpdate?.(next)},'brush-chip'+(curB.tipStyle===val?' active':''));tr.append(b0)}
+   for(const [val,lbl] of [['round','라운드'],['chisel','사각촉'],['brush','브러시촉']]){const b0=button(lbl,()=>{curB.tipStyle=val;onUpdate?.({...curB});for(const x of tr.querySelectorAll('button'))x.classList.toggle('active',x===b0)},'brush-chip'+(curB.tipStyle===val?' active':''));tr.append(b0)}
    optBox.append(tr);
   }
   const grid=mk('div','brush-opt-grid');
@@ -64,7 +64,7 @@ function brushStudio(host,opts){
    if(!Object.hasOwn(curB,k))continue;
    const inp=range(curB[k],min,max,step),out=mk('output','paper-val',fmt(curB[k]));
    inp.setAttribute('aria-label',lbl);
-   inp.oninput=()=>{const v=+inp.value;out.textContent=fmt(v);onUpdate?.({...curB,[k]:v})};
+   inp.oninput=()=>{const v=+inp.value;out.textContent=fmt(v);curB[k]=v;onUpdate?.({...curB})};
    grid.append(label(lbl,inp,out));
   }
   if(grid.childElementCount)optBox.append(grid);

@@ -214,3 +214,17 @@ body.pen-focus.creative-dark .creative-actions button[aria-pressed=true]{backgro
 .pa-color-value{display:flex;align-items:center;gap:8px}.pa-color-preview{width:34px;height:34px;flex:none;border-radius:5px;border:1px solid #888}
 .pa-color-hex{min-width:0;flex:1;width:90px;height:42px;padding:5px 8px;border:1px solid #aeb7c2;border-radius:5px;font:14px monospace;box-sizing:border-box;text-transform:uppercase}
 .pa-color-hex[aria-invalid=true]{border-color:#b42318}.pa-color-value button{flex:none}
+
+/* Persistent desktop brush panel — scrollable content, fixed close button; paper stays between panels. */
+.brush-pinned[hidden]{display:none!important}
+body.pen-focus .brush-pinned.pen-menu:not([hidden]){display:flex;flex-direction:column;position:fixed;z-index:93;left:90px;top:65px;bottom:10px;width:320px;max-width:none;max-height:none;min-height:0;overflow:hidden;padding:0;box-sizing:border-box;background:#fdfbf7;border:1px solid #ddd5c7;border-radius:12px;box-shadow:0 4px 20px #33281112}
+.brush-pinned-head{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-bottom:1px solid #ded7ca;flex:none}
+.brush-pinned-head .brush-pinned-close{font-size:21px;min-height:34px;min-width:36px;line-height:1}
+.brush-pinned-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px;box-sizing:border-box}
+.brush-pinned-body .brush-studio{max-width:100%}.brush-pinned-body .pen-set{flex-wrap:wrap}
+.brush-pinned-body .brush-studio-list{max-height:none;overflow:visible}
+@media(min-width:1000px) and (min-height:500px){body.wm.pen-focus.brush-panel-open:not(.art-panels-hidden) .canvas{padding-left:422px}body.pen-focus.brush-panel-open:not(.creative-drawer-open) .art-bar{left:calc(50% + 168px);max-width:calc(100vw - 470px)}body.pen-focus.brush-panel-open.creative-drawer-open .art-bar{left:calc(50% + 60px);max-width:calc(100vw - 750px)}}
+@media(orientation:portrait){body.pen-focus .brush-pinned.pen-menu:not([hidden]){left:10px;bottom:calc(82px + env(safe-area-inset-bottom))}body.wm.pen-focus.brush-panel-open:not(.art-panels-hidden) .canvas{padding-left:342px}}
+@media print{.brush-pinned{display:none!important}}
+
+.brush-pinned-body .pen-size-row{white-space:nowrap}.brush-pinned-body .pen-size-row input[type=range]{min-width:45px}
